@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<!-- うだまるシステム Ver.1.0(基本システム) partner.html(2026-12-24 20:51) -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>うだまる - 実施パートナー専用ページ</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #effbf3; color: #2b2b2b; }
+  header { background: #7fe0a6; color: #03793a; padding: 12px 16px; font-weight: bold; font-size: 17px; display: flex; align-items: center; gap: 12px; }
+  header img { width: 46px; height: 46px; flex: none; }
+  header small { display: block; font-weight: normal; font-size: 13px; margin-top: 2px; }
+  header small:empty { display: none; }
+  header .ttl { flex: 1; min-width: 0; }
+  header button.logout { width: auto; flex: none; margin: 0; padding: 7px 10px; font-size: 12px; background: #fff; color: #04a046; border: 1px solid #06c755; }
+  main { padding: 16px; max-width: 560px; margin: 0 auto; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  label.f { display: block; font-size: 14px; margin: 12px 0 4px; font-weight: bold; }
+  input[type=text], input[type=password], input[type=tel], input[type=email], select, textarea {
+    width: 100%; font-size: 16px; padding: 10px; border: 1px solid #a8e8c2; border-radius: 10px; background: #fff; }
+  textarea { min-height: 80px; resize: vertical; }
+  button { font-size: 16px; padding: 12px; border: none; border-radius: 10px; background: #06c755; color: #fff; width: 100%; margin-top: 14px; cursor: pointer; }
+  button.sub { background: #dcf4e5; color: #2b2b2b; }
+  button.mini { width: auto; padding: 6px 12px; margin: 0; font-size: 14px; }
+  button:disabled { opacity: .5; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input { flex: 1; }
+  .row button { width: auto; margin-top: 0; padding: 10px 14px; }
+  .err { color: #c0392b; margin-top: 10px; font-size: 14px; white-space: pre-wrap; }
+  .note { color: #666; font-size: 13px; }
+  .hidden { display: none !important; }
+  .hit { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #dcf4e5; }
+  .att { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .att span { background: #dcf4e5; border-radius: 14px; padding: 4px 10px; font-size: 13px; }
+  .att span.done { background: #eee; color: #999; }
+  .att span.go { cursor: pointer; border: 1px solid #9fdcb6; }
+  .child.focus { box-shadow: 0 0 0 3px #f4a300; transition: box-shadow .4s; }
+
+  /* 選んだイベントの見出し */
+  #ev { font-size: 13px; }
+  .dy-ev { display: flex; gap: 12px; align-items: center; margin-top: 4px; }
+  #atEv { margin-top: 12px; }
+  .dy-ev > div:last-child { flex: 1; }
+  .dy-ev .t.tap { cursor: pointer; }
+  .dy-ev .t.tap::after { content: ' ›'; color: #aaa; font-weight: normal; }
+  .dy-ev img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: #f2f8f3; flex: none; }
+  .dy-ev img.def { object-fit: contain; padding: 6px; box-sizing: border-box; }
+  .dy-ev .t { font-weight: bold; font-size: 15px; line-height: 1.35; }
+  .dy-ev .l { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #555; margin-top: 3px; }
+  .dy-ev .l svg { width: 14px; height: 14px; fill: #06c755; flex: none; }
+
+  /* 見出しと人数 */
+  .h2row { display: flex; justify-content: space-between; align-items: baseline; }
+  .h2row h2 { margin: 0; }
+  .cnt { font-size: 13px; font-weight: bold; color: #2b2b2b; }
+  .cnt b { font-size: 16px; }
+  .cfm-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 24px; }
+  .cfm { background: rgba(250,250,250,.97); border-radius: 30px; padding: 26px 18px 18px; width: 100%; max-width: 340px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+  .cfm-msg { font-size: 14px; font-weight: bold; line-height: 1.6; color: #222; margin: 0 8px 10px; white-space: pre-wrap; }
+  .cfm-cred { background: #fff; border: 1.5px solid #7fe0a6; border-radius: 14px; padding: 10px 14px; margin: 0 8px 12px; }
+  .cfm-cred div { display: flex; flex-direction: column; padding: 4px 0; }
+  .cfm-cred div + div { border-top: 1px dashed #a8e8c2; }
+  .cfm-cred span { font-size: 12px; color: #666; }
+  .cfm-cred b { font-size: 22px; letter-spacing: .06em; color: #03793a; font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
+  .cfm-ev { font-size: 17px; font-weight: bold; color: #03793a; margin: 0 8px 6px; line-height: 1.5; }
+  .cfm-names { max-height: 40vh; overflow-y: auto; }
+  .cfm-names div { display: block; font-size: 16px; font-weight: bold; color: #222; padding: 7px 0; }
+  .cfm-names small { font-size: 12px; font-weight: normal; color: #555; }
+  .cfm-sub.cfm-warn { color: #b3261e; }
+  .cfm-sub { font-size: 13px; color: #666; line-height: 1.6; margin: 0 8px 14px; white-space: pre-wrap; }
+  .cfm-btn { width: 100%; margin: 0; border: none; border-radius: 22px; background: #e4e4e4; color: #04a046; font-size: 16px; font-weight: bold; padding: 13px 0; }
+  .okmsg { white-space: pre-line; margin-top: 10px; background: #e6f9ee; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6; color: #03793a; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  .modal .sheet { background: #fff; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; border-radius: 16px 16px 0 0; padding: 16px; }
+  .ov-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; background: #f2f2f2; margin-bottom: 8px; }
+  .ov-name { font-size: 18px; font-weight: bold; margin: 4px 0 8px; }
+  .ov-row { display: flex; gap: 8px; font-size: 14px; padding: 6px 0; border-top: 1px solid #eef6f0; }
+  .ov-row span:first-child { color: #888; width: 72px; flex: none; }
+  .ov-desc { white-space: pre-wrap; font-size: 14px; line-height: 1.7; margin-top: 8px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: bold; border-radius: 6px; padding: 2px 7px; margin: 0 4px 4px 0; }
+  .tag.cat { background: #06c755; color: #fff; }
+  .tag.th { background: #f6c945; color: #fff; }
+
+  /* 評価(1人分のカード) */
+  .child { position: relative; background: #fff; border: 1px solid #d6f2e0; border-radius: 16px; padding: 26px 12px 12px; margin-top: 26px; box-shadow: 0 2px 6px rgba(0,0,0,.05); }
+  .ribbon { position: absolute; top: -10px; left: -6px; background: #06c755; color: #fff; font-weight: bold; font-size: 12px; padding: 3px 17px 3px 9px; letter-spacing: .05em;
+            clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 0 100%); box-shadow: 0 2px 3px rgba(0,0,0,.15); }
+  .child-del { position: absolute; top: 8px; right: 8px; }
+  .child-top { display: flex; gap: 12px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #eef6f0; margin-bottom: 4px; }
+  .child-img { width: 72px; height: 72px; border-radius: 12px; background: #f2f8f3; object-fit: contain; padding: 4px; flex: none; }
+  .child-name { font-size: 17px; font-weight: bold; line-height: 1.4; }
+  .child-name small { font-size: 12px; font-weight: normal; color: #666; }
+  .pts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pts label { flex: 1 1 28%; text-align: center; border: 1px solid #a8e8c2; border-radius: 10px; padding: 8px 2px; font-size: 13px; cursor: pointer; background: #fff; }
+  .pts label b { display: block; font-size: 18px; }
+  .pts input { display: none; }
+  .pts label:has(input:checked) { background: #06c755; color: #fff; border-color: #06c755; }
+  .pts label:has(input:disabled) { cursor: default; }
+  .pt-note { display: flex; justify-content: space-between; font-size: 12px; color: #888; margin-top: 4px; }
+  .pt-note b { color: #06c755; font-size: 14px; }
+  .rate { margin-top: 10px; }
+  .rate-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: bold; }
+  .rate-head small { font-weight: normal; color: #888; font-size: 12px; }
+  .rate-val { font-size: 12px; color: #e58e00; font-weight: bold; margin-left: 6px; }
+  .stars { display: flex; justify-content: space-between; margin-top: 2px; }
+  .stars label { flex: 1; text-align: center; font-size: 34px; line-height: 1.2; color: #dde5df; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .stars label.on { color: #ffb300; }
+  .stars input { display: none; }
+  .scale { display: flex; justify-content: space-between; font-size: 11px; color: #999; margin-top: 2px; }
+  .count { text-align: right; font-size: 12px; color: #888; }
+  .done { text-align: center; font-size: 18px; padding: 24px 0; }
+  /* パスワード欄の目のマーク(押すと表示/かくす) */
+  .pwwrap { position: relative; }
+  .pwwrap input { padding-right: 46px !important; width: 100%; box-sizing: border-box; }
+  .pweye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; margin: 0 !important; padding: 8px !important; background: none !important; border: none !important; box-shadow: none !important; cursor: pointer; }
+  .pweye svg { width: 22px; height: 22px; fill: none; stroke: #888; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  .totop { position: fixed; right: 16px; bottom: 22px; width: 48px; height: 48px; border-radius: 50%; border: none; margin: 0; padding: 0;
+    background: #06c755; color: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 900; cursor: pointer; }
+  .totop.show { opacity: .92; pointer-events: auto; }
+  .totop svg { width: 22px; height: 22px; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .ui-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 24px; }
+  .ui-box { background: rgba(250,250,250,.98); border-radius: 26px; padding: 24px 18px 16px; width: 100%; max-width: 320px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+  .ui-msg { font-size: 15px; line-height: 1.7; color: #222; margin: 0 6px 16px; white-space: pre-wrap; text-align: center; }
+  .ui-btns { display: flex; gap: 8px; }
+  .ui-btns button { flex: 1; margin: 0; border: none; border-radius: 20px; padding: 12px 0; font-size: 15px; font-weight: bold; background: #e4e4e4; color: #444; }
+  .ui-btns button.ui-ok { background: #06c755; color: #fff; }
+  /* 処理中の「ちょっと待ってね」 */
+  #waitBox { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.55); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  #waitBox.on { opacity: 1; pointer-events: auto; }
+  #waitBox .w-card { width: min(86vw, 360px); background: #fbfbf9; border-radius: 20px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,.15); }
+  #waitBox .w-gif { display: block; width: 100%; height: auto; }
+  @keyframes wHop { 0%,100% { transform: translateY(0) scale(1.08,.92); } 15% { transform: translateY(0) scale(1,1); } 50% { transform: translateY(-26px) scale(.96,1.05); } 85% { transform: translateY(0) scale(1,1); } }
+  @keyframes wShadow { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.55); opacity: .5; } }
+  @keyframes wDot { 0%,60%,100% { opacity: .25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
+  .orgrow { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .orgrow h2 { margin: 0; align-self: stretch; }
+  .orgrow .sama { font-size: 14px; font-weight: normal; color: #666; }
+  html.resuming #login { display: none !important; }
+  @media print {
+    @page { size: A4 landscape; margin: 0; }}
+</style>
+</head>
+<body>
+<script>
+  // ログインしたままのとき(ページの更新など)は、ログイン画面を出さずに前の画面へもどす
+  try { if (localStorage.getItem('udamaru_partner_token')) document.documentElement.classList.add('resuming'); } catch (e) {}
+</script>
+<header><img src="img/yuitasu.png" alt="Yui+"><div class="ttl">うだまる - 実施パートナー専用ページ<small id="hdOrg"></small></div><button id="btnLogout" class="logout hidden" onclick="logout()">ログアウト</button></header>
+<main>
+
+  <!-- ログイン -->
+  <section id="login" class="card">
+    <h2>ログイン</h2>
+    <p class="note">Yui+から届いたログインID(または登録のメールアドレス)とパスワードを入力してください。</p>
+    <label class="f" for="lid">ログインID または メールアドレス</label>
+    <input type="text" id="lid" autocomplete="username" autocapitalize="off">
+    <label class="f" for="lpw">パスワード</label>
+    <input type="password" id="lpw" autocomplete="current-password">
+    <button id="btnLogin" onclick="login()">ログイン</button>
+    <div id="loginErr" class="err"></div>
+    <div id="loginMsg" class="okmsg hidden"></div>
+    <p class="note" style="margin-top:12px">パスワードを忘れたときや、はじめて使うときは、Yui+にお問い合わせください。</p>
+  </section>
+
+  <!-- メイン -->
+  <section id="form" class="hidden">
+    <div class="card" id="evCard">
+      <div class="orgrow"><h2 id="org"></h2></div>
+      <label class="f" for="ev">実施イベント</label>
+      <select id="ev" onchange="changeEvent()"></select>
+      <div id="atEv" class="dy-ev hidden"></div>
+    </div>
+
+    <div id="tabAttend">
+    <div class="card">
+      <div class="h2row"><h2>① 参加したメンバーを選ぶ</h2><span class="cnt" id="attCount"></span></div>
+      <p class="note">うだまるID、または名前・ふりがなの一部(2文字以上)で探して、「追加」を押してください。</p>
+      <div class="row">
+        <input type="text" id="q" placeholder="例:U00001 / うだ">
+        <button onclick="search()">探す</button>
+      </div>
+      <div id="hits"></div>
+      <!-- 追加したメンバーと、評価済みのメンバー(グレー)。押すとその人の評価の入力へ -->
+      <div id="att" class="att"></div>
+    </div>
+
+    <div class="card">
+      <h2>② 評価する</h2>
+      <p class="note" id="childNote">上で追加したメンバーの評価を入力してください。名前を押すと、その人の入力に移動します。</p>
+      <div id="children"></div>
+    </div>
+
+    <button id="btnSend" onclick="send()">Yui+に申請する</button>
+    <div id="formErr" class="err"></div>
+    <p class="note">ポイントは<span style="color:#c0392b;font-weight:bold">すぐに加算・反映されません</span>。Yui+が申請内容を確認・承認してからポイントになります。</p>
+
+    </div>
+
+  </section>
+
+  <!-- イベント概要 -->
+  <div id="overview" class="modal hidden" onclick="if (event.target === this) closeOverview()">
+    <div class="sheet">
+      <img id="ovImg" class="ov-img hidden" alt="">
+      <div id="ovTags"></div>
+      <div class="ov-name" id="ovName"></div>
+      <div id="ovRows"></div>
+      <div class="ov-desc" id="ovDesc"></div>
+      <button class="sub" onclick="closeOverview()">閉じる</button>
+    </div>
+  </div>
+
+
+  <!-- 送信完了 -->
+  <section id="thanks" class="card hidden">
+    <div class="done">申請を送りました。<br>ありがとうございました!</div>
+    <p id="thanksMsg" class="note"></p>
+    <button onclick="again()">続けて申請する</button>
+  </section>
+
+</main>
+
+<script>
+
+  // ブラウザの標準の「alert / confirm」は上にページのアドレスが出るので、ページの中のお知らせ画面で出す
+  function uiDialog(msg, withCancel) {
+    return new Promise(resolve => {
+      const bg = document.createElement('div'); bg.className = 'ui-bg';
+      const box = document.createElement('div'); box.className = 'ui-box';
+      const p = document.createElement('p'); p.className = 'ui-msg'; p.textContent = String(msg); box.appendChild(p);
+      const btns = document.createElement('div'); btns.className = 'ui-btns';
+      const done = (v) => { bg.remove(); resolve(v); };
+      if (withCancel) { const c = document.createElement('button'); c.textContent = 'キャンセル'; c.onclick = () => done(false); btns.appendChild(c); }
+      const ok = document.createElement('button'); ok.className = 'ui-ok'; ok.textContent = 'OK'; ok.onclick = () => done(true); btns.appendChild(ok);
+      box.appendChild(btns); bg.appendChild(box); document.body.appendChild(bg);
+    });
+  }
+  function uiConfirm(msg) { return uiDialog(msg, true); }
+  // ===== 設定 =====
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyNZcHaWoFtZwqm-t-V7_mtML_leqfJB_VBHDaEg4cyrpheguGOBqXEFDhuPmXS4cEO7A/exec';
+
+  let token = '';
+  let events = [];
+  let ORG_NAME = '';
+  let criteria = [];
+  let themes = [], categories = [];
+  let myPid = '', allEvents = false;
+  const picked = {}; // うだまるID → メンバーの情報
+
+  const $ = (id) => document.getElementById(id);
+
+  // ===== 活動区分とポイント(シート「ポイント設定」の内容。サーバーの返事が来るたびに最新にする) =====
+  let CATS = [{ name: '参加・体験', pt: 1 }, { name: '役割・運営', pt: 3 }, { name: '課題解決', pt: 5 }];
+  try { const c = JSON.parse(localStorage.getItem('udamaru_cats') || 'null'); if (Array.isArray(c) && c.length) CATS = c; } catch (e) {}
+  function setCats(c) { if (!Array.isArray(c) || !c.length) return; CATS = c; try { localStorage.setItem('udamaru_cats', JSON.stringify(c)); } catch (e) {} }
+  const show = (id) => ['login', 'form', 'thanks'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+
+  // GASに問い合わせる(30秒で打ち切り)
+  // 処理に時間がかかるとき(0.8秒以上)だけ「ちょっと待ってね」を出す
+  let waitCount = 0, waitTimer = null;
+  function waitStart() {
+    waitCount++;
+    if (waitCount === 1) waitTimer = setTimeout(() => document.getElementById('waitBox').classList.add('on'), 800);
+  }
+  function waitEnd() {
+    waitCount = Math.max(0, waitCount - 1);
+    if (waitCount === 0) { clearTimeout(waitTimer); document.getElementById('waitBox').classList.remove('on'); }
+  }
+
+  async function api(body, quiet) {
+    if (!quiet) waitStart();
+    body.app = 'partner';
+    if (token) body.token = token;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 30000);
+    try {
+      const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), signal: ctrl.signal });
+      const json = await res.json();
+      setCats(json.cats);
+      if (!json.ok) throw new Error(json.error);
+      return json.data;
+    } catch (e) {
+      if (e.name === 'AbortError') throw new Error('時間がかかっています。少し待ってから、もう一度お試しください。');
+      throw e;
+    } finally {
+      clearTimeout(timer);
+      if (!quiet) waitEnd();
+    }
+  }
+
+  function handleErr(e, where) {
+    const m = e.message || String(e);
+    if (m.indexOf('有効期限') >= 0) { resetSession_(); $('loginErr').textContent = m; return; }
+    $(where || 'formErr').textContent = m;
+  }
+
+  // 申請した人の一覧を見せるお知らせ(OKだけ)
+  function showList(title, msg, names, note) {
+    return new Promise(resolve => {
+      const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+      const bg = mk('div', 'cfm-bg'), box = mk('div', 'cfm');
+      if (title) box.appendChild(mk('p', 'cfm-ev', title));
+      box.appendChild(mk('p', 'cfm-msg', msg));
+      if (names.length) {
+        const c = mk('div', 'cfm-cred cfm-names');
+        names.forEach(n => { const d = mk('div', '', n); d.appendChild(mk('small', '', ' さん')); c.appendChild(d); });
+        box.appendChild(c);
+      }
+      if (note) box.appendChild(mk('p', 'cfm-sub cfm-warn', note));
+      const ok = mk('button', 'cfm-btn', 'OK');
+      ok.onclick = () => { bg.remove(); resolve(); };
+      box.appendChild(ok); bg.appendChild(box); document.body.appendChild(bg);
+    });
+  }
+
+  // ===== ログイン =====
+  const SESSION_KEY = 'udamaru_partner_token';
+  function saveToken(t) { try { t ? localStorage.setItem(SESSION_KEY, t) : localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+  function loadToken() { try { return localStorage.getItem(SESSION_KEY) || ''; } catch (e) { return ''; } }
+
+  // ログインできたあとの画面づくり(ログインしたときと、開き直したときの両方で使う)
+  async function applySession(res) {
+    token = res.token;
+    saveToken(token);
+    events = res.events;
+    criteria = res.criteria || [];
+    themes = res.themes || []; categories = res.categories || [];
+    myPid = res.partnerId || ''; allEvents = !!res.allEvents;
+    $('org').textContent = res.orgName;
+    ORG_NAME = res.orgName;
+    const sama = document.createElement('small'); sama.className = 'sama'; sama.textContent = ' 様'; $('org').appendChild(sama);
+    $('hdOrg').textContent = res.orgName + ' 様';
+    $('btnLogout').classList.remove('hidden');
+    $('lpw').value = '';
+    fillEvents();
+    show('form');
+    await loadAttendees();
+  }
+
+  async function login() {
+    $('loginErr').textContent = '';
+    $('btnLogin').disabled = true;
+    try {
+      const res = await api({ action: 'login', loginId: $('lid').value, password: $('lpw').value });
+      await applySession(res);
+    } catch (e) {
+      $('loginErr').textContent = e.message;
+    }
+    $('btnLogin').disabled = false;
+  }
+
+  // ページを開き直したとき:6時間以内ならログインしたままにする
+  (async function resume() {
+    const t = loadToken();
+    if (!t) { document.documentElement.classList.remove('resuming'); return; }
+    show('');
+    waitStart();   // 読み込みが全部終わるまで「ちょっと待ってね」を出したままにする(1回だけ)
+    try { token = t; await applySession(await api({ action: 'resume' })); }
+    catch (e) { token = ''; saveToken(''); show('login'); }
+    finally { waitEnd(); document.documentElement.classList.remove('resuming'); }
+  })();
+
+  function fillEvents() {
+    const sel = $('ev');
+    const before = sel.value;
+    sel.innerHTML = '';
+    if (events.length === 0) {
+      const o = document.createElement('option');
+      o.value = ''; o.textContent = 'まだイベントがありません(Yui+に登録を頼んでください)';
+      sel.appendChild(o);
+      return;
+    }
+    events.forEach(ev => {
+      const o = document.createElement('option');
+      o.value = ev.id; o.textContent = String(ev.days || String(ev.date || '').replace(/\/0/g, '/')).split('-')[0] + ' ' + ev.name +
+        (allEvents && ev.mine === false && ev.host ? ' (主催:' + ev.host + ')' : '');
+      sel.appendChild(o);
+    });
+    // 前に選んでいたイベントのまま(なければ一番上のイベント)
+    sel.value = [...sel.options].some(o => o.value === before) ? before : events[0].id;
+    renderAttendEvent();
+  }
+
+  // ===== イベント概要 =====
+  function openOverview(id) {
+    const ev = events.filter(e => e.id === (id || $('ev').value))[0];
+    if (!ev) return;
+    $('ovImg').classList.toggle('hidden', !ev.image);
+    if (ev.image) { $('ovImg').src = ev.image; $('ovImg').onerror = () => $('ovImg').classList.add('hidden'); }
+    const tags = $('ovTags'); tags.innerHTML = '';
+    const tag = (t, cls) => { const s = document.createElement('span'); s.className = 'tag ' + cls; s.textContent = t; tags.appendChild(s); };
+    if (ev.category) tag(ev.category, 'cat');
+    (ev.themes || []).forEach(t => tag(t, 'th'));
+    $('ovName').textContent = ev.name;
+    const rows = $('ovRows'); rows.innerHTML = '';
+    const row = (k, v, href) => {
+      if (!v && v !== 0) return;
+      const d = document.createElement('div'); d.className = 'ov-row';
+      const a = document.createElement('span'); a.textContent = k;
+      const b = document.createElement(href ? 'a' : 'span'); b.textContent = v;
+      if (href) { b.href = href; b.target = '_blank'; b.rel = 'noopener'; }
+      d.appendChild(a); d.appendChild(b); rows.appendChild(d);
+    };
+    row('日時', ev.period);
+    row('主催', ev.host);
+    row('場所', ev.place);
+    row('住所', ev.address, ev.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ev.address) : '');
+    row('必要経費', ev.fee);
+    row('募集人数', ev.capacity ? ev.capacity + '人' : '');
+    row('状態', ev.status);
+    $('ovDesc').textContent = ev.desc || '';
+    $('overview').classList.remove('hidden');
+  }
+  function closeOverview() { $('overview').classList.add('hidden'); }
+
+  async function changeEvent() {
+    renderAttendEvent();
+    clearChildren();
+    await loadAttendees();
+  }
+
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+  const IC_PIN = '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+  const IC_CAL = '<svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2zm12 8H5v9h14v-9z"/></svg>';
+  // 選んだイベントの見出し(アイキャッチ・名前・場所・日付)を、選ぶ欄の下に出す
+  function renderAttendEvent() {
+    const box = $('atEv'); box.innerHTML = '';
+    const ev = events.find(e => e.id === $('ev').value);
+    box.classList.toggle('hidden', !ev);
+    if (ev) fillEventHead(box, ev);
+  }
+  function fillEventHead(box, ev) {
+    const img = mk('img', ev.image ? '' : 'def'); img.alt = '';
+    img.src = ev.image || 'img/udamaru.png';
+    img.onerror = () => { img.onerror = null; img.src = 'img/udamaru.png'; img.className = 'def'; };
+    const m = mk('div'); m.style.minWidth = '0';
+    const tt = mk('div', 't tap', ev.name);   // タップでイベント概要
+    tt.onclick = () => openOverview(ev.id);
+    m.appendChild(tt);
+    const line = (ic, text) => { const l = mk('div', 'l'); l.innerHTML = ic; l.appendChild(mk('span', '', text)); m.appendChild(l); return l; };
+    if (ev.place) line(IC_PIN, ev.place);
+    line(IC_CAL, ev.days || ev.date || '');
+    box.appendChild(img); box.appendChild(m);
+  }
+
+  // ===== 評価済みのメンバー =====
+  async function loadAttendees() {
+    const eventId = $('ev').value;
+    if (!eventId) return;
+    try {
+      const res = await api({ action: 'attendees', eventId: eventId });
+      roster.att = []; roster.others = res.reportedOthers || [];   // このイベントで評価済みのメンバー
+      renderAttendees();
+    } catch (e) { handleErr(e); }
+  }
+
+  // 参加したメンバー:検索で足した人・評価済みの人(重ならないように数える)
+  const roster = { att: [], others: [], apps: [] };
+  function renderAttendees() {
+    const seen = {}, list = [];
+    const put = (a, done) => { if (!a || seen[a.id]) return; seen[a.id] = true; list.push({ c: a, done: done || isSent(a.id) }); };
+    roster.att.forEach(a => put(a, !!a.reported));
+    roster.others.forEach(a => put(a, true));
+    Object.keys(picked).forEach(id => put(picked[id], false));
+    // 見出しの右に「参加者 2人」(数字だけ大きく)
+    const cnt = $('attCount');
+    cnt.innerHTML = '';
+    cnt.appendChild(document.createTextNode('参加者 '));
+    const nb = document.createElement('b'); nb.textContent = list.length; cnt.appendChild(nb);
+    cnt.appendChild(document.createTextNode('人'));
+    const box = $('att');
+    box.innerHTML = '';
+    // 評価がまだの人を先に、評価済みの人はあとにグレーで
+    list.filter(x => !x.done).concat(list.filter(x => x.done)).forEach(x => {
+      const s = document.createElement('span');
+      s.textContent = x.c.name + (x.done ? '(評価済み)' : '');
+      if (x.done) s.className = 'done';
+      else { s.className = 'go'; s.onclick = () => goChild(x.c); }
+      box.appendChild(s);
+    });
+  }
+  // このイベントで、もう評価を送った(申請済み)メンバーか
+  function isSent(id) { return roster.others.some(a => a.id === id) || roster.att.some(a => a.id === id && a.reported); }
+  // そのメンバーの評価の入力へ移動する(外していたら、もう一度入れる)
+  function goChild(c) {
+    addChild(c);
+    const el = $('c_' + c.id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.classList.add('focus');
+    setTimeout(() => el.classList.remove('focus'), 2500);
+  }
+
+  // ===== 名前で探す =====
+  async function search() {
+    $('formErr').textContent = '';
+    $('hits').innerHTML = '';
+    try {
+      const list = await api({ action: 'search', q: $('q').value });
+      if (list.length === 0) { $('hits').textContent = '見つかりませんでした。'; return; }
+      list.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'hit';
+        const span = document.createElement('span');
+        span.textContent = c.name + (c.grade ? '(' + c.grade + ')' : '');
+        const b = document.createElement('button');
+        b.className = 'mini';
+        // 申請済み(評価を送った人)は、検索から足せない
+        const sent = isSent(c.id);
+        b.textContent = sent ? '申請済み' : picked[c.id] ? '追加済み' : '追加';
+        b.disabled = sent || !!picked[c.id];
+        b.onclick = () => { addChild(c); b.textContent = '追加済み'; b.disabled = true; };
+        div.appendChild(span); div.appendChild(b);
+        $('hits').appendChild(div);
+      });
+    } catch (e) { handleErr(e); }
+  }
+
+  // ===== 評価の入力欄 =====
+  function addChild(c) {
+    if (picked[c.id] || isSent(c.id)) return; // 同じ子は1人分だけ。申請済みの子は入れない
+    picked[c.id] = c;
+    const box = document.createElement('div');
+    box.className = 'child';
+    box.id = 'c_' + c.id;
+
+    const rb = document.createElement('div');
+    rb.className = 'ribbon'; rb.textContent = c.id;
+    box.appendChild(rb);
+    const del = document.createElement('button');
+    del.className = 'mini sub child-del';
+    del.textContent = '外す';
+    del.onclick = () => { delete picked[c.id]; box.remove(); renderAttendees(); };
+    box.appendChild(del);
+    const top = document.createElement('div');
+    top.className = 'child-top';
+    const img = document.createElement('img');
+    img.className = 'child-img'; img.alt = '';
+    img.src = c.image || 'img/udamaru.png';
+    img.onerror = () => { img.onerror = null; img.src = 'img/udamaru.png'; };
+    const nm = document.createElement('div');
+    nm.className = 'child-name';
+    nm.textContent = c.name;
+    const sub = document.createElement('small');
+    sub.textContent = ' さん(' + [c.kana, c.grade].filter(Boolean).join('・') + ')';
+    nm.appendChild(sub);
+    top.appendChild(img); top.appendChild(nm);
+    box.appendChild(top);
+
+    const pts = document.createElement('div');
+    pts.className = 'pts';
+    // イベントで決めたポイントだけを出して、はじめから選んだ状態にする(変えられない)。
+    // 付与ポイントが空の古いイベントは、前と同じく全部の区分から選ぶ
+    const curEv = events.filter(e => e.id === $('ev').value)[0];
+    const fixed = !!(curEv && Array.isArray(curEv.cats) && curEv.cats.length);
+    const shown = fixed ? CATS.filter(x => curEv.cats.indexOf(x.name) >= 0) : CATS;
+    shown.forEach(cat => {
+      const l = document.createElement('label');
+      const r = document.createElement('input');
+      r.type = 'radio'; r.name = 'pt_' + c.id;   // 活動区分は1つだけ
+      r.value = cat.name; r.dataset.pt = cat.pt;
+      r.onchange = () => {
+        const on = [...box.querySelectorAll('input[name="pt_' + c.id + '"]:checked')];
+        const sum = on.reduce((a, x) => a + Number(x.dataset.pt), 0);
+        total.textContent = on.length ? '合計 ' + sum + 'pt' : '';
+      };
+      if (fixed) { r.checked = true; r.disabled = true; }
+      const b = document.createElement('b'); b.textContent = cat.pt + 'pt';
+      l.appendChild(r); l.appendChild(b); l.appendChild(document.createTextNode(cat.name));
+      pts.appendChild(l);
+    });
+    box.appendChild(pts);
+    const ptNote = document.createElement('div');
+    ptNote.className = 'pt-note';
+    const hint = document.createElement('span'); hint.textContent = fixed ? 'このイベントで付くポイントです' : '1つ選んでください';
+    const total = document.createElement('b');
+    if (fixed) total.textContent = '合計 ' + shown.reduce((a, x) => a + Number(x.pt), 0) + 'pt';
+    ptNote.appendChild(hint); ptNote.appendChild(total);
+    box.appendChild(ptNote);
+
+    criteria.forEach((cr, idx) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'rate';
+      const head2 = document.createElement('div');
+      head2.className = 'rate-head';
+      const t = document.createElement('span'); t.textContent = cr.name;
+      const val = document.createElement('span'); val.className = 'rate-val';
+      t.appendChild(val);
+      const d = document.createElement('small'); d.textContent = cr.desc;
+      head2.appendChild(t); head2.appendChild(d);
+      const stars = document.createElement('div');
+      stars.className = 'stars';
+      const labels = [];
+      for (let v = 1; v <= 5; v++) {
+        const l = document.createElement('label');
+        const r = document.createElement('input');
+        r.type = 'radio'; r.name = 'r_' + c.id + '_' + idx; r.value = v;
+        r.onchange = () => { labels.forEach((lb, i) => lb.classList.toggle('on', i < v)); val.textContent = v + ' / 5'; };
+        l.appendChild(r); l.appendChild(document.createTextNode('★'));
+        labels.push(l);
+        stars.appendChild(l);
+      }
+      const scale = document.createElement('div');
+      scale.className = 'scale';
+      const lo = document.createElement('span'); lo.textContent = 'もう少し';
+      const hi = document.createElement('span'); hi.textContent = 'とてもよい';
+      scale.appendChild(lo); scale.appendChild(hi);
+      wrap.appendChild(head2); wrap.appendChild(stars); wrap.appendChild(scale);
+      box.appendChild(wrap);
+    });
+
+    const lab = document.createElement('label');
+    lab.className = 'f';
+    lab.textContent = '特に光っていた行動や工夫(20〜30字くらい)';
+    const ta = document.createElement('textarea');
+    ta.maxLength = 200;
+    ta.placeholder = '例:受付で元気にあいさつして、お客さんを案内してくれました。';
+    const cnt = document.createElement('div');
+    cnt.className = 'count';
+    cnt.textContent = '0字';
+    ta.oninput = () => { cnt.textContent = ta.value.length + '字'; };
+    box.appendChild(lab); box.appendChild(ta); box.appendChild(cnt);
+
+    $('children').appendChild(box);
+    renderAttendees();
+  }
+
+  function clearChildren() {
+    Object.keys(picked).forEach(k => delete picked[k]);
+    $('children').innerHTML = '';
+    $('hits').innerHTML = '';
+    roster.att = []; roster.others = [];
+    $('att').innerHTML = ''; $('attCount').textContent = '';
+  }
+
+  // ===== 送信 =====
+  async function send() {
+    $('formErr').textContent = '';
+    const eventId = $('ev').value;
+    if (!eventId) { $('formErr').textContent = 'イベントを選んでください。'; return; }
+    const ids = Object.keys(picked);
+    if (ids.length === 0) { $('formErr').textContent = '評価するメンバーがいません。名前やIDで探して追加してください。'; return; }
+
+    const items = [];
+    for (const id of ids) {
+      const box = $('c_' + id);
+      const nm = picked[id].name;
+      const cats = [...box.querySelectorAll('input[name="pt_' + id + '"]:checked')].map(x => x.value);
+      if (cats.length === 0) { $('formErr').textContent = nm + ' さんの活動区分を選んでください。'; return; }
+      const ratings = {};
+      for (let i = 0; i < criteria.length; i++) {
+        const sel = box.querySelector('input[name="r_' + id + '_' + i + '"]:checked');
+        if (!sel) { $('formErr').textContent = nm + ' さんの「' + criteria[i].name + '」を選んでください。'; return; }
+        ratings[criteria[i].name] = Number(sel.value);
+      }
+      const comment = box.querySelector('textarea').value.trim();
+      if (!comment) { $('formErr').textContent = nm + ' さんのコメントを入力してください。'; return; }
+      items.push({ childId: id, cats: cats, comment: comment, ratings: ratings });
+    }
+
+    $('btnSend').disabled = true;
+    try {
+      const res = await api({ action: 'submit', eventId: eventId, items: items });
+      const evName = res.eventName || ((events.find(e => e.id === eventId) || {}).name || '');
+      $('thanksMsg').textContent = '';
+      show('thanks');
+      await showList(evName, res.added + '人の評価をYui+に申請しました。', res.addedNames || [],
+        (res.skippedNames || []).map(n => '※' + n + ' さん は既にこのイベントで申請済みのため申請していません。').join('\n'));
+    } catch (e) { handleErr(e); }
+    $('btnSend').disabled = false;
+  }
+
+  // ===== ログアウト =====
+  async function logout() {
+    if (!await uiConfirm('ログアウトしますか?\n(まだ送っていない入力は消えます)')) return;
+    await resetSession_();
+  }
+  async function resetSession_() {
+    token = ''; saveToken(''); events = []; criteria = [];
+    clearChildren();
+    ['q', 'lid', 'lpw'].forEach(id => { $(id).value = ''; });
+    ['hits', 'att', 'attCount', 'formErr', 'loginErr', 'org'].forEach(id => { $(id).textContent = ''; });
+    $('hdOrg').textContent = '';
+    $('btnLogout').classList.add('hidden');
+    show('login');
+  }
+
+  async function again() {
+    clearChildren();
+    $('q').value = '';
+    show('form');
+    await loadAttendees();
+  }
+</script>
+<script>
+  // パスワード欄の右に目のマークをつける
+  (function () {
+    const OPEN = '<svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const SHUT = '<svg viewBox="0 0 24 24"><path d="M17.9 17.9A10.8 10.8 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.1-5.9M9.9 5.2A9.6 9.6 0 0 1 12 5c7 0 11 7 11 7a19.9 19.9 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22"/></svg>';
+    document.querySelectorAll('input[type=password]').forEach(inp => {
+      const w = document.createElement('div'); w.className = 'pwwrap';
+      inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pweye';
+      b.setAttribute('aria-label', 'パスワードを表示'); b.innerHTML = OPEN;
+      b.onclick = () => {
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        b.innerHTML = show ? SHUT : OPEN;
+        b.setAttribute('aria-label', show ? 'パスワードをかくす' : 'パスワードを表示');
+      };
+      w.appendChild(b);
+    });
+  })();
+</script>
+<button class="totop" id="toTop" aria-label="ページのいちばん上へ" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+<!-- 処理中の「ちょっと待ってね」 -->
+<div id="waitBox" aria-live="polite"><div class="w-card"><img class="w-gif" src="img/please_wait.gif" alt="ちょっと待ってね"></div></div>
+<script>
+  // 下までスクロールしたら「上へ」ボタンを出す
+  window.addEventListener('scroll', () => { document.getElementById('toTop').classList.toggle('show', window.scrollY > 500); }, { passive: true });
+</script>
+</body>
+</html>
