@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) index.html(2026-12-24 20:51) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-26 00:54) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -89,6 +89,7 @@
 
   /* 登録 */
   label.f { display: block; font-size: 14px; font-weight: bold; margin: 12px 0 4px; }
+  input[type=email] { width: 100%; font-size: 16px; padding: 10px; border: 1px solid #c9dcd9; border-radius: 10px; box-sizing: border-box; }
   input[type=text], input[type=password] { width: 100%; font-size: 16px; padding: 10px; border: 1px solid #c9dcd9; border-radius: 10px; text-transform: uppercase; }
   button.main { width: 100%; font-size: 16px; padding: 12px; border: none; border-radius: 12px; background: #0e8c87; color: #fff; margin-top: 14px; }
   button.sub { width: 100%; font-size: 14px; padding: 10px; border: none; border-radius: 12px; background: #e3f1ef; color: #3a3a3a; margin-top: 8px; }
@@ -195,6 +196,9 @@
   @keyframes eFlash { 0% { opacity: .95; } 100% { opacity: 0; } }
   @keyframes eMsg { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   @keyframes eSpark { 0% { opacity: 0; transform: translate(0,0) scale(.4) rotate(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(180deg); } }
+  .mailcard .mstate { font-size: 14px; line-height: 1.6; word-break: break-all; }
+  .mailcard .mbtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .mailcard .mbtns .sub { flex: 1 1 140px; margin: 0; }
 </style>
 </head>
 <body>
@@ -219,11 +223,29 @@
       <button class="main hidden" id="print" onclick="printReport()">活動報告書(PDF)</button>
     </div>
 
+    <!-- メールアドレスの登録・確認のお知らせ -->
+    <div class="card mailcard hidden" id="mailCard">
+      <div id="mailState" class="mstate"></div>
+      <div id="mailForm" class="hidden">
+        <label class="f" for="mMail">メールアドレス</label>
+        <input type="email" id="mMail" class="nocap" placeholder="例:uda@example.com" autocomplete="email">
+        <label class="agree" style="margin-top:6px"><input type="checkbox" id="mFamily">
+          <span>このメールアドレスをファミリー共通にする(きょうだいで同じメールアドレスを使うとき)</span></label>
+        <button class="main" id="btnMailSave" onclick="saveMail()">登録する(確認のメールが届きます)</button>
+      </div>
+      <div class="mbtns">
+        <button class="sub hidden" id="btnMailResend" onclick="resendMail()">確認メールをもう一度送る</button>
+        <button class="sub hidden" id="btnMailEdit" onclick="toggleMailForm()">メールアドレスを変える</button>
+      </div>
+      <div id="mailErr" class="err"></div>
+    </div>
+
     <h2 class="sec" id="histTitle">これまでの活動</h2>
     <div id="history"></div>
 
     <button class="sub" onclick="showLink()">新規メンバーを追加する</button>
     <button class="sub" onclick="reissueCode()">引き継ぎコードを再発行する</button>
+    <button class="sub hidden" id="btnMailChange" onclick="openMailCard()">登録メールアドレスを変える</button>
     <button class="sub unlink" style="margin-bottom:0" onclick="unlinkChild()">このメンバーをこのLINEから外す</button>
     <button class="sub unlink" id="btnPersonal" style="margin-top:0" onclick="makePersonal()">個人の利用に切り替える</button>
     <p class="note hidden" id="personalNote" style="text-align:center;margin:4px 0 20px">このメンバーは、このLINEだけで使っています(個人)</p>
@@ -244,7 +266,12 @@
       <input type="text" id="rKana" class="nocap" placeholder="例:うだ たろう" maxlength="40" autocomplete="off">
       <label class="f" for="rBirth">生年月日 <span class="req">必須</span></label>
       <input type="date" id="rBirth" class="fsel" max="2030-12-31">
-      <p class="note" style="margin:4px 0 0">年齢の表示と、引き継ぎコードを忘れたときの本人確認に使います。</p>
+      <p class="note" style="margin:4px 0 0">年齢の表示に使います。</p>
+      <label class="f" for="rMail">メールアドレス <span class="req">必須</span></label>
+      <input type="email" id="rMail" class="nocap" placeholder="例:uda@example.com" autocomplete="email">
+      <label class="agree" style="margin-top:6px"><input type="checkbox" id="rFamily">
+        <span>このメールアドレスをファミリー共通にする(きょうだいで同じメールアドレスを使うとき)</span></label>
+      <p class="note" style="margin:4px 0 0">確認のメールが届きます。引き継ぎコードを忘れたときのお手続きに使います。</p>
       <div class="f">性別 <span class="opt">任意</span></div>
       <div class="gsel" id="rGender">
         <label><input type="radio" name="rg" value="男性"><span>男性</span></label>
@@ -268,12 +295,12 @@
       <button class="sub" onclick="linkMode('rec')">引き継ぎコードがわからない方</button>
     </div>
     <div id="recBox" class="hidden">
-      <p class="note">登録したときの「ふりがな」と「生年月日」で確かめます。合っていれば、このLINEにつないで、新しい引き継ぎコードをお知らせします。</p>
-      <label class="f" for="cKana">ふりがな</label>
-      <input type="text" id="cKana" class="nocap" placeholder="例:うだ たろう" autocomplete="off">
-      <label class="f" for="cBirth">生年月日</label>
-      <input type="date" id="cBirth" class="fsel">
-      <button class="main" id="btnRec" onclick="recover()">確かめる</button>
+      <p class="note">登録のメールアドレス(確認ずみ)を入れてください。そのメールアドレスで登録しているメンバーの一覧と、お手続きのリンクが届きます。リンクをLINEで開くと、このLINEにつないで、新しい引き継ぎコードをお知らせします。</p>
+      <label class="f" for="cMail">登録のメールアドレス</label>
+      <input type="email" id="cMail" class="nocap" placeholder="例:uda@example.com" autocomplete="email">
+      <button class="main" id="btnRec" onclick="recover()">メールを送る</button>
+      <p class="note hidden" id="recMsg"></p>
+      <p class="note" style="margin-top:8px">メールアドレスを登録していない方や、メールが届かない方は、Yui+にお問い合わせください。</p>
       <div id="recErr" class="err"></div>
       <button class="sub" onclick="linkMode('code')">‹ もどる</button>
     </div>
@@ -393,6 +420,15 @@
   });
 
 
+  function urlParam(name) {
+    try {
+      const q = new URLSearchParams(location.search);
+      let v = q.get(name) || '';
+      const st = q.get('liff.state');
+      if (!v && st) { const m = decodeURIComponent(st).match(new RegExp('[?&]' + name + '=([^&#]+)')); if (m) v = m[1]; }
+      return v;
+    } catch (e) { return ''; }
+  }
   function wantedChild() {
     try {
       const q = new URLSearchParams(location.search);
@@ -408,6 +444,10 @@
     try {
       await liff.init({ liffId: LIFF_ID });
       if (!liff.isLoggedIn()) { liff.login(); return; }
+      // メールのリンクから来たとき:メールアドレスの確認(?mv=…)・引き継ぎコードの再発行(?mrec=…)
+      const mv = urlParam('mv'), mrec = urlParam('mrec');
+      if (mv) await doMailVerify(mv);
+      if (mrec) await doRecover(mrec);
       // 「?child=U00002」のついたリンクから来たときは、そのメンバーを最初に出す
       const want = wantedChild();
       // 1. 前回の表示があれば、すぐに出す
@@ -492,6 +532,7 @@
       $('next').textContent = 'いちばん上のランクです!';
     }
     $('print').classList.toggle('hidden', !d.canPrint);
+    renderMail(d.mail || { state: 'none' }, false);
 
     const h = $('history');
     h.innerHTML = '';
@@ -792,23 +833,73 @@
 
   function backToPage() { view('page'); }
 
-  // 引き継ぎコードがわからないとき:ふりがなと生年月日で確かめる
+  // 引き継ぎコードがわからないとき:登録のメールアドレスに、お手続きのリンクを送る
   async function recover() {
-    $('recErr').textContent = '';
-    if (!$('cKana').value.trim() || !$('cBirth').value) { $('recErr').textContent = 'ふりがなと生年月日を入れてください。'; return; }
+    $('recErr').textContent = ''; $('recMsg').classList.add('hidden');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('cMail').value.trim())) { $('recErr').textContent = 'メールアドレスを正しく入れてください。'; return; }
     $('btnRec').disabled = true;
     try {
-      const data = await api({ action: 'recover', kana: $('cKana').value, birth: $('cBirth').value });
-      children = data.children;
-      $('cKana').value = ''; $('cBirth').value = '';
-      const a = data.added;
-      await openChild(a.id);
-      await askConfirm(a.name + ' さんを、このLINEにつなぎました。', null, false,
-        'この画面をスクリーンショット等で残すか、「まとめてコピー」でメモしておいてください。\n※今までのコードは使用出来ません', [['うだまるID', a.id], ['新しい引き継ぎコード', a.code]], memberCopyText(a.name, a.id, a.code));
+      const r = await api({ action: 'recoverMail', email: $('cMail').value });
+      $('recMsg').textContent = r.msg; $('recMsg').classList.remove('hidden');
     } catch (e) {
       $('recErr').textContent = e.message;
     }
     $('btnRec').disabled = false;
+  }
+  // メールのリンク(?mrec=…)から:メンバーをこのLINEにつないで、新しい引き継ぎコードを見せる
+  async function doRecover(t) {
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    try {
+      const data = await api({ action: 'recoverDo', token: t });
+      const list = data.recovered || [];
+      await askConfirm(list.map(a => a.name + ' さん').join('、') + 'を、このLINEにつなぎました。', null, false,
+        'この画面をスクリーンショット等で残すか、「まとめてコピー」でメモしておいてください。\n※今までのコードは使用出来ません',
+        list.reduce((c, a) => c.concat([[a.name + ' さんのうだまるID', a.id], ['新しい引き継ぎコード', a.code]]), []),
+        list.map(a => memberCopyText(a.name, a.id, a.code)).join('\n\n'));
+    } catch (e) { await askConfirm(e.message, null, false); }
+  }
+  // 確認メールのリンク(?mv=…)から
+  async function doMailVerify(t) {
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    try { const r = await api({ action: 'mailVerify', token: t }); await askConfirm('メールアドレスの確認ができました', null, false, r.msg); }
+    catch (e) { await askConfirm(e.message, null, false); }
+  }
+
+  // ===== メールアドレスの登録・確認(マイページのお知らせ) =====
+  let mailOpen = false, lastMail = { state: 'none' };
+  function renderMail(m, keepOpen) {
+    lastMail = m;
+    const st = m.state || 'none';
+    if (!keepOpen) mailOpen = false;
+    const show = st !== 'ok' || mailOpen;
+    $('mailCard').classList.toggle('hidden', !show);
+    $('btnMailChange').classList.toggle('hidden', st !== 'ok');
+    $('mailErr').textContent = '';
+    $('mailState').textContent = st === 'none' ? '📧 メールアドレスを登録してください。引き継ぎコードを忘れたときのお手続きに使います。'
+      : st === 'wait' ? '📧 ' + m.email + ' に確認のメールを送っています。メールのリンクをLINEで開いて、確認を終わらせてください。'
+      : '📧 登録のメールアドレス:' + m.email + '(確認ずみ' + (m.family ? '・ファミリー共通' : '') + ')';
+    $('mailForm').classList.toggle('hidden', !(st === 'none' || mailOpen));
+    $('btnMailResend').classList.toggle('hidden', st !== 'wait' || mailOpen);
+    $('btnMailEdit').classList.toggle('hidden', st !== 'wait' || mailOpen);
+    if (st === 'none' || !mailOpen) { $('mMail').value = st === 'none' ? '' : (m.email || ''); $('mFamily').checked = !!m.family; }
+  }
+  function openMailCard() { mailOpen = true; renderMail(lastMail, true); $('mailCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function toggleMailForm() { mailOpen = !mailOpen; renderMail(lastMail, true); }
+  async function saveMail() {
+    $('mailErr').textContent = '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('mMail').value.trim())) { $('mailErr').textContent = 'メールアドレスを正しく入れてください。'; return; }
+    $('btnMailSave').disabled = true;
+    try {
+      const r = await api({ action: 'setMail', childId: currentId, email: $('mMail').value, family: $('mFamily').checked });
+      renderMail(r.mail, false);
+      await askConfirm(r.msg, null, false);
+    } catch (e) { $('mailErr').textContent = e.message; }
+    $('btnMailSave').disabled = false;
+  }
+  async function resendMail() {
+    $('mailErr').textContent = '';
+    try { const r = await api({ action: 'mailResend', childId: currentId }); await askConfirm(r.msg, null, false); }
+    catch (e) { $('mailErr').textContent = e.message; }
   }
 
   // LINEの友だち追加から、新しく登録する
@@ -816,22 +907,25 @@
     $('regErr').textContent = '';
     const g = document.querySelector('input[name=rg]:checked');
     const req = { action: 'register', name: $('rName').value, kana: $('rKana').value,
-                  gender: g ? g.value : '', birth: $('rBirth').value, agree: $('rAgree').checked };
+                  gender: g ? g.value : '', birth: $('rBirth').value, agree: $('rAgree').checked,
+                  email: $('rMail').value, family: $('rFamily').checked };
     if (!req.name.trim()) { $('regErr').textContent = '名前を入れてください。'; return; }
     if (!req.kana.trim()) { $('regErr').textContent = 'ふりがなを入れてください。'; return; }
     if (!req.birth) { $('regErr').textContent = '生年月日を入れてください。'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(req.email.trim())) { $('regErr').textContent = 'メールアドレスを正しく入れてください。'; return; }
     if (!req.agree) { $('regErr').textContent = '「入力した内容の使い方」を読んで、チェックを入れてください。'; return; }
     $('btnReg').disabled = true;
     try {
       const data = await api(req);
       children = data.children;
-      ['rName', 'rKana', 'rBirth'].forEach(id => { $(id).value = ''; });
+      ['rName', 'rKana', 'rBirth'].forEach(id => { $(id).value = ''; });   // メールアドレスとファミリー共通は、きょうだいを続けて入れやすいように残す
       $('rAgree').checked = false;
       document.querySelector('input[name=rg][value=""]').checked = true;
       const a = data.added;
       await openChild(a.id);
       await askConfirm('登録できました! ' + a.name + ' さん', null, false,
-        'この画面をスクリーンショット等で残すか、「まとめてコピー」でメモしておいてください。\n※別のLINEで見るときや、本人のLINEに移すときに使います', [['うだまるID', a.id], ['引き継ぎコード', a.code]], memberCopyText(a.name, a.id, a.code));
+        'この画面をスクリーンショット等で残すか、「まとめてコピー」でメモしておいてください。\n※別のLINEで見るときや、本人のLINEに移すときに使います' +
+        (a.mailSent ? '\n\n' + a.email + ' に確認のメールを送りました。メールのリンクをLINEで開いて、確認を終わらせてください。' : ''), [['うだまるID', a.id], ['引き継ぎコード', a.code]], memberCopyText(a.name, a.id, a.code));
     } catch (e) {
       $('regErr').textContent = e.message;
     }
