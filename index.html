@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-26 15:56) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-26 16:19) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -794,7 +794,7 @@
     try {
       const r = await api({ action: 'newCode', childId: currentId });
       await askConfirm('パスワードを再発行し、登録メールアドレス宛に送りました。今までのパスワードは使えません。', null, false,
-        '新しいパスワードはメールにてご確認ください。', [['うだまるID', r.id], ['名前', (r.name || name) + ' さん']]);
+        '新しいパスワードはメールにてご確認ください。', [['うだまるID', r.id], ['名前', String(r.name || name).replace(/[\s　]+/g, '')]]);
     } catch (e) {
       uiAlert(e.message);
     }
