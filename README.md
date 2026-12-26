@@ -9,6 +9,6 @@
 | Yui+の管理者ページ | admin.html |
 | 活動報告書 | certificate.html |
 
-- ページは GitHub Pages(https://udamaru.github.io/udamaru/)で公開しています。
+- ページは GitHub Pages で公開しています: <https://udamaru.github.io/udamaru/>
 - データの本体は、Yui+のGoogleスプレッドシート(Apps Script)にあります。このリポジトリには個人情報は入っていません。
 - 開発:IDU BOX
