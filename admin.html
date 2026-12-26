@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) admin.html(2026-12-24 20:51) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/admin.html(2026-12-26 11:03) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -10,6 +10,9 @@
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #eef6f5; color: #2b2b2b; }
   header { background: #0e6e6a; color: #fff; padding: 10px 14px; font-weight: bold; font-size: 16px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 10; }
+  /* 帯の右上の小さなバージョン表示 */
+  header { padding-top: 16px; }
+  header::after { content: 'うだまるシステム ver1.0.0'; position: absolute; top: 3px; right: 8px; font-size: 9px; font-weight: normal; letter-spacing: 0; opacity: .75; pointer-events: none; }
   header img { width: 40px; height: 40px; flex: none; }
   header .ttl { flex: 1; min-width: 0; }
   header small { display: block; font-weight: normal; font-size: 12px; opacity: .9; }
