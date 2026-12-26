@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-26 00:54) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-26 01:25) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -244,7 +244,7 @@
     <div id="history"></div>
 
     <button class="sub" onclick="showLink()">新規メンバーを追加する</button>
-    <button class="sub" onclick="reissueCode()">引き継ぎコードを再発行する</button>
+    <button class="sub" onclick="reissueCode()">パスワードを再発行する</button>
     <button class="sub hidden" id="btnMailChange" onclick="openMailCard()">登録メールアドレスを変える</button>
     <button class="sub unlink" style="margin-bottom:0" onclick="unlinkChild()">このメンバーをこのLINEから外す</button>
     <button class="sub unlink" id="btnPersonal" style="margin-top:0" onclick="makePersonal()">個人の利用に切り替える</button>
@@ -271,7 +271,7 @@
       <input type="email" id="rMail" class="nocap" placeholder="例:uda@example.com" autocomplete="email">
       <label class="agree" style="margin-top:6px"><input type="checkbox" id="rFamily">
         <span>このメールアドレスをファミリー共通にする(きょうだいで同じメールアドレスを使うとき)</span></label>
-      <p class="note" style="margin:4px 0 0">確認のメールが届きます。引き継ぎコードを忘れたときのお手続きに使います。</p>
+      <p class="note" style="margin:4px 0 0">確認のメールが届きます。パスワードを忘れたときのお手続きに使います。</p>
       <div class="f">性別 <span class="opt">任意</span></div>
       <div class="gsel" id="rGender">
         <label><input type="radio" name="rg" value="男性"><span>男性</span></label>
@@ -285,17 +285,17 @@
       <div id="regErr" class="err"></div>
     </div>
     <div id="codeBox" class="hidden">
-      <p class="note">Yui+から発行された「うだまるID」と「引き継ぎコード」を入れてください。</p>
+      <p class="note">Yui+から発行された「うだまるID」と「パスワード」を入れてください。</p>
       <label class="f" for="cid">うだまるID</label>
       <input type="text" id="cid" placeholder="例:U00001" autocapitalize="characters">
-      <label class="f" for="code">引き継ぎコード</label>
+      <label class="f" for="code">パスワード</label>
       <input type="password" id="code" placeholder="8文字" autocapitalize="characters" autocomplete="off">
       <button class="main" id="btnLink" onclick="link()">登録する</button>
       <div id="linkErr" class="err"></div>
-      <button class="sub" onclick="linkMode('rec')">引き継ぎコードがわからない方</button>
+      <button class="sub" onclick="linkMode('rec')">パスワードがわからない方</button>
     </div>
     <div id="recBox" class="hidden">
-      <p class="note">登録のメールアドレス(確認ずみ)を入れてください。そのメールアドレスで登録しているメンバーの一覧と、お手続きのリンクが届きます。リンクをLINEで開くと、このLINEにつないで、新しい引き継ぎコードをお知らせします。</p>
+      <p class="note">登録のメールアドレス(確認ずみ)を入れてください。そのメールアドレスで登録しているメンバーの一覧と、お手続きのリンクが届きます。リンクをLINEで開くと、このLINEにつないで、新しいパスワードをお知らせします。</p>
       <label class="f" for="cMail">登録のメールアドレス</label>
       <input type="email" id="cMail" class="nocap" placeholder="例:uda@example.com" autocomplete="email">
       <button class="main" id="btnRec" onclick="recover()">メールを送る</button>
@@ -444,7 +444,7 @@
     try {
       await liff.init({ liffId: LIFF_ID });
       if (!liff.isLoggedIn()) { liff.login(); return; }
-      // メールのリンクから来たとき:メールアドレスの確認(?mv=…)・引き継ぎコードの再発行(?mrec=…)
+      // メールのリンクから来たとき:メールアドレスの確認(?mv=…)・パスワードの再発行(?mrec=…)
       const mv = urlParam('mv'), mrec = urlParam('mrec');
       if (mv) await doMailVerify(mv);
       if (mrec) await doRecover(mrec);
@@ -694,9 +694,9 @@
 
 
   // 確認の画面(LINEアプリの確認と同じ形)。OKなら true を返す
-  // うだまるIDと引き継ぎコードを、メモ帳に貼りやすい1つの文章にする
+  // うだまるIDとパスワードを、メモ帳に貼りやすい1つの文章にする
   function memberCopyText(name, id, code) {
-    return ['【うだまる】メンバーの引き継ぎ情報', '名前 : ' + name + ' さん', 'うだまるID : ' + id, '引き継ぎコード : ' + code,
+    return ['【うだまる】メンバーのログイン情報', '名前 : ' + name + ' さん', 'うだまるID : ' + id, 'パスワード : ' + code,
             'マイページ : https://liff.line.me/' + LIFF_ID].join('\n');
   }
   // 文章をコピーする(LINEの中のブラウザでも使えるように、うまくいかないときは別の方法でコピー)
@@ -760,7 +760,7 @@
       return;
     }
     if (!await askConfirm(name + ' さんを、個人の利用に切り替えます。\nよろしいですか?', '切り替える', false,
-      '・このLINEだけで使うようになります\n・ほかのLINEのマイページからは見られなくなります\n・今の引き継ぎコードは使えなくなります(新しいコードはYui+に聞いてください)')) return;
+      '・このLINEだけで使うようになります\n・ほかのLINEのマイページからは見られなくなります\n・今のパスワードは使えなくなります(新しいコードはYui+に聞いてください)')) return;
     $('updating').textContent = '切り替えています…';
     $('updating').classList.remove('hidden');
     try {
@@ -778,15 +778,15 @@
   }
 
   // このメンバーを、このLINEのマイページから外す(記録は消えない)
-  // 引き継ぎコードを忘れたとき:新しいコードを作って1回だけ見せる
+  // パスワードを忘れたとき:新しいコードを作って1回だけ見せる
   async function reissueCode() {
     const name = childName();
-    if (!await askConfirm(name + ' さんの引き継ぎコードを、新しく作り直します。', '再発行する', false,
+    if (!await askConfirm(name + ' さんのパスワードを、新しく作り直します。', '再発行する', false,
       '・今までのコードは使えなくなります\n・このLINEや、もうつながっているLINEは、そのまま使えます')) return;
     try {
       const r = await api({ action: 'newCode', childId: currentId });
-      await askConfirm(name + ' さんの引き継ぎコードを新しくしました。', null, false,
-        'この画面をスクリーンショット等で残すか、「まとめてコピー」でメモしておいてください。\n※今までのコードは使用出来ません', [['うだまるID', r.id], ['新しい引き継ぎコード', r.code]], memberCopyText(name, r.id, r.code));
+      await askConfirm(name + ' さんのパスワードを新しくしました。', null, false,
+        'この画面をスクリーンショット等で残すか、「まとめてコピー」でメモしておいてください。\n※今までのコードは使用出来ません', [['うだまるID', r.id], ['新しいパスワード', r.code]], memberCopyText(name, r.id, r.code));
     } catch (e) {
       uiAlert(e.message);
     }
@@ -795,7 +795,7 @@
   async function unlinkChild() {
     const name = childName();
     if (!await askConfirm(name + ' さんを、このLINEのマイページから外します。\nよろしいですか?', '外す', true,
-      '・ポイントや活動の記録は消えません\n・もう一度見るときは、うだまるIDと引き継ぎコードで登録し直してください\n・引き継ぎコードがわからないときは、外す前に「引き継ぎコードを再発行する」で確かめてください')) return;
+      '・ポイントや活動の記録は消えません\n・もう一度見るときは、うだまるIDとパスワードで登録し直してください\n・パスワードがわからないときは、外す前に「パスワードを再発行する」で確かめてください')) return;
     $('updating').textContent = '外しています…';
     $('updating').classList.remove('hidden');
     try {
@@ -833,7 +833,7 @@
 
   function backToPage() { view('page'); }
 
-  // 引き継ぎコードがわからないとき:登録のメールアドレスに、お手続きのリンクを送る
+  // パスワードがわからないとき:登録のメールアドレスに、お手続きのリンクを送る
   async function recover() {
     $('recErr').textContent = ''; $('recMsg').classList.add('hidden');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('cMail').value.trim())) { $('recErr').textContent = 'メールアドレスを正しく入れてください。'; return; }
@@ -846,7 +846,7 @@
     }
     $('btnRec').disabled = false;
   }
-  // メールのリンク(?mrec=…)から:メンバーをこのLINEにつないで、新しい引き継ぎコードを見せる
+  // メールのリンク(?mrec=…)から:メンバーをこのLINEにつないで、新しいパスワードを見せる
   async function doRecover(t) {
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     try {
@@ -854,7 +854,7 @@
       const list = data.recovered || [];
       await askConfirm(list.map(a => a.name + ' さん').join('、') + 'を、このLINEにつなぎました。', null, false,
         'この画面をスクリーンショット等で残すか、「まとめてコピー」でメモしておいてください。\n※今までのコードは使用出来ません',
-        list.reduce((c, a) => c.concat([[a.name + ' さんのうだまるID', a.id], ['新しい引き継ぎコード', a.code]]), []),
+        list.reduce((c, a) => c.concat([[a.name + ' さんのうだまるID', a.id], ['新しいパスワード', a.code]]), []),
         list.map(a => memberCopyText(a.name, a.id, a.code)).join('\n\n'));
     } catch (e) { await askConfirm(e.message, null, false); }
   }
@@ -875,7 +875,7 @@
     $('mailCard').classList.toggle('hidden', !show);
     $('btnMailChange').classList.toggle('hidden', st !== 'ok');
     $('mailErr').textContent = '';
-    $('mailState').textContent = st === 'none' ? '📧 メールアドレスを登録してください。引き継ぎコードを忘れたときのお手続きに使います。'
+    $('mailState').textContent = st === 'none' ? '📧 メールアドレスを登録してください。パスワードを忘れたときのお手続きに使います。'
       : st === 'wait' ? '📧 ' + m.email + ' に確認のメールを送っています。メールのリンクをLINEで開いて、確認を終わらせてください。'
       : '📧 登録のメールアドレス:' + m.email + '(確認ずみ' + (m.family ? '・ファミリー共通' : '') + ')';
     $('mailForm').classList.toggle('hidden', !(st === 'none' || mailOpen));
@@ -925,7 +925,7 @@
       await openChild(a.id);
       await askConfirm('登録できました! ' + a.name + ' さん', null, false,
         'この画面をスクリーンショット等で残すか、「まとめてコピー」でメモしておいてください。\n※別のLINEで見るときや、本人のLINEに移すときに使います' +
-        (a.mailSent ? '\n\n' + a.email + ' に確認のメールを送りました。メールのリンクをLINEで開いて、確認を終わらせてください。' : ''), [['うだまるID', a.id], ['引き継ぎコード', a.code]], memberCopyText(a.name, a.id, a.code));
+        (a.mailSent ? '\n\n' + a.email + ' に確認のメールを送りました。メールのリンクをLINEで開いて、確認を終わらせてください。' : ''), [['うだまるID', a.id], ['パスワード', a.code]], memberCopyText(a.name, a.id, a.code));
     } catch (e) {
       $('regErr').textContent = e.message;
     }
