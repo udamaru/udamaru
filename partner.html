@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-26 23:42) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 08:36) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -74,6 +74,8 @@
   .cfm-sub.cfm-warn { color: #b3261e; }
   .cfm-sub { font-size: 13px; color: #666; line-height: 1.6; margin: 0 8px 14px; white-space: pre-wrap; }
   .cfm-btn { width: 100%; margin: 0; border: none; border-radius: 22px; background: #e4e4e4; color: #04a046; font-size: 16px; font-weight: bold; padding: 13px 0; }
+  .forgot { display: block; margin: 12px auto 0; font-size: 13px; }
+  .linkbtn { background: none; color: #06c755; text-decoration: underline; padding: 6px 0 0; margin: 0; width: auto; font-size: 14px; }
   .okmsg { white-space: pre-line; margin-top: 10px; background: #e6f9ee; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6; color: #03793a; }
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
   .modal .sheet { background: #fff; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; border-radius: 16px 16px 0 0; padding: 16px; }
@@ -161,7 +163,7 @@
 <body>
 <script>
   // ログインしたままのとき(ページの更新など)は、ログイン画面を出さずに前の画面へもどす
-  try { if (localStorage.getItem('udamaru_partner_token')) document.documentElement.classList.add('resuming'); } catch (e) {}
+  try { if (localStorage.getItem('udamaru_partner_token') && !/[?&]reset=/.test(location.search)) document.documentElement.classList.add('resuming'); } catch (e) {}
 </script>
 <header><img src="img/yuitasu.png" alt="Yui+"><div class="ttl">パートナーページ<small id="hdOrg"></small></div><button id="btnLogout" class="logout hidden" onclick="logout()">ログアウト</button></header>
 <main>
@@ -177,7 +179,38 @@
     <button id="btnLogin" onclick="login()">ログイン</button>
     <div id="loginErr" class="err"></div>
     <div id="loginMsg" class="okmsg hidden"></div>
-    <p class="note" style="margin-top:12px">パスワードを忘れたときや、はじめて使うときは、Yui+にお問い合わせください。</p>
+    <button class="linkbtn forgot" onclick="showForgot()">パスワードを忘れた方</button>
+    <p class="note" style="margin-top:12px">はじめて使うときは、Yui+にお問い合わせください。</p>
+  </section>
+
+  <!-- パスワードを忘れたとき -->
+  <section id="forgot" class="card hidden">
+    <h2>パスワードの再設定</h2>
+    <div id="forgotForm">
+    <p class="note">ログインID(またはメールアドレス)を入れてください。登録のメールアドレスに、本人確認のリンクを送ります(30分間だけ使えます)。リンクを開くと、新しいパスワードを発行してそのままログインできます(新しいパスワードはメールでも届きます)。</p>
+    <label class="f" for="fid">ログインID または メールアドレス</label>
+    <input type="text" id="fid" autocomplete="username" autocapitalize="off">
+    <button id="btnForgot" onclick="sendForgot()">再設定のメールを送る</button>
+    <div id="forgotErr" class="err"></div>
+    <div id="forgotMsg" class="okmsg hidden"></div>
+    <button class="linkbtn" onclick="backToLogin()">‹ ログインにもどる</button>
+    </div>
+    <!-- 送ったあとの画面(登録があってもなくても同じ画面にする) -->
+    <div id="forgotDone" class="hidden" style="text-align:center">
+      <div style="font-size:44px;margin:6px 0 4px">📩</div>
+      <p style="font-weight:bold;font-size:17px;margin:4px 0 10px">再設定のメールを送りました</p>
+      <p class="note" style="text-align:left">ログインID(またはメールアドレス)が登録されていれば、登録のメールアドレスに再設定のご案内が届きます。メールのリンクは30分間だけ使えます。</p>
+      <p class="note" style="text-align:left">しばらく待っても届かないときは、迷惑メールのフォルダも確かめてください。それでも届かないときは、Yui+にお問い合わせください。</p>
+      <button onclick="backToLogin()">ログインにもどる</button>
+    </div>
+  </section>
+
+  <!-- メールのリンクから開いたとき:新しいパスワードを発行する -->
+  <section id="reset" class="card hidden">
+    <h2>パスワードの再発行</h2>
+    <p class="note">メールアドレスの確認ができました。下のボタンを押すと、新しいパスワードを発行して、そのままログインします。新しいパスワードは、登録のメールアドレスにもお送りします。</p>
+    <button id="btnReset" onclick="doReset()">新しいパスワードを発行してログイン</button>
+    <div id="resetErr" class="err"></div>
   </section>
 
   <!-- メイン -->
@@ -271,7 +304,7 @@
   let CATS = [{ name: '参加・体験', pt: 1 }, { name: '役割・運営', pt: 3 }, { name: '課題解決', pt: 5 }];
   try { const c = JSON.parse(localStorage.getItem('udamaru_cats') || 'null'); if (Array.isArray(c) && c.length) CATS = c; } catch (e) {}
   function setCats(c) { if (!Array.isArray(c) || !c.length) return; CATS = c; try { localStorage.setItem('udamaru_cats', JSON.stringify(c)); } catch (e) {} }
-  const show = (id) => ['login', 'form', 'thanks'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+  const show = (id) => ['login', 'forgot', 'reset', 'form', 'thanks'].forEach(s => $(s).classList.toggle('hidden', s !== id));
 
   // GASに問い合わせる(30秒で打ち切り)
   // 処理に時間がかかるとき(0.8秒以上)だけ「ちょっと待ってね」を出す
@@ -367,6 +400,45 @@
     $('btnLogin').disabled = false;
   }
 
+  // ===== パスワードを忘れたとき =====
+  function showForgot() {
+    $('fid').value = $('lid').value;
+    $('forgotErr').textContent = ''; $('forgotMsg').classList.add('hidden');
+    $('forgotForm').classList.remove('hidden'); $('forgotDone').classList.add('hidden');
+    show('forgot');
+  }
+  function backToLogin() { show('login'); }
+  async function sendForgot() {
+    $('forgotErr').textContent = ''; $('forgotMsg').classList.add('hidden');
+    if (!$('fid').value.trim()) { $('forgotErr').textContent = 'ログインIDを入れてください。'; return; }
+    $('btnForgot').disabled = true;
+    try {
+      await api({ action: 'forgot', loginId: $('fid').value });
+      $('forgotForm').classList.add('hidden'); $('forgotDone').classList.remove('hidden');   // 登録があってもなくても同じ画面
+      window.scrollTo(0, 0);
+    } catch (e) { $('forgotErr').textContent = e.message; }
+    $('btnForgot').disabled = false;
+  }
+  // メールのリンク(?reset=...)から開いたとき:新しいパスワードを発行して、そのままログイン
+  const resetToken = new URLSearchParams(location.search).get('reset') || '';
+  async function doReset() {
+    $('resetErr').textContent = '';
+    $('btnReset').disabled = true;
+    try {
+      const r = await api({ action: 'resetPw', resetToken: resetToken });
+      history.replaceState(null, '', location.pathname);
+      $('lid').value = r.loginId;
+      if (r.loggedIn) {
+        await applySession(r);
+        alert('パスワードを再発行してログインしました。\n新しいパスワードは登録メールアドレス宛に送りました。今までのパスワードは使えません。\n次からは、メールの新しいパスワードでログインしてください。');
+        return;
+      }
+      show('login');
+      $('loginMsg').textContent = 'パスワードを再発行し、登録メールアドレス宛に送りました。メールの新しいパスワードでログインしてください。'; $('loginMsg').classList.remove('hidden');
+    } catch (e) { $('resetErr').textContent = e.message; }
+    $('btnReset').disabled = false;
+  }
+
   // ページを開き直したとき:6時間以内ならログインしたままにする
   // メールアドレス確認用URL(?pv=...)から開いたとき:確認して、ログイン画面にお知らせを出す
   const pvToken = new URLSearchParams(location.search).get('pv') || '';
@@ -392,6 +464,7 @@
     finally { waitEnd(); document.documentElement.classList.remove('resuming'); }
   }
   (async function resume() {
+    if (resetToken) { document.documentElement.classList.remove('resuming'); show('reset'); return; }
     if (mlToken) { doMagicLogin(); return; }
     if (pvToken) { doPartnerVerify(); return; }
     const t = loadToken();
