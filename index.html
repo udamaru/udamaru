@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-26 11:03) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-26 11:47) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -233,7 +233,7 @@
         <label class="f" for="mMail">メールアドレス</label>
         <input type="email" id="mMail" class="nocap" placeholder="例:uda@example.com" autocomplete="email">
         <label class="agree" style="margin-top:6px"><input type="checkbox" id="mFamily">
-          <span>このメールアドレスをファミリー共通にする(きょうだいで同じメールアドレスを使うとき)</span></label>
+          <span>ファミリー共有メール(家族で1つのメールアドレスで管理する場合)</span></label>
         <button class="main" id="btnMailSave" onclick="saveMail()">登録する(確認のメールが届きます)</button>
         <p class="note" style="margin:4px 0 0">携帯会社のメール(docomo・au・SoftBankなど)で確認メールが届かないときは、<b>udamaru2026@gmail.com</b> からのメールを受け取れるように設定してください。</p>
       </div>
@@ -274,7 +274,7 @@
       <label class="f" for="rMail">メールアドレス <span class="req">必須</span></label>
       <input type="email" id="rMail" class="nocap" placeholder="例:uda@example.com" autocomplete="email">
       <label class="agree" style="margin-top:6px"><input type="checkbox" id="rFamily">
-        <span>このメールアドレスをファミリー共通にする(きょうだいで同じメールアドレスを使うとき)</span></label>
+        <span>ファミリー共有メール(家族で1つのメールアドレスで管理する場合)</span></label>
       <p class="note" style="margin:4px 0 0">確認のメールが届きます。パスワードを忘れたときのお手続きに使います。</p>
       <p class="note" style="margin:4px 0 0">携帯会社のメール(docomo・au・SoftBankなど)で確認メールが届かないときは、<b>udamaru2026@gmail.com</b> からのメールを受け取れるように設定してください。</p>
       <div class="f">性別 <span class="opt">任意</span></div>
@@ -892,7 +892,7 @@
     $('mailErr').textContent = '';
     $('mailState').textContent = st === 'none' ? '📧 メールアドレスを登録してください。パスワードを忘れたときのお手続きに使います。'
       : st === 'wait' ? '📧 ' + m.email + ' に確認のメールを送っています。メールのリンクをLINEで開いて、確認を終わらせてください。届かないときは、迷惑メールのフォルダや、udamaru2026@gmail.com からのメールを受け取る設定を確かめてください。'
-      : '📧 登録のメールアドレス:' + m.email + '(確認ずみ' + (m.family ? '・ファミリー共通' : '') + ')';
+      : '📧 登録のメールアドレス:' + m.email + '(確認ずみ' + (m.family ? '・ファミリー共有メール' : '') + ')';
     $('mailForm').classList.toggle('hidden', !(st === 'none' || mailOpen));
     $('btnMailResend').classList.toggle('hidden', st !== 'wait' || mailOpen);
     $('btnMailEdit').classList.toggle('hidden', st !== 'wait' || mailOpen);
@@ -933,7 +933,7 @@
     try {
       const data = await api(req);
       children = data.children;
-      ['rName', 'rKana', 'rBirth'].forEach(id => { $(id).value = ''; });   // メールアドレスとファミリー共通は、きょうだいを続けて入れやすいように残す
+      ['rName', 'rKana', 'rBirth'].forEach(id => { $(id).value = ''; });   // メールアドレスとファミリー共有メールは、きょうだいを続けて入れやすいように残す
       $('rAgree').checked = false;
       document.querySelector('input[name=rg][value=""]').checked = true;
       const a = data.added;
