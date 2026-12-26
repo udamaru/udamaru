@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-26 01:25) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-26 09:16) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -232,6 +232,7 @@
         <label class="agree" style="margin-top:6px"><input type="checkbox" id="mFamily">
           <span>このメールアドレスをファミリー共通にする(きょうだいで同じメールアドレスを使うとき)</span></label>
         <button class="main" id="btnMailSave" onclick="saveMail()">登録する(確認のメールが届きます)</button>
+        <p class="note" style="margin:4px 0 0">携帯会社のメール(docomo・au・SoftBankなど)で確認メールが届かないときは、<b>udamaru2026@gmail.com</b> からのメールを受け取れるように設定してください。</p>
       </div>
       <div class="mbtns">
         <button class="sub hidden" id="btnMailResend" onclick="resendMail()">確認メールをもう一度送る</button>
@@ -272,6 +273,7 @@
       <label class="agree" style="margin-top:6px"><input type="checkbox" id="rFamily">
         <span>このメールアドレスをファミリー共通にする(きょうだいで同じメールアドレスを使うとき)</span></label>
       <p class="note" style="margin:4px 0 0">確認のメールが届きます。パスワードを忘れたときのお手続きに使います。</p>
+      <p class="note" style="margin:4px 0 0">携帯会社のメール(docomo・au・SoftBankなど)で確認メールが届かないときは、<b>udamaru2026@gmail.com</b> からのメールを受け取れるように設定してください。</p>
       <div class="f">性別 <span class="opt">任意</span></div>
       <div class="gsel" id="rGender">
         <label><input type="radio" name="rg" value="男性"><span>男性</span></label>
@@ -300,6 +302,7 @@
       <input type="email" id="cMail" class="nocap" placeholder="例:uda@example.com" autocomplete="email">
       <button class="main" id="btnRec" onclick="recover()">メールを送る</button>
       <p class="note hidden" id="recMsg"></p>
+      <p class="note" style="margin:4px 0 0">携帯会社のメール(docomo・au・SoftBankなど)で確認メールが届かないときは、<b>udamaru2026@gmail.com</b> からのメールを受け取れるように設定してください。</p>
       <p class="note" style="margin-top:8px">メールアドレスを登録していない方や、メールが届かない方は、Yui+にお問い合わせください。</p>
       <div id="recErr" class="err"></div>
       <button class="sub" onclick="linkMode('code')">‹ もどる</button>
@@ -876,7 +879,7 @@
     $('btnMailChange').classList.toggle('hidden', st !== 'ok');
     $('mailErr').textContent = '';
     $('mailState').textContent = st === 'none' ? '📧 メールアドレスを登録してください。パスワードを忘れたときのお手続きに使います。'
-      : st === 'wait' ? '📧 ' + m.email + ' に確認のメールを送っています。メールのリンクをLINEで開いて、確認を終わらせてください。'
+      : st === 'wait' ? '📧 ' + m.email + ' に確認のメールを送っています。メールのリンクをLINEで開いて、確認を終わらせてください。届かないときは、迷惑メールのフォルダや、udamaru2026@gmail.com からのメールを受け取る設定を確かめてください。'
       : '📧 登録のメールアドレス:' + m.email + '(確認ずみ' + (m.family ? '・ファミリー共通' : '') + ')';
     $('mailForm').classList.toggle('hidden', !(st === 'none' || mailOpen));
     $('btnMailResend').classList.toggle('hidden', st !== 'wait' || mailOpen);
