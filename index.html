@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-26 09:16) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-26 10:56) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -449,10 +449,10 @@
       if (!liff.isLoggedIn()) { liff.login(); return; }
       // メールのリンクから来たとき:メールアドレスの確認(?mv=…)・パスワードの再発行(?mrec=…)
       const mv = urlParam('mv'), mrec = urlParam('mrec');
-      if (mv) await doMailVerify(mv);
+      const mvId = mv ? await doMailVerify(mv) : '';
       if (mrec) await doRecover(mrec);
       // 「?child=U00002」のついたリンクから来たときは、そのメンバーを最初に出す
-      const want = wantedChild();
+      const want = mvId || wantedChild();
       // 1. 前回の表示があれば、すぐに出す
       const cached0 = loadCache();
       const cached = cached0 && cached0.detail && !want ? cached0 : null;
@@ -468,9 +468,10 @@
       $('loading').classList.add('hidden');
       $('updating').classList.add('hidden');
       children = data.children;
-      if (children.length === 0) { saveCache(null); showLink(); return; }
+      if (children.length === 0) { saveCache(null); showLink(); showMvNotice(); return; }
       renderDetail(data.detail);
       saveCache({ children: children, detail: data.detail });
+      showMvNotice();
     } catch (e) {
       $('loading').classList.add('hidden');
       $('updating').classList.add('hidden');
@@ -480,6 +481,7 @@
       } else {
         $('fatal').textContent = '開けませんでした。\n' + e.message;
       }
+      showMvNotice();
     }
   }
 
@@ -862,10 +864,17 @@
     } catch (e) { await askConfirm(e.message, null, false); }
   }
   // 確認メールのリンク(?mv=…)から
+  // 確認の結果は、マイページを出してからお知らせする(確認できたメンバーを開く)
+  let mvNotice = null;
   async function doMailVerify(t) {
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    try { const r = await api({ action: 'mailVerify', token: t }); await askConfirm('メールアドレスの確認ができました', null, false, r.msg); }
-    catch (e) { await askConfirm(e.message, null, false); }
+    try { const r = await api({ action: 'mailVerify', token: t }); mvNotice = ['メールアドレスの確認ができました', r.msg]; return r.showId || ''; }
+    catch (e) { mvNotice = [e.message, '']; return ''; }
+  }
+  function showMvNotice() {
+    if (!mvNotice) return;
+    const n = mvNotice; mvNotice = null;
+    setTimeout(() => { if (n[1]) askConfirm(n[0], null, false, n[1]); else askConfirm(n[0], null, false); }, 300);
   }
 
   // ===== メールアドレスの登録・確認(マイページのお知らせ) =====

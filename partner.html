@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) partner.html(2026-12-24 20:51) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-26 10:27) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -353,7 +353,21 @@
   }
 
   // ページを開き直したとき:6時間以内ならログインしたままにする
+  // メールアドレス確認用URL(?pv=...)から開いたとき:確認して、ログイン画面にお知らせを出す
+  const pvToken = new URLSearchParams(location.search).get('pv') || '';
+  async function doPartnerVerify() {
+    history.replaceState(null, '', location.pathname);
+    document.documentElement.classList.remove('resuming');
+    show('login');
+    $('loginMsg').textContent = 'メールアドレスを確認しています…'; $('loginMsg').classList.remove('hidden');
+    try {
+      const r = await api({ action: 'mailVerify', pvToken: pvToken });
+      $('loginMsg').textContent = r.msg;
+      if (r.loginId && !$('lid').value) $('lid').value = r.loginId;
+    } catch (e) { $('loginMsg').classList.add('hidden'); $('loginErr').textContent = e.message; }
+  }
   (async function resume() {
+    if (pvToken) { doPartnerVerify(); return; }
     const t = loadToken();
     if (!t) { document.documentElement.classList.remove('resuming'); return; }
     show('');
