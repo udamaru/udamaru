@@ -1,91 +1,28 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/index.html(2026-12-26 15:56) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-26 15:56) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>うだまる マイページ</title>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; background: #eefaf8; color: #3a3a3a; }
   header { background: #0e8c87; color: #fff; text-align: center; padding: 12px; font-weight: bold; font-size: 18px; letter-spacing: .1em; }
   /* 帯の右上の小さなバージョン表示 */
   header { position: relative; padding-top: 16px; }
-  header::after { content: 'うだまるシステム ver2.0.0'; position: absolute; top: 3px; right: 8px; font-size: 9px; font-weight: normal; letter-spacing: 0; opacity: .75; pointer-events: none; }
+  header::after { content: 'うだまるシステム ver1.0.0'; position: absolute; top: 3px; right: 8px; font-size: 9px; font-weight: normal; letter-spacing: 0; opacity: .75; pointer-events: none; }
   header small { font-size: 13px; letter-spacing: .05em; }
   header .hd-sub { font-size: 12px; font-weight: normal; letter-spacing: .05em; margin-top: 2px; }
   main { max-width: 480px; margin: 0 auto; padding: 16px; }
   .card { background: #fff; border-radius: 18px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
   .center { text-align: center; }
   .hidden { display: none !important; }
-  /* 画面の切り替え */
-  .nav { display: flex; gap: 8px; margin-bottom: 12px; }
-  .nav button { flex: 1; margin: 0; padding: 10px; border-radius: 12px; border: 2px solid #0e8c87; background: #fff; color: #0e6e6a; font-size: 15px; font-weight: bold; }
-  .nav button.on { background: #0e8c87; color: #fff; }
-
-  /* イベント */
-  .ev { cursor: pointer; }
-  .ev-name { font-size: 16px; font-weight: bold; margin: 4px 0; }
-  .ev-meta { font-size: 13px; color: #666; line-height: 1.6; }
   .tag { display: inline-block; font-size: 11px; border-radius: 10px; padding: 2px 8px; margin-right: 4px; background: #ddf1ef; color: #0e6e6a; }
-  .tag.full { background: #f3e1df; color: #8a2c22; }
-  .tag.mine { background: #0e8c87; color: #fff; }
   .tag.cat { background: #129e98; color: #fff; }
-  .tap { cursor: pointer; }
-  .ytag.tap:active, .ribbon.tap:active { opacity: .7; }
   .filter { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: 12px; padding: 8px 12px; margin: 8px 0; font-size: 13px; font-weight: bold; }
   .filter button { width: auto; margin: 0; padding: 4px 10px; font-size: 12px; background: #ddf1ef; color: #0e6e6a; border-radius: 8px; }
-  .hc.ev { cursor: pointer; }
-  .evtabs { display: flex; justify-content: flex-end; margin: 6px 0 4px; }
-  .fbtn { width: auto; margin: 0; padding: 8px 18px; font-size: 14px; font-weight: bold; background: #fff; color: #0e6e6a; border: 1px solid #bfe6e1; border-radius: 20px; }
-  .fbtn::before { content: '⚲ '; }
-  .fbtn.on { background: #0e6e6a; color: #fff; border-color: #0e6e6a; }
-  /* 絞り込みの画面(全画面) */
-  .fpanel { position: fixed; inset: 0; background: #fff; z-index: 60; display: flex; flex-direction: column; }
-  .fhead { display: flex; align-items: center; padding: 12px 14px; border-bottom: 1px solid #eef5f4; }
-  .fhead .ftitle { flex: 1; text-align: center; font-weight: bold; font-size: 17px; }
-  .fclose, .freset { width: auto; margin: 0; padding: 4px 8px; background: none; border: none; font-size: 15px; }
-  .fclose { font-size: 28px; line-height: 1; color: #3a3a3a; }
-  .freset { color: #0e8c87; font-weight: bold; }
-  .fbody { flex: 1; overflow-y: auto; padding: 6px 16px 20px; }
-  .flabel { font-weight: bold; font-size: 15px; margin: 18px 0 10px; }
-  .flabel small { font-weight: normal; color: #999; font-size: 12px; }
-  .fopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .fopt { margin: 0; padding: 12px 10px; font-size: 13px; text-align: left; background: #fff; color: #999; border: 1px solid #ddd; border-radius: 10px; position: relative; }
-  .fopt.on { background: #0e8c87; color: #fff; border-color: #0e8c87; font-weight: bold; }
-  .fopt.on::after { content: '✓'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-weight: bold; }
-  .ffoot { padding: 10px 16px 18px; border-top: 1px solid #eef5f4; }
-  .ffoot button { margin: 0; }
-  .chip.end { background: #e6e6e6; color: #666; }
-  .dcard { margin-top: 26px; }
-  .dcard .ev-img { margin-top: 4px; }
-  .dcard .ev-name { font-size: 19px; margin: 6px 0 2px; }
-  .dcard .hc-info a { color: #2a7ab8; word-break: break-all; }
-  .hc-line .sub2 { display: block; font-size: 12px; }
-  .hc-sep { border-top: 1px solid #eee; margin: 8px 0 4px; }
-  .pr { border-radius: 14px; padding: 12px 14px; margin-top: 12px; font-size: 15px; line-height: 1.8; white-space: pre-wrap; }
-  button.main.closedbtn, button.main.closedbtn:disabled { background: #cfcfcf; color: #777; opacity: 1; }
-  .chip { display: inline-block; font-size: 11px; border-radius: 10px; padding: 2px 8px; margin: 6px 4px 0 0; background: #ddf1ef; color: #0e6e6a; font-weight: bold; }
-  .chip.mine { background: #0e8c87; color: #fff; }
-  .chip.mine.went { background: #fff !important; border: 1.5px solid; font-weight: 700; }
-  .chip.full { background: #f3e1df; color: #8a2c22; }
-  .ev-desc { white-space: pre-wrap; font-size: 15px; line-height: 1.7; margin: 10px 0; }
-  .ev-row { display: flex; font-size: 14px; padding: 6px 0; border-top: 1px solid #eef5f4; }
-  .ev-row b { width: 80px; flex: none; color: #777; font-weight: normal; }
-  .ev-row a { color: #0e6e6a; }
-  .backbtn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin: 16px 0 24px; padding: 12px;
-             background: #fff; color: #3a3a3a; font-weight: bold; font-size: 14px; border: 1px solid #dde3e2; border-radius: 26px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
-  .backbtn .bk { width: 22px; height: 22px; border-radius: 50%; background: #0e8c87; color: #fff; font-size: 18px; line-height: 20px; text-align: center; flex: none; }
-  .back { background: none; border: none; color: #0e6e6a; font-size: 14px; padding: 0; margin: 0 0 8px; width: auto; }
-  .apps a { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #eef5f4; color: #3a3a3a; text-decoration: none; font-size: 14px; }
-  .apps img { width: 34px; height: 34px; object-fit: contain; flex: none; }
-  .apps a { display: block; }
-  .apps .ad { font-size: 12px; color: #888; padding-left: 44px; }
-  .apps .arow { display: flex; align-items: center; gap: 10px; }
-  .apps .an { font-weight: bold; }
-  .apps a:first-child { border-top: none; }
 
   .updating { text-align: center; font-size: 12px; color: #0e8c87; margin-bottom: 8px; }
   .msg { color: #888; text-align: center; padding: 40px 0; }
@@ -112,13 +49,6 @@
   h2 { font-size: 16px; margin: 0 0 10px; }
   .h { border-top: 1px solid #eef5f4; padding: 10px 0; }
   .h:first-of-type { border-top: none; }
-  .h-top { display: flex; justify-content: space-between; font-size: 14px; }
-  .h-pt { color: #0e6e6a; font-weight: bold; }
-  .h-date { font-size: 12px; color: #999; }
-  .h-comment { background: #f6faf9; border-radius: 10px; padding: 8px 10px; margin-top: 6px; font-size: 14px; white-space: pre-wrap; }
-  .h-rates { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; color: #666; margin-top: 6px; }
-  .h-rates b { color: #f6b93b; letter-spacing: 1px; }
-  .h-by { font-size: 12px; color: #888; margin-top: 4px; text-align: right; }
 
   /* これまでの活動(1件ずつのカード) */
   h2.sec { font-size: 16px; margin: 22px 4px 4px; }
@@ -130,8 +60,6 @@
   .hc-img.def { object-fit: contain; padding: 8px; }
   .hc-main { flex: 1; min-width: 0; }
   .hc-title { font-size: 17px; font-weight: bold; line-height: 1.35; }
-  .hc-title.tap { cursor: pointer; }
-  .hc-title.tap::after { content: ' ›'; color: #aaa; font-weight: normal; }
   .ytag { display: inline-block; background: #f6c945; color: #fff; font-weight: bold; font-size: 11px; border-radius: 6px; padding: 2px 7px; margin: 5px 4px 0 0; }
   .stars { color: #f6b93b; font-size: 17px; letter-spacing: 1px; margin-top: 6px; }
   /* タイトル下の★平均点は、いったん出さない(もどすときはこの行を消す) */
@@ -149,26 +77,7 @@
   .hc-info .ytag { margin-top: 0; margin-bottom: 4px; }
   .hc-line { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
   .hc-line svg { width: 16px; height: 16px; flex: none; fill: #f0b429; }
-  .hc-reply { display: flex; justify-content: flex-end; align-items: flex-start; gap: 20px; margin-top: 10px; }
-  .reply-bub { position: relative; background: #fff; border: 1px solid #cfcfcf; border-radius: 14px; padding: 9px 18px; font-size: 14px; }
-  .reply-bub a { color: #0e6e6a; font-weight: bold; text-decoration: none; }
-  .reply-bub { max-width: 82%; }
-  .reply-bub .dline { font-size: 13px; line-height: 1.6; margin: 2px 0 8px; }
-  .reply-bub .dk { display: block; font-size: 11px; color: #0e6e6a; border-bottom: 1px solid #0e6e6a; padding-bottom: 2px; margin-bottom: 3px; }
-  .reply-bub .dk::before { content: ''; display: inline-block; width: 1.6em; height: 1.6em; margin-right: 4px; vertical-align: -0.5em; background: url(img/wakaba.png) center / contain no-repeat; }
-  .reply-bub .dv { white-space: pre-wrap; }
-  .reply-bub .dby { font-size: 11px; color: #999; margin-top: 2px; text-align: right; }
-  .reply-bub .dwrap { text-align: right; }
-  a.gobtn { display: table; margin: 10px 0 0 auto; background: #0e8c87; color: #fff; font-size: 13px; font-weight: bold; border-radius: 16px; padding: 6px 14px; cursor: pointer; text-decoration: none; }
-  a.gobtn svg { width: 12px; height: 12px; fill: #fff; vertical-align: -1px; margin-right: 5px; }
-  .hc.flash { box-shadow: 0 0 0 3px #81d8d0; transition: box-shadow .3s; }
-  .reply-bub a.dedit { display: table; margin: 8px 0 0 auto; background: #0e8c87; color: #fff; font-size: 12px; font-weight: bold; border-radius: 16px; padding: 5px 12px; }
-  .reply-bub a.dedit svg { width: 13px; height: 13px; fill: #fff; vertical-align: -2px; margin-right: 4px; }
-  .dy-ev { font-weight: bold; font-size: 15px; margin-top: 8px; }
   textarea.dy { width: 100%; box-sizing: border-box; min-height: 70px; font-size: 15px; padding: 10px; border: 1px solid #bfe6e1; border-radius: 10px; font-family: inherit; }
-  label.flabel { display: block; }
-  .reply-tail { position: absolute; right: -17px; top: 8px; width: 18px; height: 16px; overflow: visible; }
-  .reply-ico { width: 26px; height: 26px; object-fit: contain; flex: none; margin-top: 16px; }
   .hc-say { display: flex; align-items: flex-start; gap: 20px; margin-top: 12px; }
   .hc-say .face { width: 20px; height: 20px; flex: none; margin-top: 11px; }
   .hc-say .face svg { width: 100%; height: 100%; display: block; }
@@ -180,35 +89,16 @@
   details.rates summary { cursor: pointer; color: #0e6e6a; }
   details.rates div { display: flex; justify-content: flex-end; gap: 8px; }
   details.rates b { color: #f6b93b; font-weight: normal; letter-spacing: 1px; }
-  /* イベントのアイキャッチ */
-  .ev-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; margin-bottom: 8px; background: #f2f2f2; }
-  .ev-row2 { display: flex; gap: 12px; }
-  .ev-thumb { width: 72px; height: 72px; border-radius: 10px; object-fit: cover; background: #f2f2f2; flex: none; }
-  .ev-thumb.def { object-fit: contain; padding: 6px; }
 
   /* 登録 */
   label.f { display: block; font-size: 14px; font-weight: bold; margin: 12px 0 4px; }
-  input[type=text], input[type=password] { width: 100%; font-size: 16px; padding: 10px; border: 1px solid #c9dcd9; border-radius: 10px; text-transform: uppercase; }
   input[type=email] { width: 100%; font-size: 16px; padding: 10px; border: 1px solid #c9dcd9; border-radius: 10px; box-sizing: border-box; }
-  .roles { display: flex; gap: 8px; }
-  .roles label { flex: 1; text-align: center; border: 1px solid #c9dcd9; border-radius: 10px; padding: 10px; font-size: 14px; }
-  .roles input { display: none; }
-  .roles label small { display: block; font-size: 11px; color: #888; margin-top: 2px; }
-  .roles label:has(input:checked) { background: #0e8c87; color: #fff; border-color: #0e8c87; }
+  input[type=text], input[type=password] { width: 100%; font-size: 16px; padding: 10px; border: 1px solid #c9dcd9; border-radius: 10px; text-transform: uppercase; }
   button.main { width: 100%; font-size: 16px; padding: 12px; border: none; border-radius: 12px; background: #0e8c87; color: #fff; margin-top: 14px; }
   button.sub { width: 100%; font-size: 14px; padding: 10px; border: none; border-radius: 12px; background: #e3f1ef; color: #3a3a3a; margin-top: 8px; }
   button:disabled { opacity: .5; }
   button.sub.unlink { background: none; color: #999; font-size: 12px; text-decoration: underline; margin-bottom: 20px; }
   .note { font-size: 13px; color: #777; }
-
-  /* 会員証 */
-  button.main.qrbtn { background: #fff; color: #0e6e6a; border: 2px solid #0e8c87; }
-  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 10; }
-  .member { background: #fff; border-radius: 20px; width: 88%; max-width: 360px; padding: 20px; text-align: center; }
-  .member h3 { margin: 0; color: #0e6e6a; font-size: 16px; letter-spacing: .1em; }
-  .member .mname { font-size: 20px; font-weight: bold; margin: 8px 0 12px; }
-  #qr { display: flex; justify-content: center; padding: 10px; background: #fff; }
-  .member .note { margin-top: 8px; }
   /* パスワード欄の目のマーク(押すと表示/かくす) */
   /* 確認の画面 */
   .cfm-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 24px; }
@@ -226,12 +116,6 @@
   .cfm-btn.danger { color: #d32f2f; }
   .cfm-btn.go { color: #0e6e6a; }
   .cfm-copy { display: block; width: 100%; margin: 12px 0 0; border: none; border-radius: 22px; background: #0e8c87; color: #fff; font-size: 15px; font-weight: bold; padding: 12px 0; cursor: pointer; }
-  .fcard { border: 2px solid #0e8c87; background: #eefaf8; }
-  .fc-row { display: flex; gap: 12px; align-items: center; }
-  .fc-img { width: 64px; height: 64px; object-fit: contain; flex: 0 0 auto; }
-  .fc-t { font-size: 14px; font-weight: bold; color: #0d3f3c; }
-  .fc-s { font-size: 12.5px; color: #555; margin: 4px 0 10px; line-height: 1.6; }
-  .fc-btn { display: block; text-align: center; background: #0e8c87; color: #fff; font-weight: bold; font-size: 15px; padding: 11px 0; border-radius: 10px; text-decoration: none; }
   .seg { display: flex; gap: 6px; margin: 4px 0 6px; }
   .seg button { flex: 1; padding: 9px 4px; font-size: 13px; font-weight: bold; border-radius: 10px; border: 1.5px solid #0e8c87; background: #fff; color: #0e6e6a; }
   .seg button.on { background: #0e8c87; color: #fff; }
@@ -270,12 +154,6 @@
   #waitBox.on { opacity: 1; pointer-events: auto; }
   #waitBox .w-card { width: min(86vw, 360px); background: #fbfbf9; border-radius: 20px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,.15); }
   #waitBox .w-gif { display: block; width: 100%; height: auto; }
-  #waitBox .w-chara { width: 92px; height: 92px; object-fit: contain; display: block; margin: 0 auto; transform-origin: 50% 100%; animation: wHop .9s ease-in-out infinite; }
-  #waitBox .w-shadow { width: 56px; height: 8px; margin: 2px auto 10px; border-radius: 50%; background: rgba(0,0,0,.14); animation: wShadow .9s ease-in-out infinite; }
-  #waitBox .w-text { font-size: 15px; font-weight: bold; color: #0e8c87; }
-  #waitBox .w-text span { display: inline-block; animation: wDot 1.2s infinite; }
-  #waitBox .w-text span:nth-child(2) { animation-delay: .2s; }
-  #waitBox .w-text span:nth-child(3) { animation-delay: .4s; }
   @keyframes wHop { 0%,100% { transform: translateY(0) scale(1.08,.92); } 15% { transform: translateY(0) scale(1,1); } 50% { transform: translateY(-26px) scale(.96,1.05); } 85% { transform: translateY(0) scale(1,1); } }
   @keyframes wShadow { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.55); opacity: .5; } }
   @keyframes wDot { 0%,60%,100% { opacity: .25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
@@ -333,22 +211,6 @@
   <div id="fatal" class="err center"></div>
 
   <!-- マイページ -->
-  <div id="nav" class="nav hidden">
-    <button id="navMy" class="on" onclick="showMy()">マイページ</button>
-    <button id="navEv" onclick="resetFilt(); filterOrigin = null; showEvents()">イベントをさがす</button>
-  </div>
-
-  <!-- うだまるのLINE公式アカウントと友だちでないときだけ出す(登録はしなくても使える) -->
-  <section id="friendCard" class="card fcard hidden">
-    <div class="fc-row">
-      <img class="fc-img" src="img/udamaru.png" alt="">
-      <div>
-        <div class="fc-t">うだまるのLINEを友だち追加してね</div>
-        <div class="fc-s">ポイントがもらえたときなどに、LINEでお知らせが届くようになります。</div>
-      </div>
-    </div>
-    <a class="fc-btn" id="friendBtn" href="#">友だち追加する</a>
-  </section>
 
   <section id="page" class="hidden">
     <div id="updating" class="updating hidden">最新の情報に更新中…</div>
@@ -361,7 +223,6 @@
       <div class="pts"><span id="pts">0</span><small> pt</small></div>
       <div class="bar"><div id="bar" style="width:0%"></div></div>
       <div class="next" id="next"></div>
-      <button class="main qrbtn" onclick="openCard()">会員証を出す(出席のときに見せてね)</button>
       <button class="main hidden" id="print" onclick="printReport()">活動報告書(PDF)</button>
     </div>
 
@@ -374,18 +235,13 @@
         <label class="agree" style="margin-top:6px"><input type="checkbox" id="mFamily">
           <span>ファミリー共有メール(家族で1つのメールアドレスで管理する場合)</span></label>
         <button class="main" id="btnMailSave" onclick="saveMail()">登録する(確認のメールが届きます)</button>
-        <p class="note" style="margin:4px 0 0">携帯会社のメール(docomo・au・SoftBankなど)で確認メールが届かないときは、<b>8umoch@gmail.com</b> からのメールを受け取れるように設定してください。</p>
+        <p class="note" style="margin:4px 0 0">携帯会社のメール(docomo・au・SoftBankなど)で確認メールが届かないときは、<b>udamaru2026@gmail.com</b> からのメールを受け取れるように設定してください。</p>
       </div>
       <div class="mbtns">
         <button class="sub hidden" id="btnMailResend" onclick="resendMail()">確認メールをもう一度送る</button>
         <button class="sub hidden" id="btnMailEdit" onclick="toggleMailForm()">メールアドレスを変える</button>
       </div>
       <div id="mailErr" class="err"></div>
-    </div>
-
-    <div class="card" id="appsCard">
-      <h2>応募しているイベント</h2>
-      <div id="apps" class="apps"></div>
     </div>
 
     <h2 class="sec" id="histTitle">これまでの活動</h2>
@@ -397,53 +253,6 @@
     <button class="sub unlink" style="margin-bottom:0" onclick="unlinkChild()">このメンバーをこのLINEから外す</button>
     <button class="sub unlink" id="btnPersonal" style="margin-top:0" onclick="makePersonal()">個人の利用に切り替える</button>
     <p class="note hidden" id="personalNote" style="text-align:center;margin:4px 0 20px">このメンバーは、このLINEだけで使っています(個人)</p>
-  </section>
-
-  <!-- イベントをさがす -->
-  <section id="events" class="hidden">
-    <p class="note" id="evFor"></p>
-    <div class="evtabs">
-      <button id="btnFilt" class="fbtn" onclick="openFilter()">絞り込み</button>
-    </div>
-    <div id="evFilter" class="filter hidden"><span id="evFilterText"></span></div>
-    <div id="evList"></div>
-    <div id="filterPanel" class="fpanel hidden">
-      <div class="fhead">
-        <button class="fclose" onclick="closeFilter()">&lsaquo;</button>
-        <div class="ftitle">絞り込み</div>
-        <button class="freset" onclick="resetDraft()">リセット</button>
-      </div>
-      <div class="fbody">
-        <div class="flabel">募集のようす</div>
-        <div class="fopts" id="fStatus"></div>
-        <div class="flabel">カテゴリー <small>(いくつでも)</small></div>
-        <div class="fopts" id="fCats"></div>
-        <div class="flabel">活動テーマ <small>(いくつでも)</small></div>
-        <div class="fopts" id="fThemes"></div>
-      </div>
-      <div class="ffoot"><button class="main" id="fApply" onclick="applyFilter()">絞り込む</button></div>
-    </div>
-    <div id="evBack" class="hidden">
-      <button class="backbtn" id="btnOrigin" onclick="backToOrigin()"><span class="bk">&lsaquo;</span><span id="originText">もとのページにもどる</span></button>
-      <button class="backbtn" onclick="resetFilt(); filterOrigin = null; showEvents()"><span class="bk">&lsaquo;</span>イベントの一覧にもどる</button>
-    </div>
-  </section>
-
-  <!-- イベントの詳しい内容 -->
-  <section id="evDetail" class="hidden">
-    <div class="hc dcard">
-      <div id="dRibbon"></div>
-      <img id="dImg" class="ev-img hidden" alt="">
-      <div id="dTags"></div>
-      <div class="ev-name" id="dName"></div>
-      <div id="dRows" class="hc-info"></div>
-      <div class="hc-say hidden" id="dSay"><div class="face" id="dFace"></div><div class="hc-comment" id="dDesc"></div></div>
-      <button class="main" id="dApply" onclick="applyEvent()">応募する</button>
-      <button class="sub hidden" id="dCancel" onclick="cancelEvent()">応募を取り消す</button>
-      <div id="dState" class="note" style="margin-top:10px;white-space:pre-wrap"></div>
-      <div id="dErr" class="err"></div>
-    </div>
-    <button class="backbtn" onclick="detailBack()"><span class="bk">&lsaquo;</span><span id="backText">イベントの一覧にもどる</span></button>
   </section>
 
   <!-- 登録・引き継ぎ -->
@@ -467,7 +276,7 @@
       <label class="agree" style="margin-top:6px"><input type="checkbox" id="rFamily">
         <span>ファミリー共有メール(家族で1つのメールアドレスで管理する場合)</span></label>
       <p class="note" style="margin:4px 0 0">確認のメールが届きます。パスワードを忘れたときのお手続きに使います。</p>
-      <p class="note" style="margin:4px 0 0">携帯会社のメール(docomo・au・SoftBankなど)で確認メールが届かないときは、<b>8umoch@gmail.com</b> からのメールを受け取れるように設定してください。</p>
+      <p class="note" style="margin:4px 0 0">携帯会社のメール(docomo・au・SoftBankなど)で確認メールが届かないときは、<b>udamaru2026@gmail.com</b> からのメールを受け取れるように設定してください。</p>
       <div class="f">性別 <span class="opt">任意</span></div>
       <div class="gsel" id="rGender">
         <label><input type="radio" name="rg" value="男性"><span>男性</span></label>
@@ -496,7 +305,7 @@
       <input type="email" id="cMail" class="nocap" placeholder="例:uda@example.com" autocomplete="email">
       <button class="main" id="btnRec" onclick="recover()">メールを送る</button>
       <p class="note hidden" id="recMsg"></p>
-      <p class="note" style="margin:4px 0 0">携帯会社のメール(docomo・au・SoftBankなど)で確認メールが届かないときは、<b>8umoch@gmail.com</b> からのメールを受け取れるように設定してください。</p>
+      <p class="note" style="margin:4px 0 0">携帯会社のメール(docomo・au・SoftBankなど)で確認メールが届かないときは、<b>udamaru2026@gmail.com</b> からのメールを受け取れるように設定してください。</p>
       <p class="note" style="margin-top:8px">メールアドレスを登録していない方や、メールが届かない方は、Yui+にお問い合わせください。</p>
       <div id="recErr" class="err"></div>
       <button class="sub" onclick="linkMode('code')">‹ もどる</button>
@@ -504,38 +313,6 @@
     <button class="sub hidden" id="btnBack" onclick="backToPage()">もどる</button>
   </section>
 </main>
-
-<!-- 会員証 -->
-<div id="card" class="overlay hidden" onclick="if (event.target === this) closeCard()">
-  <div class="member">
-    <h3>うだまる 会員証</h3>
-    <div class="mname" id="cardName"></div>
-    <div id="qr"></div>
-    <p class="note">この会員証は数分ごとに新しくなります。<br>画面のまま、パートナーさんに読み取ってもらってね。</p>
-    <button class="sub" onclick="closeCard()">とじる</button>
-  </div>
-</div>
-
-<div id="diaryPanel" class="fpanel hidden">
-      <div class="fhead">
-        <button class="fclose" onclick="closeDiary()">&lsaquo;</button>
-        <div class="ftitle">振り返り日記</div>
-        <span style="width:40px"></span>
-      </div>
-      <div class="fbody">
-        <div class="dy-ev" id="dyEvent"></div>
-        <p class="note" id="dyUntil"></p>
-        <label class="flabel" for="dyFun">😊 楽しかったこと</label>
-        <textarea id="dyFun" class="dy" maxlength="200" placeholder="例:ウォーカーさんに「ありがとう」と言われてうれしかった"></textarea>
-        <label class="flabel" for="dyEffort">💪 がんばったこと</label>
-        <textarea id="dyEffort" class="dy" maxlength="200" placeholder="例:大きな声で応援した"></textarea>
-        <label class="flabel" for="dyNext">🌱 次にやってみたいこと</label>
-        <textarea id="dyNext" class="dy" maxlength="200" placeholder="例:次は受付もやってみたい"></textarea>
-        <p class="note">書いた日記は、イベントの主催者さんも読みます。グループ代表者の方が代わりに書いてもOKです。</p>
-        <div id="dyErr" class="err"></div>
-      </div>
-      <div class="ffoot"><button class="main" id="dySave" onclick="saveDiary()">日記を保存する</button></div>
-    </div>
 
 <script>
 
@@ -555,11 +332,9 @@
   function uiAlert(msg) { return uiDialog(msg, false); }
   function uiConfirm(msg) { return uiDialog(msg, true); }
   // ===== 設定(2か所だけ書きかえる) =====
-  const LIFF_ID = '2013069390-uXbyZby1';
-  const API_URL = 'https://script.google.com/macros/s/AKfycbxt7Q3GeDspqzPdmMYlcOB66nGV_2B4bxgSKay86gZZ1U985XAVaQ4Xje4OrwGmMPXYNw/exec';
+  const LIFF_ID = '2013407818-OPlrZour';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyNZcHaWoFtZwqm-t-V7_mtML_leqfJB_VBHDaEg4cyrpheguGOBqXEFDhuPmXS4cEO7A/exec';
   const DEFAULT_IMAGE = 'img/udamaru.png';
-  // うだまるのLINE公式アカウントのID(@から)。Yui+の本番アカウントに移すときはここも書きかえる
-  const OA_ID = '@671geupp';
 
   let children = [];
   let currentId = '';
@@ -589,10 +364,6 @@
     waitCount = Math.max(0, waitCount - 1);
     if (waitCount === 0) { clearTimeout(waitTimer); document.getElementById('waitBox').classList.remove('on'); }
   }
-  // うだまるの進化:メンバーごとに、この端末で前に見たランクを覚えておき、上がっていたらアニメを出す
-  let notifyEvo = '';   // 「進化したよ」の通知から来たときの評価ID
-  let notifyEvent = '';   // 「応募を受け付けました」の通知から来たときのイベントID(そのイベントを開く)
-  let notifyHist = '';   // 「振り返り日記を書く」の通知から来たときのイベントID(これまでの活動のそのイベントへ)
   function checkEvolve(d) {
     if (!d || !d.id || !d.rank) return;
     const key = 'udamaru_rank_' + d.id;
@@ -600,15 +371,7 @@
     try { prev = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
     const now = { name: d.rank.name, title: d.rank.title, min: Number(d.rank.min) || 0, image: d.rank.image || DEFAULT_IMAGE };
     try { localStorage.setItem(key, JSON.stringify(now)); } catch (e) {}
-    if (prev && prev.name !== now.name && now.min > (Number(prev.min) || 0)) { playEvolve(prev, now, d.name); notifyEvo = ''; return; }
-    // 通知が「進化したよ」のときは、この端末で前のランクを見ていなくても、1回だけアニメを出す
-    if (notifyEvo && d.prev) {
-      const seenKey = 'udamaru_evo_' + notifyEvo;
-      let seen = false;
-      try { seen = !!localStorage.getItem(seenKey); localStorage.setItem(seenKey, '1'); } catch (e) {}
-      notifyEvo = '';
-      if (!seen) playEvolve({ name: d.prev.name, title: d.prev.title, image: d.prev.image || DEFAULT_IMAGE }, now, d.name);
-    }
+    if (prev && prev.name !== now.name && now.min > (Number(prev.min) || 0)) playEvolve(prev, now, d.name);
   }
   function playEvolve(from, to, name) {
     const box = $('evoBox');
@@ -658,25 +421,11 @@
   function saveCache(data) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {} }
   function loadCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { return null; } }
 
-  // 友だちかどうかを確かめて、まだならカードを出す(確かめられないときは何も出さない)
-  let partnerLinkMode = false;   // パートナーのLINE連携の画面では、メンバー用のカードは出さない
-  async function checkFriend() {
-    if (partnerLinkMode) { $('friendCard').classList.add('hidden'); return; }
-    try {
-      const f = await liff.getFriendship();
-      $('friendCard').classList.toggle('hidden', !!f.friendFlag || partnerLinkMode);
-    } catch (e) {
-      $('friendCard').classList.add('hidden');
-    }
-  }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && window.liff && liff.isLoggedIn && liff.isLoggedIn()) checkFriend(); });
   document.addEventListener('DOMContentLoaded', () => {
     $('evoOk').onclick = () => $('evoBox').classList.remove('on', 'play');
-    const b = $('friendBtn');
-    if (b) b.onclick = (e) => { e.preventDefault(); liff.openWindow({ url: 'https://line.me/R/ti/p/' + encodeURIComponent(OA_ID), external: false }); };
   });
 
-  // URLの ?child=U00002 を読む(LINEの中で開いたときは liff.state の中に入っていることもある)
+
   function urlParam(name) {
     try {
       const q = new URLSearchParams(location.search);
@@ -686,47 +435,12 @@
       return v;
     } catch (e) { return ''; }
   }
-  async function linkPartner(code) {
-    partnerLinkMode = true; $('friendCard').classList.add('hidden');
-    $('loading').classList.add('hidden');
-    try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    try {
-      const r = await api({ action: 'partnerLink', code: code });
-      // 友だちでないと届かないので、まだなら友だち追加のページへ進んでもらう
-      let friend = true;
-      try { friend = !!(await liff.getFriendship()).friendFlag; } catch (e) {}
-      if (!friend) {
-        await askConfirm('LINEとつなぎました', null, false,
-          r.orgName + ' 様へのお知らせを、このLINEで受け取ります。\nお知らせを届けるために、うだまるの公式アカウントを友だち追加してください。OKを押すと、友だち追加のページが開きます。');
-        try { liff.openWindow({ url: 'https://line.me/R/ti/p/' + encodeURIComponent(OA_ID), external: false }); } catch (e) {}
-        $('fatal').textContent = '友だち追加ができたら、この画面は閉じて、パートナーのページに戻ってください。';
-        return;
-      }
-      await askConfirm('LINEとつなぎました', null, false,
-        r.orgName + ' 様へのお知らせ(応募・振り返り日記・パスワード)を、このLINEで受け取ります。\nパートナーのページに戻ってください。');
-    } catch (e) {
-      await askConfirm('LINEとつなげませんでした', null, false, e.message);
-    }
-    try { if (liff.isInClient()) { liff.closeWindow(); return; } } catch (e) {}
-    $('fatal').textContent = 'この画面は閉じて、パートナーのページに戻ってください。';
-  }
-
   function wantedChild() {
     try {
       const q = new URLSearchParams(location.search);
       let c = q.get('child') || '';
       const st = q.get('liff.state');
       if (!c && st) { const m = decodeURIComponent(st).match(/[?&]child=([^&#]+)/); if (m) c = m[1]; }
-      // 進化したときの通知から来たときは、その評価のIDも受け取る(&evo=R00012)
-      let ev = q.get('evo') || '';
-      if (!ev && st) { const m2 = decodeURIComponent(st).match(/[?&]evo=([^&#]+)/); if (m2) ev = m2[1]; }
-      notifyEvo = /^R\d+(-[0-9a-z]+)?$/.test(ev) ? ev : '';
-      let en = q.get('event') || '';
-      if (!en && st) { const m3 = decodeURIComponent(st).match(/[?&]event=([^&#]+)/); if (m3) en = m3[1]; }
-      notifyEvent = /^E\d+$/.test(en) ? en : '';
-      let hi = q.get('hist') || '';
-      if (!hi && st) { const m4 = decodeURIComponent(st).match(/[?&]hist=([^&#]+)/); if (m4) hi = m4[1]; }
-      notifyHist = /^E\d+$/.test(hi) ? hi : '';
       if (c) history.replaceState(null, '', location.pathname);   // 開き直したときに、また同じメンバーにならないように
       return /^U\d+$/.test(c) ? c : '';
     } catch (e) { return ''; }
@@ -736,20 +450,13 @@
     try {
       await liff.init({ liffId: LIFF_ID });
       if (!liff.isLoggedIn()) { liff.login(); return; }
-      checkFriend();
-
-      // パートナーのページの「LINEとつなぐ」から来たとき(?plink=…):このLINEをパートナーのお知らせ先にする
-      const plink = urlParam('plink');
-      if (plink) { await linkPartner(plink); return; }
       // メールのリンクから来たとき:メールアドレスの確認(?mv=…)・パスワードの再発行(?mrec=…)
       const mv = urlParam('mv'), mrec = urlParam('mrec');
       const mvId = mv ? await doMailVerify(mv) : '';
       if (mrec) await doRecover(mrec);
-
-      // LINE通知の「マイページを見る」から来たときは、そのメンバーを最初に出す(?child=U00002)
+      // 「?child=U00002」のついたリンクから来たときは、そのメンバーを最初に出す
       const want = mvId || wantedChild();
       // 1. 前回の表示があれば、すぐに出す
-      //    通知から来たときは出さない(前のランクが一瞬見えないように、最新の内容がそろってから出して、すぐ進化アニメへ)
       const cached0 = loadCache();
       const cached = cached0 && cached0.detail && !want ? cached0 : null;
       if (cached && cached.detail && cached.children && cached.children.length) {
@@ -768,8 +475,6 @@
       renderDetail(data.detail);
       saveCache({ children: children, detail: data.detail });
       showMvNotice();
-      if (notifyEvent) { const id = notifyEvent; notifyEvent = ''; openEvent(id); }
-      else if (notifyHist) { const id = notifyHist; notifyHist = ''; setTimeout(() => goHistory(id), 300); }
     } catch (e) {
       $('loading').classList.add('hidden');
       $('updating').classList.add('hidden');
@@ -847,10 +552,7 @@
     }
     d.history.forEach(x => h.appendChild(historyCard(x)));
 
-    renderApps(d.applications || []);
-    if ($('page').classList.contains('hidden') && $('events').classList.contains('hidden') && $('evDetail').classList.contains('hidden')) view('page');
-    else if (!$('link').classList.contains('hidden')) view('page');
-    else $('nav').classList.remove('hidden');
+    if ($('page').classList.contains('hidden') || !$('link').classList.contains('hidden')) view('page');
   }
 
   // ===== これまでの活動:1件分のカード =====
@@ -863,7 +565,6 @@
     return i;
   }
   const ICON_CAL = '<svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2zm12 8H5v9h14v-9z"/></svg>';
-  const ICON_PERSON = '<svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5z"/></svg>';
   function infoLine(icon, text) {
     const d = el('div', 'hc-line');
     d.innerHTML = icon;              // アイコンは決まった中身だけ
@@ -881,134 +582,21 @@
     return CAT_EXTRA[h % CAT_EXTRA.length];
   }
 
-  // リボン(カテゴリー)と黄色いタグ(活動テーマ)は、タップするとそのイベントだけを探せる
-  // 絞り込みの条件(status: open=応募受付中 / closed=応募締切、cats: カテゴリー、themes: 活動テーマ)
-  let filt = { status: [], cats: [], themes: [], mine: false };
-  let evData = { open: [], closed: [] };
-  function resetFilt() { filt = { status: [], cats: [], themes: [], mine: false }; }
-  function filtCount(f) { return f.status.length + f.cats.length + f.themes.length + (f.mine ? 1 : 0); }
-  // タグをタップした元のページ(もどるボタン用)
-  let filterOrigin = null;
-  function currentView() { return VIEWS.filter(v => !$(v).classList.contains('hidden'))[0]; }
-  function filterBy(type, value, ev) {
-    if (ev) ev.stopPropagation();
-    const cv = currentView();
-    if (cv === 'page') filterOrigin = { view: 'page', y: window.scrollY };
-    else if (cv === 'evDetail') filterOrigin = { view: 'evDetail', id: detailId, from: detailFrom };
-    else if (!filterOrigin) filterOrigin = null;   // 一覧の中でタップしたときは「イベントの一覧にもどる」だけ
-    filt = { status: [], cats: type === 'cat' ? [value] : [], themes: type === 'theme' ? [value] : [], mine: type === 'mine' };
-    showEvents();
-  }
-  function backToOrigin() {
-    const o = filterOrigin;
-    resetFilt(); filterOrigin = null;
-    if (!o) { showEvents(); return; }
-    if (o.view === 'page') { showMy(); setTimeout(() => window.scrollTo(0, o.y || 0), 0); }
-    else openEvent(o.id, o.from);
-  }
   function ribbon(cat) {
     const name = cat || 'イベント';
-    const rb = el('div', 'ribbon tap', name);
+    const rb = el('div', 'ribbon', name);
     rb.style.background = catColor(name);
-    rb.onclick = (e) => filterBy('cat', name, e);
     return rb;
   }
-  // 「応募済み」:タップすると応募済みのイベントだけを表示
-  function mineChip(cat, went, eventId) {
-    const c = catColor(cat || 'イベント');
-    const m = el('span', 'chip mine tap' + (went ? ' went' : ''), went ? '✓ 参加済み' : '応募済み');
-    if (went) { m.style.color = c; m.style.borderColor = c; } else m.style.background = c;
-    // 参加済みは「これまでの活動」のそのイベントへ、応募済みは応募済みのイベント一覧へ
-    m.onclick = went ? (e) => { e.stopPropagation(); goHistory(eventId); } : (e) => filterBy('mine', true, e);
-    return m;
-  }
-  // マイページの「これまでの活動」の、そのイベントのカードまでジャンプ
-  function goHistory(eventId) {
-    resetFilt(); filterOrigin = null;
-    showMy();
-    setTimeout(() => {
-      const c = document.getElementById('hc-' + eventId) || $('histTitle');
-      if (!c) return;
-      window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - 24, behavior: 'smooth' });
-      if (c.classList.contains('hc')) { c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1600); }
-    }, 50);
-  }
   function themeTag(th) {
-    const t = el('span', 'ytag tap', th);
-    t.onclick = (e) => filterBy('theme', th, e);
-    return t;
+    return el('span', 'ytag', th);
   }
   const ICON_PIN = '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
-  const ICON_YEN = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.6 5-2.4 4H15v1.5h-2.2V14H15v1.5h-2.2V18h-1.6v-2.5H9V14h2.2v-1.5H9V11h1.8L8.4 7h1.8L12 10.2 13.8 7h1.8z"/></svg>';
-
-  // イベントをさがす:1件分のカード(これまでの活動と同じ形)
-  // 「残り○人」:リボンの色をうすくした背景に、リボンの色の文字
-  function restChip(n, cat) {
-    const color = catColor(cat || 'イベント');
-    const c = el('span', 'chip', '残り ' + n + '人');
-    c.style.background = tint(color, .15);
-    c.style.color = color;
-    return c;
-  }
-
-  function eventCard(e) {
-    const card = el('div', 'hc ev' + (e.closed ? ' closed' : ''));
-    card.onclick = () => openEvent(e.id);
-    card.appendChild(ribbon(e.category));
-    const top = el('div', 'hc-top');
-    top.appendChild(thumb(e.image, 'hc-img'));
-    const main = el('div', 'hc-main');
-    main.appendChild(el('div', 'hc-title', e.name));
-    if (e.mine || e.attended) main.appendChild(mineChip(e.category, e.attended, e.id));
-    if (e.closed) main.appendChild(el('span', 'chip ' + (e.closed === '応募締切' ? 'end' : 'full'), e.closed));
-    else if (e.remaining !== null && e.remaining !== undefined) main.appendChild(restChip(e.remaining, e.category));
-    top.appendChild(main);
-    card.appendChild(top);
-    const info = el('div', 'hc-info');
-    if (e.themes && e.themes.length) {
-      const t = el('div');
-      e.themes.forEach(th => t.appendChild(themeTag(th)));
-      info.appendChild(t);
-    }
-    if (e.place) info.appendChild(infoLine(ICON_PIN, e.place));
-    info.appendChild(infoLine(ICON_CAL, e.period));
-    info.appendChild(infoLine(ICON_BAG, '費用 : ' + (e.fee || '無料')));
-    card.appendChild(info);
-    return card;
-  }
-
-  // ===== 振り返り日記 =====
-  let diaryFor = null;
-  function openDiary(x) {
-    diaryFor = x;
-    $('dyEvent').textContent = x.event + '(' + (x.date || '') + ')';
-    $('dyUntil').textContent = x.diaryUntil + 'まで書けます。あとから直すこともできます。';
-    const d = x.diary || {};
-    $('dyFun').value = d.fun || ''; $('dyEffort').value = d.effort || ''; $('dyNext').value = d.next || '';
-    $('dyErr').textContent = '';
-    $('diaryPanel').classList.remove('hidden');
-    $('diaryPanel').querySelector('.fbody').scrollTop = 0;
-  }
-  function closeDiary() { $('diaryPanel').classList.add('hidden'); }
-  async function saveDiary() {
-    $('dyErr').textContent = '';
-    $('dySave').disabled = true;
-    try {
-      const d = await api({ action: 'diary', childId: currentId, reportId: diaryFor.reportId,
-        answers: { fun: $('dyFun').value, effort: $('dyEffort').value, next: $('dyNext').value } });
-      closeDiary();
-      renderDetail(d);
-      saveCache({ children: children, detail: d });
-      uiAlert('振り返り日記を保存しました!');
-    } catch (e) { $('dyErr').textContent = e.message; }
-    $('dySave').disabled = false;
-  }
 
 
-  // 白い▶(じぶんの活動をみるボタン)
-  const PLAY_W = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>';
-  // 白い鉛筆(日記をなおすボタン)
-  const PENCIL_W = '<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
+
+
+
   // 笑顔アイコン(色つきの丸)
   function smileSvg(color) {
     return '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="' + color + '"/>' +
@@ -1023,9 +611,7 @@
     const top = el('div', 'hc-top');
     top.appendChild(thumb(x.image, 'hc-img'));
     const main = el('div', 'hc-main');
-    const tt = el('div', 'hc-title' + (x.eventId ? ' tap' : ''), x.event);
-    if (x.eventId) tt.onclick = () => openEvent(x.eventId, 'page');   // タイトルをタップでイベント概要へ
-    main.appendChild(tt);
+    main.appendChild(el('div', 'hc-title', x.event));
     const rs = x.ratings || [];
     if (rs.length) {
       const avg = rs.reduce((a, r) => a + r.value, 0) / rs.length;
@@ -1070,197 +656,23 @@
       wrap.appendChild(face); wrap.appendChild(cm);
       card.appendChild(wrap);
     }
-    // うだまるからの返事:書いた日記、または日記を書くリンク
-    if (x.diary || x.canDiary) {
-      const rep = el('div', 'hc-reply');
-      const bub = el('div', 'reply-bub');
-      if (x.diary) {
-        const q = [['楽しかったこと', x.diary.fun], ['がんばったこと', x.diary.effort], ['次にやってみたいこと', x.diary.next]];
-        q.forEach(([k, v]) => {
-          if (!v) return;
-          const d = el('div', 'dline');
-          d.appendChild(el('span', 'dk', k));
-          d.appendChild(el('span', 'dv', v));
-          bub.appendChild(d);
-        });
-        if (x.diary.by && x.diary.by !== '本人') bub.appendChild(el('div', 'dby', '(' + x.diary.by + ')'));
-        if (x.canDiary) {
-          const ed = el('a', 'dedit');
-          ed.innerHTML = PENCIL_W;
-          ed.appendChild(document.createTextNode('日記をなおす(' + x.diaryUntil + 'まで)'));
-          ed.href = '#'; ed.onclick = (ev) => { ev.preventDefault(); openDiary(x); };
-          bub.appendChild(ed);
-        }
-      } else {
-        const link = el('a', 'dedit');
-        link.innerHTML = PENCIL_W;
-        link.appendChild(document.createTextNode('振り返り日記を書く'));
-        link.href = '#';
-        link.onclick = (ev) => { ev.preventDefault(); openDiary(x); };
-        bub.appendChild(link);
-        bub.appendChild(el('div', 'dby', x.diaryUntil + 'まで書けるよ'));
-      }
-      bub.insertAdjacentHTML('beforeend', '<svg class="reply-tail" viewBox="0 0 18 16"><path d="M0 1 C6 3 12 6 18 12 C12 12.5 6 11 0 9 Z" fill="#fff"/>' +
-        '<path d="M0 1 C6 3 12 6 18 12 C12 12.5 6 11 0 9" fill="none" stroke="#cfcfcf" stroke-width="1.2"/></svg>');
-      const rico = el('img', 'reply-ico'); rico.src = DEFAULT_IMAGE; rico.alt = '';
-      rep.appendChild(bub); rep.appendChild(rico);
-      card.appendChild(rep);
-    }
     return card;
   }
 
   // ===== 画面の切り替え =====
-  const VIEWS = ['page', 'events', 'evDetail', 'link'];
+  const VIEWS = ['page', 'link'];
   function view(id) {
     VIEWS.forEach(v => $(v).classList.toggle('hidden', v !== id));
-    $('nav').classList.toggle('hidden', id === 'link' || children.length === 0);
-    $('navMy').classList.toggle('on', id === 'page');
-    $('navEv').classList.toggle('on', id === 'events' || id === 'evDetail');
     window.scrollTo(0, 0);
   }
-  function showMy() { view('page'); }
 
   function childName() { const c = children.find(x => x.id === currentId); return c ? c.name : ''; }
 
-  async function showEvents() {
-    view('events');
-    $('evFor').textContent = childName() + ' さんが参加できるイベントです。';
-    window.scrollTo(0, 0);
-    const list = $('evList');
-    list.innerHTML = '<p class="msg">読み込み中…</p>';
-    updateFiltUi();
-    try {
-      const d = await api({ action: 'events', childId: currentId });
-      evData = { open: d.events || [], closed: d.closed || [] };
-      drawEvents();
-    } catch (e) { list.innerHTML = ''; const p = document.createElement('p'); p.className = 'err'; p.textContent = e.message; list.appendChild(p); }
-  }
-
-  // 受付中を上に、そのあと日付の新しい順
-  function allEvents() {
-    const a = evData.open.map(e => Object.assign({}, e, { isOpen: true }))
-      .concat(evData.closed.map(e => Object.assign({}, e, { isOpen: false })));
-    return a.sort((x, y) => (y.isOpen - x.isOpen) || ((y.ts || 0) - (x.ts || 0)));
-  }
-  function matchFilt(e, f) {
-    if (f.mine && !e.mine) return false;
-    if (f.status.length && f.status.indexOf(e.isOpen ? 'open' : 'closed') < 0) return false;
-    if (f.cats.length && f.cats.indexOf(e.category || 'イベント') < 0) return false;
-    if (f.themes.length && !(e.themes || []).some(t => f.themes.indexOf(t) >= 0)) return false;
-    return true;
-  }
-  function drawEvents() {
-    updateFiltUi();
-    const list = $('evList');
-    list.innerHTML = '';
-    const evs = allEvents().filter(e => matchFilt(e, filt));
-    if (!evs.length) {
-      list.innerHTML = '<p class="msg">' + (filtCount(filt) ? 'この条件のイベントはありません。' : 'いまイベントはありません。') + '</p>';
-      return;
-    }
-    evs.forEach(e => list.appendChild(eventCard(e)));
-  }
-  function updateFiltUi() {
-    const n = filtCount(filt);
-    $('btnFilt').textContent = n ? '絞り込み(' + n + ')' : '絞り込み';
-    $('btnFilt').classList.toggle('on', n > 0);
-    $('evFilter').classList.toggle('hidden', !n);
-    $('evBack').classList.toggle('hidden', !n);
-    $('btnOrigin').classList.toggle('hidden', !filterOrigin);
-    if (filterOrigin) $('originText').textContent = filterOrigin.view === 'page' ? 'マイページにもどる' : 'イベントのページにもどる';
-    const words = (filt.mine ? ['応募済み'] : []).concat(filt.status.map(x => x === 'open' ? '応募受付中' : '応募締切'), filt.cats, filt.themes);
-    $('evFilterText').textContent = '「' + words.join('・') + '」のイベント';
-  }
-
-  // ===== 絞り込みの画面 =====
-  let draft = null;
-  function openFilter() {
-    draft = JSON.parse(JSON.stringify(filt));
-    const all = allEvents();
-    const cats = [], themes = [];
-    all.forEach(e => {
-      const c = e.category || 'イベント';
-      if (cats.indexOf(c) < 0) cats.push(c);
-      (e.themes || []).forEach(t => { if (themes.indexOf(t) < 0) themes.push(t); });
-    });
-    draft.cats.forEach(c => { if (cats.indexOf(c) < 0) cats.push(c); });
-    draft.themes.forEach(t => { if (themes.indexOf(t) < 0) themes.push(t); });
-    fillOpts('fStatus', [['open', '応募受付中'], ['closed', '応募締切']], 'status');
-    // 応募済みだけ
-    const mb = el('button', 'fopt' + (draft.mine ? ' on' : ''), '応募済み');
-    mb.type = 'button';
-    mb.onclick = () => { draft.mine = !draft.mine; mb.classList.toggle('on', draft.mine); countDraft(); };
-    $('fStatus').appendChild(mb);
-    fillOpts('fCats', cats.map(c => [c, c]), 'cats');
-    fillOpts('fThemes', themes.map(t => [t, t]), 'themes');
-    countDraft();
-    $('filterPanel').classList.remove('hidden');
-    $('filterPanel').scrollTop = 0;
-  }
-  function fillOpts(boxId, opts, key) {
-    const box = $(boxId); box.innerHTML = '';
-    opts.forEach(([v, label]) => {
-      const b = el('button', 'fopt' + (draft[key].indexOf(v) >= 0 ? ' on' : ''), label);
-      b.type = 'button';
-      b.onclick = () => {
-        const i = draft[key].indexOf(v);
-        if (i >= 0) draft[key].splice(i, 1); else draft[key].push(v);
-        b.classList.toggle('on', i < 0);
-        countDraft();
-      };
-      box.appendChild(b);
-    });
-    if (!opts.length) box.appendChild(el('span', 'note', 'まだありません'));
-  }
-  function countDraft() {
-    const n = allEvents().filter(e => matchFilt(e, draft)).length;
-    $('fApply').textContent = '絞り込む(' + n + '件)';
-  }
-  function resetDraft() {
-    draft = { status: [], cats: [], themes: [], mine: false };
-    document.querySelectorAll('#filterPanel .fopt').forEach(b => b.classList.remove('on'));
-    countDraft();
-  }
-  function applyFilter() {
-    filt = draft;
-    if (!filtCount(filt)) filterOrigin = null;
-    closeFilter();
-    drawEvents();
-    window.scrollTo(0, 0);
-  }
-  function closeFilter() { $('filterPanel').classList.add('hidden'); }
 
 
-  function tags(e) {
-    const t = document.createElement('div');
-    const add = (text, cls) => { const s = document.createElement('span'); s.className = 'tag ' + (cls || ''); s.textContent = text; t.appendChild(s); };
-    if (e.mine) add('応募済み', 'mine');
-    if (e.category) { add(e.category, 'cat'); t.lastChild.style.background = catColor(e.category); }
-    (e.themes || (e.theme ? [e.theme] : [])).forEach(th => add(th));
-    if (e.remaining === 0 && !e.mine) add('定員に達しました', 'full');
-    else if (e.remaining !== null) add('残り ' + e.remaining + '人');
-    return t;
-  }
 
-  let detailId = '', detailFrom = 'events';
-  // もどるボタン:イベント一覧から開いたら一覧へ、これまでの活動から開いたらマイページへ
-  function detailBack() {
-    if (detailFrom === 'page') { showMy(); window.scrollTo(0, 0); }
-    else showEvents();
-  }
-  async function openEvent(id, from) {
-    detailId = id;
-    detailFrom = from === 'page' ? 'page' : 'events';
-    $('backText').textContent = detailFrom === 'page' ? 'マイページにもどる' : 'イベントの一覧にもどる';
-    window.scrollTo(0, 0);
-    view('evDetail');
-    $('dImg').classList.add('hidden'); $('dRibbon').innerHTML = ''; $('dSay').classList.add('hidden');
-    $('dName').textContent = '読み込み中…'; $('dDesc').textContent = ''; $('dRows').innerHTML = ''; $('dTags').innerHTML = '';
-    $('dErr').textContent = ''; $('dState').textContent = '';
-    $('dApply').classList.add('hidden'); $('dCancel').classList.add('hidden');
-    try { renderEvent(await api({ action: 'event', childId: currentId, eventId: id })); }
-    catch (e) { $('dErr').textContent = e.message; }
-  }
+
+
 
   // 活動区分「参加・体験+役割・運営」→「参加・体験1pt + 役割・運営3pt」
   // 活動区分を1行ずつ(区分名 コイン +Npt)
@@ -1276,135 +688,18 @@
     });
     return box;
   }
-  function kindText(t, total) {
-    return catBreakdown(t, total).map(k => k.name + (k.pt !== null ? k.pt + 'pt' : '')).join(' + ');
-  }
   // 色に透明度をつける(#rrggbb → rgba)
   // 白とまぜた、すけない薄い色(フキダシのしっぽと本体が重なっても色がこくならない)
   function soft(hex, a) {
     const n = parseInt(hex.slice(1), 16), m = (c) => Math.round(255 - (255 - c) * a);
     return 'rgb(' + m(n >> 16) + ',' + m((n >> 8) & 255) + ',' + m(n & 255) + ')';
   }
-  function tint(hex, a) {
-    const n = parseInt(hex.slice(1), 16);
-    return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
-  }
   const ICON_HOST = '<svg viewBox="0 0 24 24"><path d="M4 21V4h9l.5 2H20v10h-6l-.5-2H6v7H4z"/></svg>';
-  const ICON_BAG = '<svg viewBox="0 0 24 24"><path d="M9 2h6l-1.5 3h-3L9 2zm-1 5h8c3 2.5 5 6 5 9 0 3.3-2.7 6-6 6H9c-3.3 0-6-2.7-6-6 0-3 2-6.5 5-9zm3 4v1.2c-1.2.3-2 1.1-2 2.2 0 1.3 1 1.9 2.4 2.2 1 .2 1.3.4 1.3.8s-.4.7-1.1.7c-.8 0-1.4-.4-1.6-1l-1.4.5c.3.9 1.1 1.6 2.4 1.8V19h1.5v-1.2c1.3-.3 2-1.1 2-2.2 0-1.4-1-2-2.5-2.3-.9-.2-1.2-.4-1.2-.7s.3-.6 1-.6c.6 0 1.1.3 1.3.8l1.4-.5c-.3-.8-1-1.4-2-1.6V11H11z"/></svg>';
-  const ICON_GROUP = '<svg viewBox="0 0 24 24"><path d="M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 13c-3.3 0-6 1.6-6 3.8V19h12v-2.2C14 14.6 11.3 13 8 13zm8 .2c-.6 0-1.2.1-1.7.2 1 .8 1.7 1.9 1.7 3.4V19h6v-2c0-2.1-2.7-3.8-6-3.8z"/></svg>';
-  const ICON_GLOBE = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.9a15 15 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.3a16 16 0 0 0 0 4H4.3zm.8 2h2.9c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16zM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.3 6.7 8 8zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6zm1.8-5.6a16 16 0 0 0 0-4h3.3a8 8 0 0 1 0 4h-3.3z"/></svg>';
 
-  function renderEvent(d) {
-    const color = catColor(d.category || 'イベント');
-    const rb = $('dRibbon'); rb.innerHTML = ''; rb.appendChild(ribbon(d.category));
-    $('dImg').classList.toggle('hidden', !d.image);
-    if (d.image) { $('dImg').src = d.image; $('dImg').onerror = () => $('dImg').classList.add('hidden'); }
-    const tg = $('dTags'); tg.innerHTML = '';
-    (d.themes || []).forEach(th => tg.appendChild(themeTag(th)));
-    if (d.mine || d.attended) tg.appendChild(mineChip(d.category, d.attended, d.id || detailId));
-    else if (d.open && d.remaining !== null && d.remaining !== undefined && d.remaining > 0) tg.appendChild(restChip(d.remaining, d.category));
-    $('dName').textContent = d.name;
 
-    const rows = $('dRows'); rows.innerHTML = '';
-    if (d.place || d.address) {
-      const pl = infoLine(ICON_PIN, d.place || '');
-      if (d.address) {
-        const a = el('a', 'sub2', d.address);
-        a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d.address);
-        a.target = '_blank'; a.rel = 'noopener';
-        pl.lastChild.appendChild(a);
-      }
-      rows.appendChild(pl);
-    }
-    rows.appendChild(infoLine(ICON_CAL, d.days || d.period));
-    rows.appendChild(el('div', 'hc-sep'));
-    rows.appendChild(infoLine(ICON_GROUP, '募集人数 : ' + (d.capacity === null ? '制限なし' : d.capacity + '人(応募 ' + d.applied + '人)')));
-    rows.appendChild(infoLine(ICON_BAG, '費用 : ' + (d.fee || '無料')));
-    if (d.url) {
-      const u = infoLine(ICON_GLOBE, '詳細 : ');
-      const a = el('a', '', 'くわしくはこちら'); a.href = d.url; a.target = '_blank'; a.rel = 'noopener';
-      u.lastChild.appendChild(a);
-      rows.appendChild(u);
-    }
-    if (d.partner) rows.appendChild(infoLine(ICON_HOST, '主催 : ' + d.partner));
-    // 説明文:笑顔アイコン+フキダシ(リボンの色)
-    $('dDesc').textContent = d.desc || '';
-    $('dSay').classList.toggle('hidden', !d.desc);
-    $('dFace').innerHTML = smileSvg(color);
-    $('dDesc').style.setProperty('--bub', soft(color, .16));
 
-    $('dApply').disabled = false;
-    $('dApply').classList.remove('closedbtn');
-    const name = childName();
-    if (d.attended) {
-      const st = $('dState'); st.innerHTML = '';
-      const ty = el('b', '', name + ' さん、参加ありがとう!'); ty.style.cssText = 'display:block;text-align:right'; st.appendChild(ty);
-      const go = el('a', 'gobtn');
-      go.innerHTML = PLAY_W;
-      go.appendChild(document.createTextNode('じぶんの活動をみる'));
-      go.onclick = () => goHistory(d.id || detailId);
-      st.appendChild(go);
-      $('dApply').classList.add('hidden'); $('dCancel').classList.add('hidden');
-    } else if (d.mine && d.ended) {
-      const st = $('dState'); st.innerHTML = '';
-      st.appendChild(document.createTextNode('このイベントは終わりました。'));
-      $('dApply').classList.add('hidden'); $('dCancel').classList.add('hidden');
-    } else if (d.mine) {
-      const st = $('dState'); st.innerHTML = '';
-      st.appendChild(document.createTextNode(name + ' さんは'));
-      st.appendChild(el('b', '', '応募済み'));
-      st.appendChild(document.createTextNode('です。当日は会員証を見せてね!' +
-        (d.ended ? '' : '\n参加できなくなったときは、イベントが終わる日までここから取り消せます。')));
-      $('dApply').classList.add('hidden');
-      $('dCancel').classList.toggle('hidden', !!d.ended);
-    } else if (!d.open || d.remaining === 0) {
-      $('dState').textContent = d.remaining === 0 && d.open ? '定員に達しました。' : '';
-      $('dApply').textContent = '募集は締め切りました';
-      $('dApply').disabled = true;
-      $('dApply').classList.add('closedbtn');
-      $('dApply').classList.remove('hidden'); $('dCancel').classList.add('hidden');
-    } else {
-      $('dState').textContent = '';
-      $('dApply').textContent = name + ' さんとして応募する';
-      $('dApply').classList.remove('hidden'); $('dCancel').classList.add('hidden');
-    }
-  }
 
-  async function applyEvent() {
-    if (!await askConfirm(childName() + ' さんとして、このイベントに応募します。\nよろしいですか?', '応募する', false)) return;
-    $('dApply').disabled = true; $('dErr').textContent = '';
-    try { renderEvent(await api({ action: 'apply', childId: currentId, eventId: detailId })); refreshApps(); }
-    catch (e) { $('dErr').textContent = e.message; }
-    $('dApply').disabled = false;
-  }
 
-  async function cancelEvent() {
-    if (!await askConfirm('応募を取り消します。\nよろしいですか?', '取り消す', true)) return;
-    $('dCancel').disabled = true; $('dErr').textContent = '';
-    try { renderEvent(await api({ action: 'cancel', childId: currentId, eventId: detailId })); refreshApps(); }
-    catch (e) { $('dErr').textContent = e.message; }
-    $('dCancel').disabled = false;
-  }
-
-  // マイページの「応募しているイベント」を最新にする
-  async function refreshApps() {
-    try { const d = await api({ action: 'detail', childId: currentId }, true); renderApps(d.applications || []); saveCache({ children: children, detail: d }); } catch (e) {}
-  }
-
-  function renderApps(list) {
-    $('appsCard').classList.toggle('hidden', list.length === 0);
-    const box = $('apps'); box.innerHTML = '';
-    list.forEach(a => {
-      const l = document.createElement('a'); l.href = '#';
-      const ico = el('img'); ico.src = 'img/wakaba.png'; ico.alt = '';
-      l.appendChild(el('div', 'ad', a.days || a.period));
-      const row = el('div', 'arow');            // アイコンはイベント名の高さの真ん中に
-      row.appendChild(ico); row.appendChild(el('div', 'an', a.name));
-      l.appendChild(row);
-      l.onclick = (ev) => { ev.preventDefault(); openEvent(a.id); };
-      box.appendChild(l);
-    });
-  }
 
   // 確認の画面(LINEアプリの確認と同じ形)。OKなら true を返す
   // うだまるIDとパスワードを、メモ帳に貼りやすい1つの文章にする
@@ -1596,7 +891,7 @@
     $('btnMailChange').classList.toggle('hidden', st !== 'ok');
     $('mailErr').textContent = '';
     $('mailState').textContent = st === 'none' ? '📧 メールアドレスを登録してください。パスワードを忘れたときのお手続きに使います。'
-      : st === 'wait' ? '📧 ' + m.email + ' に確認のメールを送っています。メールのリンクをLINEで開いて、確認を終わらせてください。届かないときは、迷惑メールのフォルダや、8umoch@gmail.com からのメールを受け取る設定を確かめてください。'
+      : st === 'wait' ? '📧 ' + m.email + ' に確認のメールを送っています。メールのリンクをLINEで開いて、確認を終わらせてください。届かないときは、迷惑メールのフォルダや、udamaru2026@gmail.com からのメールを受け取る設定を確かめてください。'
       : '📧 登録のメールアドレス:' + m.email + '(確認ずみ' + (m.family ? '・ファミリー共有メール' : '') + ')';
     $('mailForm').classList.toggle('hidden', !(st === 'none' || mailOpen));
     $('btnMailResend').classList.toggle('hidden', st !== 'wait' || mailOpen);
@@ -1667,36 +962,6 @@
     $('btnLink').disabled = false;
   }
 
-  // ===== 会員証(QR) =====
-  let qrTimer = null, qrSeq = 0;
-  async function openCard() {
-    // 前に開いたメンバーの名前とQRが一瞬見えないように、先に今のメンバーの名前にしてから開く
-    clearTimeout(qrTimer);
-    $('cardName').textContent = childName();
-    $('qr').innerHTML = '読み込み中…';
-    $('card').classList.remove('hidden');
-    await drawCard();
-  }
-  async function drawCard() {
-    clearTimeout(qrTimer);
-    const seq = ++qrSeq, id = currentId;
-    if (!$('qr').querySelector('canvas,img')) $('qr').innerHTML = '読み込み中…';
-    try {
-      const d = await api({ action: 'qr', childId: id });
-      if (seq !== qrSeq || id !== currentId || $('card').classList.contains('hidden')) return;   // 古い返事は使わない
-      $('cardName').textContent = d.name;
-      $('qr').innerHTML = '';
-      new QRCode($('qr'), { text: d.text, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
-      qrTimer = setTimeout(drawCard, d.refreshSec * 1000); // 開いている間は自動で新しくする
-    } catch (e) {
-      if (seq === qrSeq) $('qr').textContent = e.message;
-    }
-  }
-  function closeCard() {
-    clearTimeout(qrTimer); qrSeq++;
-    $('card').classList.add('hidden');
-    $('qr').innerHTML = '';
-  }
 
   // 活動報告書:合言葉つきのページを、LINEの中で開く(ページの「PDFで保存・送る」で、PDFを作ってLINEで送れる)
   async function printReport() {
