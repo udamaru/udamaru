@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-26 11:03) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-26 23:42) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>うだまる - 実施パートナー専用ページ</title>
+<title>うだまる パートナーページ</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #effbf3; color: #2b2b2b; }
@@ -144,6 +144,18 @@
   html.resuming #login { display: none !important; }
   @media print {
     @page { size: A4 landscape; margin: 0; }}
+
+  /* Androidの文字サイズを大きくしているときも崩れにくくする */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  * { min-width: 0; overflow-wrap: anywhere; }
+  button, .chip, .tag { word-break: keep-all; }
+  header .ttl { font-size: clamp(14px, 4.2vw, 17px); line-height: 1.35; }
+  .child-top { padding-right: 56px; }
+  .child-del { white-space: nowrap; }
+  .cnt { white-space: nowrap; }
+  .h2row { flex-wrap: wrap; row-gap: 4px; }
+  .pts label { word-break: keep-all; line-height: 1.35; }
+  .pt-note { flex-wrap: wrap; gap: 4px; }
 </style>
 </head>
 <body>
@@ -151,7 +163,7 @@
   // ログインしたままのとき(ページの更新など)は、ログイン画面を出さずに前の画面へもどす
   try { if (localStorage.getItem('udamaru_partner_token')) document.documentElement.classList.add('resuming'); } catch (e) {}
 </script>
-<header><img src="img/yuitasu.png" alt="Yui+"><div class="ttl">うだまる - 実施パートナー専用ページ<small id="hdOrg"></small></div><button id="btnLogout" class="logout hidden" onclick="logout()">ログアウト</button></header>
+<header><img src="img/yuitasu.png" alt="Yui+"><div class="ttl">パートナーページ<small id="hdOrg"></small></div><button id="btnLogout" class="logout hidden" onclick="logout()">ログアウト</button></header>
 <main>
 
   <!-- ログイン -->
@@ -369,7 +381,18 @@
       if (r.loginId && !$('lid').value) $('lid').value = r.loginId;
     } catch (e) { $('loginMsg').classList.add('hidden'); $('loginErr').textContent = e.message; }
   }
+  // かんたんログインのURL(?ml=...)から開いたとき:IDとパスワードなしでログインする
+  const mlToken = new URLSearchParams(location.search).get('ml') || '';
+  async function doMagicLogin() {
+    history.replaceState(null, '', location.pathname);
+    show('');
+    waitStart();
+    try { await applySession(await api({ action: 'magicLogin', mlToken: mlToken })); }
+    catch (e) { token = ''; saveToken(''); show('login'); $('loginErr').textContent = e.message; }
+    finally { waitEnd(); document.documentElement.classList.remove('resuming'); }
+  }
   (async function resume() {
+    if (mlToken) { doMagicLogin(); return; }
     if (pvToken) { doPartnerVerify(); return; }
     const t = loadToken();
     if (!t) { document.documentElement.classList.remove('resuming'); return; }
@@ -575,18 +598,19 @@
     const curEv = events.filter(e => e.id === $('ev').value)[0];
     const fixed = !!(curEv && Array.isArray(curEv.cats) && curEv.cats.length);
     const shown = fixed ? CATS.filter(x => curEv.cats.indexOf(x.name) >= 0) : CATS;
+    const evPt = curEv && curEv.pt !== null && curEv.pt !== undefined ? Number(curEv.pt) : null;   // 実働時間×比率のポイント(前のイベントは null)
     shown.forEach(cat => {
       const l = document.createElement('label');
       const r = document.createElement('input');
       r.type = 'radio'; r.name = 'pt_' + c.id;   // 活動区分は1つだけ
-      r.value = cat.name; r.dataset.pt = cat.pt;
+      r.value = cat.name; r.dataset.pt = evPt !== null ? evPt : cat.pt;
       r.onchange = () => {
         const on = [...box.querySelectorAll('input[name="pt_' + c.id + '"]:checked')];
         const sum = on.reduce((a, x) => a + Number(x.dataset.pt), 0);
         total.textContent = on.length ? '合計 ' + sum + 'pt' : '';
       };
       if (fixed) { r.checked = true; r.disabled = true; }
-      const b = document.createElement('b'); b.textContent = cat.pt + 'pt';
+      const b = document.createElement('b'); b.textContent = (evPt !== null ? evPt : cat.pt) + 'pt';
       l.appendChild(r); l.appendChild(b); l.appendChild(document.createTextNode(cat.name));
       pts.appendChild(l);
     });
@@ -595,7 +619,7 @@
     ptNote.className = 'pt-note';
     const hint = document.createElement('span'); hint.textContent = fixed ? 'このイベントで付くポイントです' : '1つ選んでください';
     const total = document.createElement('b');
-    if (fixed) total.textContent = '合計 ' + shown.reduce((a, x) => a + Number(x.pt), 0) + 'pt';
+    if (fixed) total.textContent = '合計 ' + (evPt !== null ? evPt : shown.reduce((a, x) => a + Number(x.pt), 0)) + 'pt';
     ptNote.appendChild(hint); ptNote.appendChild(total);
     box.appendChild(ptNote);
 

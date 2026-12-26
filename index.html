@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-26 16:19) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-26 23:42) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -202,6 +202,11 @@
   .mailcard .mstate { font-size: 14px; line-height: 1.6; word-break: break-all; }
   .mailcard .mbtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .mailcard .mbtns .sub { flex: 1 1 140px; margin: 0; }
+
+  /* Androidの文字サイズを大きくしているときも崩れにくくする */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  * { min-width: 0; overflow-wrap: anywhere; }
+  button, .chip, .tag { word-break: keep-all; }
 </style>
 </head>
 <body>
@@ -223,7 +228,7 @@
       <div class="pts"><span id="pts">0</span><small> pt</small></div>
       <div class="bar"><div id="bar" style="width:0%"></div></div>
       <div class="next" id="next"></div>
-      <button class="main hidden" id="print" onclick="printReport()">活動報告書(PDF)</button>
+      <button class="main hidden" id="print" onclick="printReport()">活動証明書(PDF)</button>
     </div>
 
     <!-- メールアドレスの登録・確認のお知らせ -->
@@ -285,7 +290,7 @@
         <label><input type="radio" name="rg" value="" checked><span>答えない</span></label>
       </div>
       <label class="agree"><input type="checkbox" id="rAgree">
-        <span>入力した内容は、Yui+がうだまるの運営(ポイントの記録、活動報告書、参加人数などの集計)にだけ使います。名前は、Yui+と参加したイベントの主催者だけが見ます。</span></label>
+        <span>入力した内容は、Yui+がうだまるの運営(ポイントの記録、活動証明書、参加人数などの集計)にだけ使います。名前は、Yui+と参加したイベントの主催者だけが見ます。</span></label>
       <button class="main" id="btnReg" onclick="register()">登録する</button>
       <div id="regErr" class="err"></div>
     </div>
@@ -348,6 +353,7 @@
   function catBreakdown(t, total) {
     const map = {}; CATS.forEach(c => { map[c.name] = c.pt; });
     const names = String(t || '').split(/[+、,]/).map(x => x.trim()).filter(Boolean);
+    if (names.length === 1 && total !== undefined && total !== null && total !== '') return [{ name: names[0], pt: Number(total) }];   // 区分1つ:実働時間×比率のポイントをそのまま
     const sum = names.reduce((a, n) => a + (map[n] || 0), 0);
     const ok = names.every(n => map[n] !== undefined) && (total === undefined || total === null || total === '' || Number(total) === sum);
     return names.map(n => ({ name: n, pt: ok ? map[n] : null }));
@@ -963,7 +969,7 @@
   }
 
 
-  // 活動報告書:合言葉つきのページを、LINEの中で開く(ページの「PDFで保存・送る」で、PDFを作ってLINEで送れる)
+  // 活動証明書:合言葉つきのページを、LINEの中で開く(ページの「PDFで保存・送る」で、PDFを作ってLINEで送れる)
   async function printReport() {
     $('print').disabled = true;
     try {
@@ -971,7 +977,7 @@
       if (liff.isInClient && liff.isInClient()) liff.openWindow({ url: r.url, external: false });
       else window.open(r.url, '_blank');
     } catch (e) {
-      await askConfirm('活動報告書を開けませんでした', null, false, e.message);
+      await askConfirm('活動証明書を開けませんでした', null, false, e.message);
     } finally {
       $('print').disabled = false;
     }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/admin.html(2026-12-26 11:03) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/admin.html(2026-12-26 23:42) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -133,6 +133,11 @@
   #rInfo span { display: inline; width: auto; color: inherit; }
   #rInfo .r-kid { margin-top: 18px; }
   .r-evm .l.wait svg { fill: #e69500; }
+
+  /* Androidの文字サイズを大きくしているときも崩れにくくする */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  * { min-width: 0; overflow-wrap: anywhere; }
+  button, .chip, .tag { word-break: keep-all; }
 </style>
 </head>
 <body>
@@ -224,6 +229,7 @@
   function catBreakdown(t, total) {
     const map = {}; CATS.forEach(c => { map[c.name] = c.pt; });
     const names = String(t || '').split(/[+、,]/).map(x => x.trim()).filter(Boolean);
+    if (names.length === 1 && total !== undefined && total !== null && total !== '') return [{ name: names[0], pt: Number(total) }];   // 区分1つ:実働時間×比率のポイントをそのまま
     const sum = names.reduce((a, n) => a + (map[n] || 0), 0);
     const ok = names.every(n => map[n] !== undefined) && (total === undefined || total === null || total === '' || Number(total) === sum);
     return names.map(n => ({ name: n, pt: ok ? map[n] : null }));
@@ -470,7 +476,7 @@
       (r.catList && r.catList.length ? r.catList : CATS).forEach(c => {
         const l = el('label'); const i = el('input'); i.type = 'radio'; i.name = 'rCat'; i.value = c.name; i.dataset.pt = c.pt; i.onchange = rTotal;   // 活動区分は1つだけ
         i.checked = r.cats.indexOf(c.name) >= 0 && !cb.querySelector('input:checked');
-        l.appendChild(i); l.appendChild(el('b', '', c.pt + 'pt')); l.appendChild(document.createTextNode(c.name)); cb.appendChild(l);
+        l.appendChild(i); l.appendChild(el('b', '', (r.evPt !== null && r.evPt !== undefined ? r.evPt : c.pt) + 'pt')); l.appendChild(document.createTextNode(c.name)); cb.appendChild(l);
       });
       rTotal(); drawRates();
       $('rComment').value = r.comment;
@@ -483,6 +489,7 @@
   function rTotal() {
     const on = Array.from(document.querySelectorAll('#rForm .cats input:checked'));
     let t = 0; on.forEach(c => { t += Number(c.dataset.pt); });
+    if (on.length && rCur && rCur.evPt !== null && rCur.evPt !== undefined) t = rCur.evPt;   // 実働時間×比率のイベントは、そのポイント
     // 活動区分が前と同じなら、ポイントは前のまま(あとで設定の点数を変えても変わらない)
     if (rCur && rCur.catsText && on.map(c => c.value).join('+') === rCur.catsText) t = rCur.point;
     $('rSum').textContent = t;
