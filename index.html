@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 11:06) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 12:05) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -278,8 +278,7 @@
 
     <button class="sub" onclick="reissueCode()">パスワードを再発行する</button>
     <button class="sub hidden" id="btnMailChange" onclick="openMailCard()">登録メールアドレスを変える</button>
-    <button class="sub unlink" style="margin-bottom:0" onclick="unlinkChild()">このメンバーをこのLINEから外す</button>
-    <button class="sub unlink" id="btnPersonal" style="margin-top:0" onclick="makePersonal()">個人の利用に切り替える</button>
+    <button class="sub unlink" id="btnPersonal" onclick="makePersonal()">個人の利用に切り替える</button>
     <p class="note hidden" id="personalNote" style="text-align:center;margin:4px 0 20px">このメンバーは、このLINEだけで使っています(個人)</p>
   </section>
 
@@ -415,9 +414,14 @@
   // GASに問い合わせる(text/plainで送ると、ブラウザの事前確認なしで届く)
   // 処理に時間がかかるとき(0.8秒以上)だけ「ちょっと待ってね」を出す
   let waitCount = 0, waitTimer = null;
+  const WAIT_GIFS = ['img/please_wait.gif', 'img/please_wait2.gif'];
   function waitStart() {
     waitCount++;
-    if (waitCount === 1) waitTimer = setTimeout(() => document.getElementById('waitBox').classList.add('on'), 800);
+    if (waitCount === 1) waitTimer = setTimeout(() => {
+      const g = document.querySelector('#waitBox .w-gif');   // 待ち時間のうだまるは、2種類からランダムに
+      if (g) g.src = WAIT_GIFS[Math.floor(Math.random() * WAIT_GIFS.length)];
+      document.getElementById('waitBox').classList.add('on');
+    }, 800);
   }
   function waitEnd() {
     waitCount = Math.max(0, waitCount - 1);
@@ -533,7 +537,7 @@
       $('updating').classList.add('hidden');
       children = data.children; family = data.family || [];
       if (children.length === 0) { saveCache(null); showLink(); showMvNotice(); return; }
-      renderDetail(data.detail);
+      renderDetail(data.detail, true);
       saveCache({ children: children, detail: data.detail });
       showMvNotice();
     } catch (e) {
@@ -566,6 +570,11 @@
     add.className = 'add'; add.textContent = '+'; add.setAttribute('aria-label', '新規メンバーを追加');
     add.onclick = () => showLink();
     t.appendChild(add);
+    // 「−」:このLINEから外す(一覧で選ぶ)
+    const del = document.createElement('button');
+    del.className = 'add'; del.textContent = '−'; del.setAttribute('aria-label', 'メンバーを外す');
+    del.onclick = () => showRemove();
+    t.appendChild(del);
   }
 
   async function openChild(id) {
@@ -581,7 +590,7 @@
     }
   }
 
-  function renderDetail(d) {
+  function renderDetail(d, keepView) {
     checkEvolve(d);
     currentId = d.id;
     renderTabs();
@@ -618,7 +627,7 @@
     }
     d.history.forEach(x => h.appendChild(historyCard(x)));
 
-    if ($('page').classList.contains('hidden') || !$('link').classList.contains('hidden')) view('page');
+    if (!(keepView && !$('link').classList.contains('hidden')) && ($('page').classList.contains('hidden') || !$('link').classList.contains('hidden'))) view('page');   // 開いた直後の読み込みが終わっても、追加の画面にいるときはそのまま
   }
 
   // ===== これまでの活動:1件分のカード =====
@@ -832,7 +841,7 @@
     if (others.length) {
       await askConfirm('個人の利用に切り替えられません', null, false,
         'このLINEには、ほかのメンバー(' + others.map(x => x.name + ' さん').join('、') + ')も登録されています。\n' +
-        '個人の利用に切り替えるには、先にほかのメンバーを「このメンバーをこのLINEから外す」で外してください。');
+        '個人の利用に切り替えるには、先にほかのメンバーを、名前の横の「−」で外してください。');
       return;
     }
     if (!await askConfirm(name + ' さんを、個人の利用に切り替えます。\nよろしいですか?', '切り替える', false,
@@ -868,6 +877,31 @@
     }
   }
 
+  // 「−」:このLINEのメンバーを一覧で選んで外す
+  function showRemove() {
+    const bg = document.createElement('div'); bg.className = 'cfm-bg';
+    const box = document.createElement('div'); box.className = 'cfm'; box.style.textAlign = 'left';
+    const h = document.createElement('p'); h.className = 'cfm-msg'; h.textContent = 'このLINEから外すメンバーを選んでください';
+    const list = document.createElement('div'); list.style.margin = '10px 0';
+    const sub = document.createElement('p'); sub.className = 'note'; sub.style.whiteSpace = 'pre-line';
+    sub.textContent = '・ポイントや活動の記録は消えません\n・また見るときは「+」から追加し直せます';
+    const err = document.createElement('div'); err.className = 'err';
+    const ok = document.createElement('button'); ok.className = 'main'; ok.style.background = '#c0392b'; ok.textContent = '選んだメンバーを外す'; ok.disabled = true;
+    const no = document.createElement('button'); no.className = 'sub'; no.textContent = 'やめる';
+    renderFamily(list, [{ members: children.map(c => ({ id: c.id, name: c.name, image: c.rank && c.rank.image })) }], () => { ok.disabled = !famPicked(list).length; });
+    ok.onclick = async () => {
+      ok.disabled = true; err.textContent = '';
+      try {
+        const data = await api({ action: 'unlinkMany', ids: famPicked(list) });
+        bg.remove();
+        children = data.children; family = data.family || [];
+        if (children.length === 0) { saveCache(null); showLink(); return; }
+        await openChild(children.some(c => c.id === currentId) ? currentId : children[0].id);
+      } catch (e) { err.textContent = e.message; ok.disabled = false; }
+    };
+    no.onclick = () => bg.remove();
+    box.append(h, list, sub, ok, err, no); bg.appendChild(box); document.body.appendChild(bg);
+  }
   async function unlinkChild() {
     const name = childName();
     if (!await askConfirm(name + ' さんを、このLINEのマイページから外します。\nよろしいですか?', '外す', true,
@@ -928,11 +962,13 @@
     box.innerHTML = '';
     groups.forEach(g => {
       const wrap = document.createElement('div'); wrap.className = 'fam-group';
-      const lead = document.createElement('p'); lead.className = 'fam-lead';
-      lead.append('登録メールアドレス ');
-      const b = document.createElement('b'); b.textContent = g.mail; lead.appendChild(b);
-      lead.append(' で登録されているファミリー');
-      wrap.appendChild(lead);
+      if (g.mail) {
+        const lead = document.createElement('p'); lead.className = 'fam-lead';
+        lead.append('登録メールアドレス ');
+        const b = document.createElement('b'); b.textContent = g.mail; lead.appendChild(b);
+        lead.append(' で登録されているファミリー');
+        wrap.appendChild(lead);
+      }
       g.members.forEach(mb => {
         const row = document.createElement('button'); row.type = 'button'; row.className = 'fam-row'; row.dataset.id = mb.id;
         const im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.width = 56; im.height = 56;
@@ -978,6 +1014,7 @@
   }
   function famWaitStart(t) {
     famToken = t;
+    const fg = document.querySelector('#fmWait img'); if (fg) fg.src = WAIT_GIFS[Math.floor(Math.random() * WAIT_GIFS.length)];
     $('fmWait').classList.remove('hidden'); $('btnFm').classList.add('hidden'); $('fmMail').disabled = true;
     clearInterval(famTimer); famTimer = setInterval(famPoll, 4000); famPoll();
   }
