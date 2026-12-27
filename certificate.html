@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/certificate.html(2026-12-26 23:42) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/certificate.html(2026-12-26 23:42) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -128,7 +128,7 @@
 </head>
 <body>
   <div class="bar" id="bar">
-    <a class="back" href="https://liff.line.me/2013069390-uXbyZby1">&lsaquo; マイページ</a>
+    <a class="back" href="https://liff.line.me/2013407818-OPlrZour">&lsaquo; マイページ</a>
     <span class="btns">
       <button id="btnPdf" onclick="makePdf()">PDFで保存・送る</button>
       <button id="btnMail" class="sub" onclick="makePdf('mail')">メールで送る</button>
@@ -180,12 +180,12 @@
   </div>
   </div>
   <!-- LINEのマイページを開き直す(LINEアプリで開きます) -->
-  <a class="backbtn" id="backBottom" href="https://liff.line.me/2013069390-uXbyZby1">&lsaquo; マイページにもどる</a>
+  <a class="backbtn" id="backBottom" href="https://liff.line.me/2013407818-OPlrZour">&lsaquo; マイページにもどる</a>
 
 <script>
   // iPhone・iPad かどうか(印刷の余白の調整に使う)
   if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ios');
-  const API_URL = 'https://script.google.com/macros/s/AKfycbxt7Q3GeDspqzPdmMYlcOB66nGV_2B4bxgSKay86gZZ1U985XAVaQ4Xje4OrwGmMPXYNw/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyNZcHaWoFtZwqm-t-V7_mtML_leqfJB_VBHDaEg4cyrpheguGOBqXEFDhuPmXS4cEO7A/exec';
   const $ = (id) => document.getElementById(id);
   // ===== 活動区分とポイント(シート「ポイント設定」の内容。サーバーの返事が来るたびに最新にする) =====
   let CATS = [{ name: '参加・体験', pt: 1 }, { name: '役割・運営', pt: 3 }, { name: '課題解決', pt: 5 }];
