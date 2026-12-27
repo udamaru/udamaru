@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 17:26) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 17:50) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -103,6 +103,13 @@
   .fg-lead { font-size: 15px; line-height: 1.7; color: #444; }
   /* 追加の画面(ファミリーの一覧) */
   .lk-h { font-size: 17px; margin: 0 0 6px; }
+  .sent-bg { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .sent-box { background: #fff; border-radius: 18px; padding: 22px 20px 18px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+  .sent-box .ic { font-size: 44px; margin: 2px 0 4px; }
+  .sent-box .ttl { font-weight: bold; font-size: 17px; margin: 4px 0 10px; color: #222; }
+  .sent-box .tx { text-align: left; font-size: 14.5px; line-height: 1.75; color: #444; margin: 0 0 6px; }
+  .sent-box .tx b { color: #222; word-break: break-all; }
+  .sent-box button { width: 100%; margin-top: 10px; border-radius: 22px; }
   /* うだまるログイン */
   .lgcard { text-align: center; }
   .lgcard #famBox { text-align: left; }
@@ -1176,19 +1183,43 @@
       const r = await api({ action: 'recoverPoll', token: recToken }, true);
       if (r.expired) { recWaitStop(); $('recErr').textContent = '確認メールの有効期限が切れました。もう一度送ってください。'; return; }
       if (r.wait) return;
-      // 承認された:新しいパスワードを見せて、そのメンバーを開く
+      // 承認された:新しいパスワードはメールで届く。そのあと、追加するメンバーを選んでもらう
       recWaitStop();
       children = r.children; family = r.family || [];
-      const list = r.recovered || [];
-      await askConfirm(list.map(a => a.name + ' さん').join('、') + 'を、このLINEにつなぎました。', null, false,
-        'この画面をスクリーンショット等で残すか、「まとめてコピー」でメモしておいてください。\n※今までのコードは使用出来ません',
-        list.reduce((c, a) => c.concat([[a.name + ' さんのうだまるID', a.id], ['新しいパスワード', a.code]]), []),
-        list.map(a => memberCopyText(a.name, a.id, a.code)).join('\n\n'));
-      if (list.length) await openChild(list[0].id);
+      await recDone(r.recovered || {});
     } catch (e) { /* 通信のエラーは次の確認でやり直す */ }
     finally { recPolling = false; }
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && recToken) recPoll(); });
+  // パスワードを再発行したあと:「お送りしました」を出して、追加するメンバーを選ぶ画面へ
+  async function recDone(rc) {
+    await sentDialog('新しいパスワードをお送りしました', rc.mail, ' 宛に、新しいパスワードをお送りしました。今までのパスワードは使えません。');
+    if (rc.members && rc.members.length) {
+      famToken = rc.famWait || '';
+      mailFam = [{ mail: rc.mail, members: rc.members }];
+      if (curView !== 'link') view('link');
+      linkMode('choose');
+    } else if (children.length) {
+      view('page');
+    } else {
+      linkMode('choose');
+    }
+  }
+  // お送りしましたのお知らせ(メール認証のときと同じ形)
+  function sentDialog(title, mail, tail) {
+    return new Promise(resolve => {
+      const bg = document.createElement('div'); bg.className = 'sent-bg';
+      const box = document.createElement('div'); box.className = 'sent-box';
+      const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = '📩';
+      const tt = document.createElement('div'); tt.className = 'ttl'; tt.textContent = title;
+      const p1 = document.createElement('p'); p1.className = 'tx';
+      p1.append('登録メールアドレス '); const b = document.createElement('b'); b.textContent = mail || ''; p1.appendChild(b); p1.append(tail);
+      const p2 = document.createElement('p'); p2.className = 'tx'; p2.textContent = 'しばらく経っても届かない場合は「迷惑メールフォルダ」をご確認いただくか、うだまる事務局までお問合せください。';
+      const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'main'; ok.textContent = '閉じる';
+      ok.onclick = () => { bg.remove(); resolve(); };
+      box.append(ic, tt, p1, p2, ok); bg.appendChild(box); document.body.appendChild(bg);
+    });
+  }
   // 前に送った確認メールを待っている途中なら、続きから
   function recResume() {
     let w = null; try { w = JSON.parse(localStorage.getItem(REC_WAIT_KEY) || 'null'); } catch (e) {}
@@ -1201,11 +1232,8 @@
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     try {
       const data = await api({ action: 'recoverDo', token: t });
-      const list = data.recovered || [];
-      await askConfirm(list.map(a => a.name + ' さん').join('、') + 'を、このLINEにつなぎました。', null, false,
-        'この画面をスクリーンショット等で残すか、「まとめてコピー」でメモしておいてください。\n※今までのコードは使用出来ません',
-        list.reduce((c, a) => c.concat([[a.name + ' さんのうだまるID', a.id], ['新しいパスワード', a.code]]), []),
-        list.map(a => memberCopyText(a.name, a.id, a.code)).join('\n\n'));
+      children = data.children; family = data.family || [];
+      await recDone(data.recovered || {});
     } catch (e) { await askConfirm(e.message, null, false); }
   }
   // 確認メールのリンク(?mv=…)から
