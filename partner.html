@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 22:57) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 23:04) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -211,6 +211,9 @@
   .topnav .sp { flex: 1; }
   .navtoast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(40,40,40,.92); color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 13px; z-index: 2000; }
   .wait-cancel { width: 100%; margin: 6px 0 0; padding: 12px; border: none; border-radius: 22px; background: #e4eef2; color: #333; font-size: 15px; font-weight: normal; cursor: pointer; }
+  .sent-box .fg-wait { margin: 10px 0 0; padding: 0; overflow: hidden; border: 1px solid #dde7ea; border-radius: 12px; background: #f9f9f9; }
+  .sent-box .fg-wait img { width: 100%; margin: 0; border-radius: 0; }
+  .sent-box button.wait-cancel { margin-top: 12px; background: #e4eef2 !important; color: #333 !important; font-weight: normal; border: none; }
 </style>
 </head>
 <body>
@@ -598,12 +601,12 @@
     try {
       const fr = await api({ action: 'hintMail', token: hintToken });
       setFgMode('login');
-      try { localStorage.setItem(FG_WAIT_KEY, JSON.stringify({ w: fr.wait, at: Date.now(), m: 'login' })); } catch (e) {}
+      try { localStorage.setItem(FG_WAIT_KEY, JSON.stringify({ w: fr.wait, at: Date.now(), m: 'login', mail: fr.mail || '' })); } catch (e) {}
       $('hOrg').value = ''; $('hContact').value = '';
       $('forgotForm').classList.remove('hidden'); $('forgotDone').classList.add('hidden'); $('forgotErr').textContent = ''; $('forgotMsg').classList.add('hidden');
       $('fid').value = $('hintMail').textContent;
       show('forgot');
-      fgWaitStart(fr.wait);
+      fgWaitStart(fr.wait, fr.mail);
     } catch (e) { $('hintErr2').textContent = e.message; }
     $('btnHintMail').disabled = false;
   }
@@ -626,18 +629,38 @@
     try {
       const fr = await api({ action: 'forgot', loginId: $('fid').value, mode: fgMode });
       if (fr && fr.office) { $('forgotMsg').textContent = fr.msg; $('forgotMsg').classList.remove('hidden'); $('btnForgot').disabled = false; return; }   // メールがない:事務局に知らせた
-      try { localStorage.setItem(FG_WAIT_KEY, JSON.stringify({ w: fr.wait, at: Date.now(), m: fgMode })); } catch (e) {}
-      fgWaitStart(fr.wait);
+      try { localStorage.setItem(FG_WAIT_KEY, JSON.stringify({ w: fr.wait, at: Date.now(), m: fgMode, mail: fr.mail || '' })); } catch (e) {}
+      fgWaitStart(fr.wait, fr.mail);
     } catch (e) { $('forgotErr').textContent = e.message; $('btnForgot').disabled = false; }
   }
-  function fgWaitStart(w) {
+  // 確認メールを待つ:メンバーと同じ「📩 確認メールをお送りしました」の画面を出す
+  function fgWaitStart(w, mail) {
     fgWait = w;
-    const g = document.querySelector('#fgWait img'); if (g) g.src = MAIL_GIF;
-    $('fgWait').classList.remove('hidden'); $('btnForgot').classList.add('hidden'); $('fid').disabled = true;
+    if (mail) fgMail = mail;
+    $('btnForgot').classList.add('hidden'); $('fid').disabled = true;
+    fgDlg();
     clearInterval(fgTimer); fgTimer = setInterval(fgPoll, 4000); fgPoll();
+  }
+  let fgMail = '';
+  function fgDlg() {
+    const old = $('fgDlg'); if (old) old.remove();
+    const bg = document.createElement('div'); bg.className = 'sent-bg'; bg.id = 'fgDlg'; bg.style.setProperty('display', 'flex', 'important');
+    const box = document.createElement('div'); box.className = 'sent-box';
+    const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = '📩';
+    const t = document.createElement('div'); t.className = 'ttl'; t.textContent = '確認メールをお送りしました';
+    const p1 = document.createElement('p'); p1.className = 'tx';
+    p1.append('登録メールアドレス '); const b = document.createElement('b'); b.textContent = fgMail || ''; p1.appendChild(b);
+    p1.append(' 宛に、本人確認用のメールをお送りしました。メールのリンクを開いて承認すると、' + (fgMode === 'login' ? 'そのままログインできます' : '新しいパスワードがメールで届き、そのままログインできます') + '(パソコンで開いてもOK)。');
+    const wt = document.createElement('div'); wt.className = 'fg-wait';
+    const g = document.createElement('img'); g.src = MAIL_GIF; g.alt = 'メールをチェックしてね';
+    wt.appendChild(g);
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'wait-cancel'; no.textContent = 'やめる';
+    no.onclick = () => fgWaitStop();
+    box.append(ic, t, p1, wt, no); bg.appendChild(box); document.body.appendChild(bg);
   }
   function fgWaitStop() {
     clearInterval(fgTimer); fgTimer = null; fgWait = '';
+    const dlg = $('fgDlg'); if (dlg) dlg.remove();
     try { localStorage.removeItem(FG_WAIT_KEY); } catch (e) {}
     $('fgWait').classList.add('hidden'); $('btnForgot').classList.remove('hidden'); $('btnForgot').disabled = false; $('fid').disabled = false;
     if (/\*\*/.test($('fid').value)) $('fid').value = '';   // ヒントの伏せ字のアドレスは消す
@@ -665,7 +688,7 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && fgWait) fgPoll(); });
   function fgResume() {
     let w = null; try { w = JSON.parse(localStorage.getItem(FG_WAIT_KEY) || 'null'); } catch (e) {}
-    if (w && w.w && Date.now() - w.at < 30 * 60 * 1000) { setFgMode(w.m === 'login' ? 'login' : 'reset'); $('forgotForm').classList.remove('hidden'); $('forgotDone').classList.add('hidden'); show('forgot'); fgWaitStart(w.w); return true; }
+    if (w && w.w && Date.now() - w.at < 30 * 60 * 1000) { setFgMode(w.m === 'login' ? 'login' : 'reset'); $('forgotForm').classList.remove('hidden'); $('forgotDone').classList.add('hidden'); show('forgot'); fgWaitStart(w.w, w.mail); return true; }
     try { localStorage.removeItem(FG_WAIT_KEY); } catch (e) {}
     return false;
   }
