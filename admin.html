@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/admin.html(2026-12-27 15:46) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/admin.html(2026-12-27 15:53) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -259,18 +259,35 @@
   // 処理に時間がかかるとき(0.8秒以上)だけ「ちょっと待ってね」を出す
   let waitCount = 0, waitTimer = null;
   const WAIT_GIFS = ['img/please_wait.gif', 'img/please_wait2.gif', 'img/please_wait3.gif'];   // 待ち時間のうだまる(ランダム)
+  // 「ちょっとまってね」:続けて通信するときも、同じうだまるのまま出し続ける(すぐ消さず、短い間は消さない)
+  let waitHideTimer = null, waitShownAt = 0, waitGif = '';
   function waitStart() {
     waitCount++;
-    if (waitCount === 1) waitTimer = setTimeout(() => {
-      const g = document.querySelector('#waitBox .w-gif');   // 待ち時間のうだまるは、2種類からランダムに
-      if (g) g.src = WAIT_GIFS[Math.floor(Math.random() * WAIT_GIFS.length)];
-      document.getElementById('waitBox').classList.add('on');
+    if (waitCount !== 1) return;
+    clearTimeout(waitHideTimer); waitHideTimer = null;
+    const box = document.getElementById('waitBox');
+    if (box.classList.contains('on')) return;   // まだ出ている:そのまま続ける(絵は変えない)
+    waitTimer = setTimeout(() => {
+      const g = document.querySelector('#waitBox .w-gif');
+      if (g) {
+        if (!waitGif || Date.now() - waitShownAt > 5000) waitGif = WAIT_GIFS[Math.floor(Math.random() * WAIT_GIFS.length)];   // 5秒以内に続けて出すときは、同じ絵
+        if (g.getAttribute('src') !== waitGif) g.src = waitGif;
+      }
+      box.classList.add('on');
     }, 800);
   }
   function waitEnd() {
     waitCount = Math.max(0, waitCount - 1);
-    if (waitCount === 0) { clearTimeout(waitTimer); document.getElementById('waitBox').classList.remove('on'); }
+    if (waitCount !== 0) return;
+    clearTimeout(waitTimer);
+    const box = document.getElementById('waitBox');
+    if (!box.classList.contains('on')) return;
+    clearTimeout(waitHideTimer);
+    waitHideTimer = setTimeout(() => {   // すぐ次の通信が始まるときのために、少し待ってから消す
+      if (waitCount === 0) { box.classList.remove('on'); waitShownAt = Date.now(); }
+    }, 400);
   }
+
 
   async function api(body, quiet) {
     if (!quiet) waitStart();
