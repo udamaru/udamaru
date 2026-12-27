@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 11:00) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 11:06) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -896,7 +896,7 @@
     if (first) famResume();
     if (!first) {   // 最新のファミリーを読み直す
       $('famBox').classList.add('hidden'); $('famWait').classList.remove('hidden');
-      try { const data = await api({ action: 'list' }); children = data.children; family = data.family || []; } catch (e) { family = []; }
+      try { const data = await api({ action: 'list' }, true); children = data.children; family = data.family || []; } catch (e) { family = []; }   // 画面いっぱいの「ちょっと待ってね」は出さない(「読み込み中…」だけ)
       $('famWait').classList.add('hidden');
       linkMode('choose');
     }
@@ -935,7 +935,9 @@
       wrap.appendChild(lead);
       g.members.forEach(mb => {
         const row = document.createElement('button'); row.type = 'button'; row.className = 'fam-row'; row.dataset.id = mb.id;
-        const im = document.createElement('img'); im.alt = ''; im.src = mb.image || DEFAULT_IMAGE; im.onerror = () => { im.src = DEFAULT_IMAGE; };
+        const im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.width = 56; im.height = 56;
+        im.onerror = () => { im.onerror = null; im.src = DEFAULT_IMAGE; };
+        im.src = mb.image || DEFAULT_IMAGE;
         const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = mb.name + ' さん';
         const sm = document.createElement('small'); sm.textContent = 'ID : ' + mb.id; nm.appendChild(sm);
         const ck = document.createElement('span'); ck.className = 'ck';
