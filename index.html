@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 21:58) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 22:01) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -391,7 +391,7 @@
       <label class="f" for="rName">名前 <span class="req">必須</span></label>
       <input type="text" id="rName" class="nocap" placeholder="例:宇陀 太郎" maxlength="30" autocomplete="off">
       <label class="f" for="rKana">ふりがな <span class="req">必須</span></label>
-      <input type="text" id="rKana" class="nocap" placeholder="例:うだ たろう" maxlength="40" autocomplete="off">
+      <input type="text" id="rKana" class="nocap" placeholder="例:うだ たろう / Uda Taro" maxlength="40" autocomplete="off">
       <label class="f" for="rBirth">生年月日 <span class="req">必須</span></label>
       <input type="date" id="rBirth" class="fsel" max="2030-12-31">
       <p class="note" style="margin:4px 0 0">年齢の表示に使います。</p>
@@ -1452,7 +1452,7 @@
     // 足りないところは、まとめて全部それぞれの下に出す
     if (!req.name.trim()) fe('rName', '名前を入れてください。');
     if (!req.kana.trim()) fe('rKana', 'ふりがなを入れてください。');
-    else if (!/^[\u3041-\u309F\u30A1-\u30F6\u30FC\uFF66-\uFF9F\s　]+$/.test(req.kana.trim())) fe('rKana', 'ふりがなは、ひらがなで入れてください。');   // カタカナはサーバーでひらがなにそろえる
+    else if (!/^[\u3041-\u309F\u30A1-\u30F6\u30FC\uFF66-\uFF9F\s　]+$/.test(req.kana.trim()) && !/^[A-Za-zＡ-Ｚａ-ｚ][A-Za-zＡ-Ｚａ-ｚ .'\-　]*$/.test(req.kana.trim())) fe('rKana', 'ふりがなは、ひらがなか英字(ローマ字)で入れてください。');   // カタカナはサーバーでひらがなにそろえる
     if (!req.birth) fe('rBirth', '生年月日を入れてください。');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(req.email.trim())) fe('rMail', 'メールアドレスを正しく入れてください。');
     if (req.sq === '') fe('rSq', '秘密の質問を選んでください。');
