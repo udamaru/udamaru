@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 18:07) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 19:39) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -121,6 +121,7 @@
   .lgcard input { margin: 0 0 10px; }
   .lgcard .main { margin-top: 2px; }
   .lg-link { display: block; margin: 12px auto 0; background: none; border: none; color: #0e6e6a; text-decoration: underline; font-size: 14px; padding: 4px; width: auto; }
+  .lg-link2 { margin-top: 4px; font-size: 13px; }
   .lg-new { width: 100%; margin-top: 26px; font-size: 15px; font-weight: bold; padding: 11px; border: 1.5px solid #0e8c87; border-radius: 22px; background: #fff; color: #0e6e6a; }
   .lg-ic { width: 22px; height: 22px; object-fit: contain; flex: none; vertical-align: -5px; margin-right: 4px; }
   .lg-easy .lg-ic { margin-right: 0; }
@@ -314,6 +315,7 @@
     <div id="history"></div>
 
     <button class="sub" onclick="reissueCode()">パスワードを再発行する</button>
+    <button class="sub" onclick="openSecret()">秘密の質問を設定する</button>
     <button class="sub hidden" id="btnMailChange" onclick="openMailCard()">登録メールアドレスを変える</button>
     <button class="sub unlink" id="btnPersonal" onclick="makePersonal()">個人の利用に切り替える</button>
     <p class="note hidden" id="personalNote" style="text-align:center;margin:4px 0 20px">このメンバーは、このLINEだけで使っています(個人)</p>
@@ -338,6 +340,7 @@
       <button class="main" id="btnLink" onclick="link()">ログイン</button>
       <div id="linkErr" class="err"></div>
       <button class="lg-link" onclick="linkMode('rec')">パスワードを忘れた場合</button>
+      <button class="lg-link lg-link2" onclick="linkMode('hint')">メールアドレスもわからない場合</button>
       <button class="lg-new" onclick="linkMode('reg')">新しくメンバー登録</button>
     </div>
     <div id="mailPage" class="hidden">
@@ -350,6 +353,34 @@
           <button class="main" id="btnFm" onclick="famMail()">確認メールを送る</button>
         </div>
         <div id="fmWait" class="fm-wait hidden"><img src="img/please_wait2.gif" alt="ただいまシステムで確認中です"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
+      </div>
+    </div>
+    <div id="hintBox" class="hidden">
+      <h2 class="lk-h" style="text-align:center;margin:10px 0 14px">登録メールアドレスを調べる</h2>
+      <div id="hintForm">
+        <p class="note fg-lead"><b>名前(漢字)</b>・<b>生年月日</b>・<b>秘密の質問</b> を入力してください。一致すると、登録メールアドレスの一部をお知らせします。</p>
+        <input type="text" id="hName" class="nocap" placeholder="名前(漢字) 例:宇陀 太郎" aria-label="名前(漢字)" autocomplete="off">
+        <label class="f" for="hBirth">生年月日</label>
+        <input type="date" id="hBirth" class="fsel" max="2030-12-31">
+        <label class="f" for="hSq">秘密の質問</label>
+        <select id="hSq" class="fsel"><option value="">選んでください</option><option value="0">好きな食べ物は?</option><option value="1">好きな動物は?</option><option value="2">好きなキャラクターは?</option></select>
+        <input type="text" id="hSa" class="nocap" placeholder="答え" aria-label="秘密の質問の答え" maxlength="30" autocomplete="off" style="margin-top:8px">
+        <div id="hintErr" class="err"></div>
+        <button class="main" id="btnHint" onclick="hintCheck()">調べる</button>
+      </div>
+      <div id="hintRes" class="hidden" style="text-align:center">
+        <div style="font-size:40px;margin:4px 0">🔍</div>
+        <p class="note fg-lead" style="text-align:left">登録メールアドレス <b id="hintMail"></b> で登録されています。</p>
+        <button class="main" id="btnHintMail" onclick="hintSend()">このアドレスに確認メールを送る</button>
+        <div id="hintErr2" class="err"></div>
+        <button class="lg-link" style="margin-top:14px" id="mrLink" onclick="$('mrForm').classList.toggle('hidden')">このアドレスはもう使えない場合</button>
+        <div id="mrForm" class="hidden" style="text-align:left">
+          <p class="note fg-lead">新しいメールアドレスを入力してください。うだまる事務局で確認ができると、新しいメールアドレスに確認メールが届きます(事務局からお電話などでご連絡することがあります)。</p>
+          <input type="email" id="mrMail" class="nocap" placeholder="新しいメールアドレス" aria-label="新しいメールアドレス" autocomplete="email" autocapitalize="off">
+          <div id="mrErr" class="err"></div>
+          <button class="main" id="btnMr" onclick="mailReq()">事務局に変更を依頼する</button>
+        </div>
+        <div id="mrDone" class="hidden okmsg" style="text-align:left"></div>
       </div>
     </div>
     <div id="regBox" class="hidden">
@@ -368,6 +399,10 @@
         <span>ファミリー共有メール(家族で1つのメールアドレスで管理する場合)</span></label>
       <p class="note" style="margin:4px 0 0">確認のメールが届きます。パスワードを忘れたときのお手続きに使います。</p>
       <p class="note" style="margin:4px 0 0">携帯会社のメール(docomo・au・SoftBankなど)で確認メールが届かないときは、<b>udamaru2026@gmail.com</b> からのメールを受け取れるように設定してください。</p>
+      <label class="f" for="rSq">秘密の質問 <span class="req">必須</span></label>
+      <select id="rSq" class="fsel"><option value="">選んでください</option><option value="0">好きな食べ物は?</option><option value="1">好きな動物は?</option><option value="2">好きなキャラクターは?</option></select>
+      <input type="text" id="rSa" class="nocap" placeholder="答え" aria-label="秘密の質問の答え" maxlength="30" autocomplete="off" style="margin-top:8px">
+      <p class="note" style="margin:4px 0 0">うだまるID・パスワード・メールアドレスが全部わからなくなったときの本人確認に使います。答えは忘れないものにしてください。</p>
       <div class="f">性別 <span class="opt">任意</span></div>
       <div class="gsel" id="rGender">
         <label><input type="radio" name="rg" value="男性"><span>男性</span></label>
@@ -788,7 +823,7 @@
   function goBack() {
     if ($('card') && !$('card').classList.contains('hidden')) { closeCard(); return; }
     if (curView === 'link') {
-      const inSub = !$('regBox').classList.contains('hidden') || !$('recBox').classList.contains('hidden') || !$('mailPage').classList.contains('hidden');
+      const inSub = !$('regBox').classList.contains('hidden') || !$('recBox').classList.contains('hidden') || !$('mailPage').classList.contains('hidden') || !$('hintBox').classList.contains('hidden');
       if (inSub) { linkMode('choose'); return; }
     }
     while (viewStack.length) {
@@ -1055,6 +1090,8 @@
     $('mailPage').classList.toggle('hidden', m !== 'mail');
     $('regBox').classList.toggle('hidden', m !== 'reg');
     $('recBox').classList.toggle('hidden', m !== 'rec');
+    $('hintBox').classList.toggle('hidden', m !== 'hint');
+    if (m === 'hint') { $('hintForm').classList.remove('hidden'); $('hintRes').classList.add('hidden'); $('hintErr').textContent = ''; $('mrForm').classList.add('hidden'); $('mrDone').classList.add('hidden'); $('btnHintMail').classList.remove('hidden'); $('mrLink').classList.remove('hidden'); $('mrMail').value = ''; }
     $('btnBack').classList.add('hidden');
     if (m === 'choose') {
       $('famBox').classList.toggle('hidden', !hasFam);
@@ -1250,6 +1287,64 @@
       box.append(ic, tt, p1, p2, ok); bg.appendChild(box); document.body.appendChild(bg);
     });
   }
+  // ===== ID・パスワード・メールが全部わからないとき =====
+  let hintToken = '';
+  async function hintCheck() {
+    $('hintErr').textContent = '';
+    const req = { action: 'hint', name: $('hName').value, birth: $('hBirth').value, sq: $('hSq').value, sa: $('hSa').value };
+    if (!req.name.trim() || !req.birth || req.sq === '' || !req.sa.trim()) { $('hintErr').textContent = '名前・生年月日・秘密の質問の答えを全部入れてください。'; return; }
+    $('btnHint').disabled = true;
+    try {
+      const r = await api(req);
+      hintToken = r.token; $('hintMail').textContent = r.mail;
+      $('hintForm').classList.add('hidden'); $('hintRes').classList.remove('hidden'); $('hintErr2').textContent = '';
+    } catch (e) { $('hintErr').textContent = e.message; }
+    $('btnHint').disabled = false;
+  }
+  // そのアドレスはもう使えない:事務局にメールアドレスの変更を依頼する
+  async function mailReq() {
+    $('mrErr').textContent = '';
+    const v = $('mrMail').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { $('mrErr').textContent = 'メールアドレスを正しく入れてください。'; return; }
+    $('btnMr').disabled = true;
+    try {
+      const r = await api({ action: 'mailReq', token: hintToken, email: v });
+      $('mrForm').classList.add('hidden'); $('mrDone').textContent = r.msg; $('mrDone').classList.remove('hidden');
+      $('btnHintMail').classList.add('hidden'); $('mrLink').classList.add('hidden');
+    } catch (e) { $('mrErr').textContent = e.message; }
+    $('btnMr').disabled = false;
+  }
+  async function hintSend() {
+    $('hintErr2').textContent = ''; $('btnHintMail').disabled = true;
+    try {
+      const r = await api({ action: 'hintMail', token: hintToken });
+      try { localStorage.setItem(FAM_WAIT_KEY, JSON.stringify({ t: r.wait, at: Date.now() })); } catch (e) {}
+      ['hName', 'hBirth', 'hSq', 'hSa'].forEach(id => { $(id).value = ''; });
+      linkMode('mail'); $('fmMail').value = r.mail || '';
+      famWaitStart(r.wait);
+    } catch (e) { $('hintErr2').textContent = e.message; }
+    $('btnHintMail').disabled = false;
+  }
+  // 秘密の質問を設定する(マイページ)
+  function openSecret() {
+    const bg = document.createElement('div'); bg.className = 'cfm-bg';
+    const box = document.createElement('div'); box.className = 'cfm'; box.style.textAlign = 'left';
+    const h = document.createElement('p'); h.className = 'cfm-msg'; h.textContent = childName() + ' さんの秘密の質問';
+    const note = document.createElement('p'); note.className = 'note'; note.textContent = 'うだまるID・パスワード・メールアドレスが全部わからなくなったときの本人確認に使います。前に設定していたときは、新しい内容に変わります。';
+    const sel = document.createElement('select'); sel.className = 'fsel'; sel.innerHTML = '<option value="">選んでください</option><option value="0">好きな食べ物は?</option><option value="1">好きな動物は?</option><option value="2">好きなキャラクターは?</option>';
+    const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'nocap'; inp.placeholder = '答え'; inp.maxLength = 30; inp.style.marginTop = '8px';
+    const err = document.createElement('div'); err.className = 'err';
+    const ok = document.createElement('button'); ok.className = 'main'; ok.textContent = '設定する';
+    const no = document.createElement('button'); no.className = 'sub'; no.textContent = 'やめる'; no.onclick = () => bg.remove();
+    ok.onclick = async () => {
+      err.textContent = '';
+      if (sel.value === '' || !inp.value.trim()) { err.textContent = '質問を選んで、答えを入れてください。'; return; }
+      ok.disabled = true;
+      try { const r = await api({ action: 'setSecret', childId: currentId, sq: sel.value, sa: inp.value }); bg.remove(); uiAlert(r.msg); }
+      catch (e) { err.textContent = e.message; ok.disabled = false; }
+    };
+    box.append(h, note, sel, inp, err, ok, no); bg.appendChild(box); document.body.appendChild(bg);
+  }
   // 前に送った確認メールを待っている途中なら、続きから
   function recResume() {
     let w = null; try { w = JSON.parse(localStorage.getItem(REC_WAIT_KEY) || 'null'); } catch (e) {}
@@ -1323,17 +1418,18 @@
     const g = document.querySelector('input[name=rg]:checked');
     const req = { action: 'register', name: $('rName').value, kana: $('rKana').value,
                   gender: g ? g.value : '', birth: $('rBirth').value, agree: $('rAgree').checked,
-                  email: $('rMail').value, family: $('rFamily').checked };
+                  email: $('rMail').value, family: $('rFamily').checked, sq: $('rSq').value, sa: $('rSa').value };
     if (!req.name.trim()) { $('regErr').textContent = '名前を入れてください。'; return; }
     if (!req.kana.trim()) { $('regErr').textContent = 'ふりがなを入れてください。'; return; }
     if (!req.birth) { $('regErr').textContent = '生年月日を入れてください。'; return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(req.email.trim())) { $('regErr').textContent = 'メールアドレスを正しく入れてください。'; return; }
+    if (req.sq === '' || !req.sa.trim()) { $('regErr').textContent = '秘密の質問を選んで、答えを入れてください。'; return; }
     if (!req.agree) { $('regErr').textContent = '「入力した内容の使い方」を読んで、チェックを入れてください。'; return; }
     $('btnReg').disabled = true;
     try {
       const data = await api(req);
       children = data.children; family = data.family || [];
-      ['rName', 'rKana', 'rBirth'].forEach(id => { $(id).value = ''; });   // メールアドレスとファミリー共有メールは、きょうだいを続けて入れやすいように残す
+      ['rName', 'rKana', 'rBirth', 'rSq', 'rSa'].forEach(id => { $(id).value = ''; });   // メールアドレスとファミリー共有メールは、きょうだいを続けて入れやすいように残す
       $('rAgree').checked = false;
       document.querySelector('input[name=rg][value=""]').checked = true;
       const a = data.added;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 18:12) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 19:39) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -83,6 +83,10 @@
   .lg-ic { width: 22px; height: 22px; object-fit: contain; flex: none; vertical-align: -5px; margin-right: 4px; }
   .lg-easy .lg-ic { margin-right: 0; }
   #fid { margin-top: 4px; }
+  #hint input { margin: 4px 0 10px; }
+  #mrForm input { margin-top: 8px; }
+  #hint button:not(.linkbtn) { border-radius: 22px; }
+  .lgcard .lg-hint { margin-top: 4px; font-size: 13px; }
   .fg-title { text-align: center; }
   .lgcard .lg-icon { width: 68px; height: 68px; }
   .lgcard .lg-title { font-size: 17px; margin-bottom: 12px; }
@@ -229,10 +233,35 @@
     <div id="loginErr" class="err"></div>
     <div id="loginMsg" class="okmsg hidden"></div>
     <button class="linkbtn lg-forgot" onclick="showForgot()">パスワードを忘れた場合</button>
+    <button class="linkbtn lg-forgot lg-hint" onclick="showHint()">メールアドレスもわからない場合</button>
     <p class="note lg-note">はじめて使うときは、うだまる事務局にお問い合わせください。</p>
   </section>
 
   <!-- パスワードを忘れたとき -->
+  <section id="hint" class="card hidden">
+    <h2 class="fg-title">登録メールアドレスを調べる</h2>
+    <div id="hintForm">
+      <p class="note fg-lead"><b>団体名</b> と <b>担当者名</b> を、登録したとおりに(省略せずに)入力してください。一致すると、登録メールアドレスの一部をお知らせします。</p>
+      <input type="text" id="hOrg" placeholder="団体名(フルネーム)" aria-label="団体名" autocomplete="off">
+      <input type="text" id="hContact" placeholder="担当者名(フルネーム)" aria-label="担当者名" autocomplete="off">
+      <div id="hintErr" class="err"></div>
+      <button id="btnHint" onclick="hintCheck()">調べる</button>
+    </div>
+    <div id="hintRes" class="hidden" style="text-align:center">
+      <div style="font-size:40px;margin:4px 0">🔍</div>
+      <p class="note fg-lead" style="text-align:left">登録メールアドレス <b id="hintMail"></b> で登録されています。</p>
+      <button id="btnHintMail" onclick="hintSend()">このアドレスに確認メールを送る</button>
+      <div id="hintErr2" class="err"></div>
+        <button class="linkbtn" style="display:block;margin:14px auto 0" id="mrLink" onclick="$('mrForm').classList.toggle('hidden')">このアドレスはもう使えない場合</button>
+        <div id="mrForm" class="hidden" style="text-align:left">
+          <p class="note fg-lead">新しいメールアドレスを入力してください。うだまる事務局で確認ができると、新しいメールアドレスに確認メールが届きます(事務局からお電話などでご連絡することがあります)。</p>
+          <input type="email" id="mrMail" placeholder="新しいメールアドレス" aria-label="新しいメールアドレス" autocomplete="email" autocapitalize="off">
+          <div id="mrErr" class="err"></div>
+          <button id="btnMr" onclick="mailReq()">事務局に変更を依頼する</button>
+        </div>
+        <div id="mrDone" class="hidden okmsg" style="text-align:left"></div>
+    </div>
+  </section>
   <section id="forgot" class="card hidden">
     <div id="forgotForm">
     <h2 id="fgTitle" class="fg-title">パスワードの再設定</h2>
@@ -351,7 +380,7 @@
   let CATS = [{ name: '参加・体験', pt: 1 }, { name: '役割・運営', pt: 3 }, { name: '課題解決', pt: 5 }];
   try { const c = JSON.parse(localStorage.getItem('udamaru_cats') || 'null'); if (Array.isArray(c) && c.length) CATS = c; } catch (e) {}
   function setCats(c) { if (!Array.isArray(c) || !c.length) return; CATS = c; try { localStorage.setItem('udamaru_cats', JSON.stringify(c)); } catch (e) {} }
-  const SECS = ['login', 'forgot', 'reset', 'form', 'thanks'];
+  const SECS = ['login', 'hint', 'forgot', 'reset', 'form', 'thanks'];
   let curSec = 'login', secStack = [], secBacking = false;   // 「◀︎ 戻る」のための、見た画面の順番
   const show = (id) => {
     if (!secBacking && id && curSec && curSec !== id) { secStack.push(curSec); if (secStack.length > 20) secStack.shift(); }
@@ -529,6 +558,52 @@
   function setFgMode(m) {
     fgMode = m;
     $('fgTitle').innerHTML = m === 'login' ? '<img class="lg-ic" src="img/icon_mail.png" alt="">かんたんログイン' : 'パスワードの再設定';
+  }
+  // ===== ログインID・パスワード・メールが全部わからないとき =====
+  let hintToken = '';
+  function showHint() {
+    $('hintForm').classList.remove('hidden'); $('hintRes').classList.add('hidden'); $('hintErr').textContent = '';
+    $('mrForm').classList.add('hidden'); $('mrDone').classList.add('hidden'); $('btnHintMail').classList.remove('hidden'); $('mrLink').classList.remove('hidden'); $('mrMail').value = '';
+    show('hint');
+  }
+  async function hintCheck() {
+    $('hintErr').textContent = '';
+    const org = $('hOrg').value, contact = $('hContact').value;
+    if (!org.trim() || !contact.trim()) { $('hintErr').textContent = '団体名と担当者名を入れてください。'; return; }
+    $('btnHint').disabled = true;
+    try {
+      const r = await api({ action: 'hint', org: org, contact: contact });
+      hintToken = r.token; $('hintMail').textContent = r.mail;
+      $('hintForm').classList.add('hidden'); $('hintRes').classList.remove('hidden'); $('hintErr2').textContent = '';
+    } catch (e) { $('hintErr').textContent = e.message; }
+    $('btnHint').disabled = false;
+  }
+  // そのアドレスはもう使えない:事務局にメールアドレスの変更を依頼する
+  async function mailReq() {
+    $('mrErr').textContent = '';
+    const v = $('mrMail').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { $('mrErr').textContent = 'メールアドレスを正しく入れてください。'; return; }
+    $('btnMr').disabled = true;
+    try {
+      const r = await api({ action: 'mailReq', token: hintToken, email: v });
+      $('mrForm').classList.add('hidden'); $('mrDone').textContent = r.msg; $('mrDone').classList.remove('hidden');
+      $('btnHintMail').classList.add('hidden'); $('mrLink').classList.add('hidden');
+    } catch (e) { $('mrErr').textContent = e.message; }
+    $('btnMr').disabled = false;
+  }
+  async function hintSend() {
+    $('hintErr2').textContent = ''; $('btnHintMail').disabled = true;
+    try {
+      const fr = await api({ action: 'hintMail', token: hintToken });
+      setFgMode('login');
+      try { localStorage.setItem(FG_WAIT_KEY, JSON.stringify({ w: fr.wait, at: Date.now(), m: 'login' })); } catch (e) {}
+      $('hOrg').value = ''; $('hContact').value = '';
+      $('forgotForm').classList.remove('hidden'); $('forgotDone').classList.add('hidden'); $('forgotErr').textContent = ''; $('forgotMsg').classList.add('hidden');
+      $('fid').value = $('hintMail').textContent;
+      show('forgot');
+      fgWaitStart(fr.wait);
+    } catch (e) { $('hintErr2').textContent = e.message; }
+    $('btnHintMail').disabled = false;
   }
   function showEasy() { setFgMode('login'); openForgot_(); }
   function showForgot() { setFgMode('reset'); openForgot_(); }
