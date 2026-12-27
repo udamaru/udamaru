@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 17:13) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 18:12) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -97,6 +97,12 @@
   .lgcard input { margin: 0 0 10px; }
   .lgcard .lg-forgot { display: block; margin: 12px auto 0; }
   .lg-new { margin-top: 26px; background: #fff; color: #17607a; border: 1.5px solid #17607a; font-weight: bold; }
+  .sent-bg { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .sent-box { background: #fff; border-radius: 18px; padding: 22px 20px 18px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+  .sent-box .ic { font-size: 44px; margin: 2px 0 4px; }
+  .sent-box .ttl { font-weight: bold; font-size: 17px; margin: 4px 0 10px; color: #222; }
+  .sent-box .tx { text-align: left; font-size: 14.5px; line-height: 1.75; color: #444; margin: 0 0 6px; }
+  .sent-box .tx b { color: #222; word-break: break-all; }
   .lg-note { margin-top: 22px; text-align: center; font-size: 12px; letter-spacing: -.02em; }
   .linkbtn { background: none; color: #17607a; text-decoration: underline; padding: 6px 0 0; margin: 0; width: auto; font-size: 14px; }
   .fg-lead { font-size: 15px; line-height: 1.7; color: #444; }
@@ -376,6 +382,20 @@
   }
 
   // ===== 「× 閉じる」:LINEの中ならLINEに戻る。閉じられないときは案内を出す =====
+  function sentDialog(title, mail, tail) {
+    return new Promise(resolve => {
+      const bg = document.createElement('div'); bg.className = 'sent-bg';
+      const box = document.createElement('div'); box.className = 'sent-box';
+      const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = '📩';
+      const t = document.createElement('div'); t.className = 'ttl'; t.textContent = title;
+      const p1 = document.createElement('p'); p1.className = 'tx';
+      p1.append('登録メールアドレス '); const b = document.createElement('b'); b.textContent = mail || ''; p1.appendChild(b); p1.append(tail);
+      const p2 = document.createElement('p'); p2.className = 'tx'; p2.textContent = 'しばらく経っても届かない場合は「迷惑メールフォルダ」をご確認いただくか、うだまる事務局までお問合せください。';
+      const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = '閉じる'; ok.style.borderRadius = '22px';
+      ok.onclick = () => { bg.remove(); resolve(); };
+      box.append(ic, t, p1, p2, ok); bg.appendChild(box); document.body.appendChild(bg);
+    });
+  }
   function navToast(msg) {
     const t = document.createElement('div'); t.className = 'navtoast'; t.textContent = msg;
     document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
@@ -555,12 +575,11 @@
       $('lid').value = r.loginId || '';
       if (r.loggedIn && r.easy) { await applySession(r); return; }   // かんたんログイン:そのままログイン
       if (r.loggedIn) {   // 承認された:新しいパスワードを発行して、そのままログイン
+        await sentDialog('新しいパスワードをお送りしました', r.mail, ' 宛に、新しいパスワードをお送りしました。今までのパスワードは使えません。');
         await applySession(r);
-        await showCred('パスワードを再発行してログインしました。新しいパスワードは登録メールアドレス宛に送りました。今までのパスワードは使えません。',
-          [['ログインID', r.loginId]], '次からは、メールの新しいパスワードでログインしてください。');
       } else {
+        await sentDialog('新しいパスワードをお送りしました', r.mail, ' 宛に、新しいパスワードをお送りしました。今までのパスワードは使えません。');
         show('login');
-        $('loginMsg').textContent = 'パスワードを再発行し、登録メールアドレス宛に送りました。メールの新しいパスワードでログインしてください。'; $('loginMsg').classList.remove('hidden');
       }
     } catch (e) { /* 通信のエラーは次の確認でやり直す */ }
     finally { fgPolling = false; }
@@ -597,12 +616,12 @@
       history.replaceState(null, '', location.pathname);
       $('lid').value = r.loginId;
       if (r.loggedIn) {
+        await sentDialog('新しいパスワードをお送りしました', r.mail, ' 宛に、新しいパスワードをお送りしました。今までのパスワードは使えません。');
         await applySession(r);
-        alert('パスワードを再発行してログインしました。\n新しいパスワードは登録メールアドレス宛に送りました。今までのパスワードは使えません。\n次からは、メールの新しいパスワードでログインしてください。');
         return;
       }
+      await sentDialog('新しいパスワードをお送りしました', r.mail, ' 宛に、新しいパスワードをお送りしました。今までのパスワードは使えません。');
       show('login');
-      $('loginMsg').textContent = 'パスワードを再発行し、登録メールアドレス宛に送りました。メールの新しいパスワードでログインしてください。'; $('loginMsg').classList.remove('hidden');
     } catch (e) { $('resetErr').textContent = e.message; }
     $('btnReset').disabled = false;
   }
