@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/admin.html(2026-12-27 12:31) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/admin.html(2026-12-27 14:19) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -252,7 +252,7 @@
 
   // 処理に時間がかかるとき(0.8秒以上)だけ「ちょっと待ってね」を出す
   let waitCount = 0, waitTimer = null;
-  const WAIT_GIFS = ['img/please_wait.gif', 'img/please_wait2.gif'];
+  const WAIT_GIFS = ['img/please_wait.gif', 'img/please_wait2.gif', 'img/please_wait3.gif'];   // 待ち時間のうだまる(ランダム)
   function waitStart() {
     waitCount++;
     if (waitCount === 1) waitTimer = setTimeout(() => {
