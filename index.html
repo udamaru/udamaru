@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 10:40) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 10:46) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -102,7 +102,8 @@
   .fg-lead { font-size: 15px; line-height: 1.7; color: #444; }
   /* 追加の画面(ファミリーの一覧) */
   .lk-h { font-size: 17px; margin: 0 0 6px; }
-  .fm-wait { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 12px; border-radius: 12px; background: #eaf6f5; color: #0e6e6a; font-size: 13.5px; line-height: 1.6; }
+  .fm-wait { display: flex; flex-direction: column; gap: 8px; align-items: center; margin-top: 12px; padding: 10px 12px 12px; border-radius: 12px; background: #fff; border: 1px solid #dcefed; color: #0e6e6a; font-size: 13.5px; line-height: 1.6; }
+  .fm-wait img { width: 100%; max-width: 360px; height: auto; border-radius: 10px; }   /* 確認待ちのうだまる */
   .fm-wait .spin { width: 18px; height: 18px; flex: none; margin-top: 2px; border: 2.5px solid #b9dedb; border-top-color: #0e8c87; border-radius: 50%; animation: fmspin 1s linear infinite; }
   @keyframes fmspin { to { transform: rotate(360deg); } }
   .fam-lead { font-size: 14px; color: #555; line-height: 1.6; margin: 2px 0 10px; }
@@ -300,7 +301,7 @@
           <div id="fmErr" class="err"></div>
           <button class="main" id="btnFm" onclick="famMail()">確認メールを送る</button>
         </div>
-        <div id="fmWait" class="fm-wait hidden"><span class="spin"></span><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
+        <div id="fmWait" class="fm-wait hidden"><img src="img/please_wait2.gif" alt="ただいまシステムで確認中です"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
       </div>
       <button class="sub" id="btnToCode" onclick="linkMode('code')">うだまるIDで追加</button>
     </div>
