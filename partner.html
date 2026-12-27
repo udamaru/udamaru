@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 16:20) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 16:42) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -75,6 +75,17 @@
   .cfm-sub { font-size: 13px; color: #666; line-height: 1.6; margin: 0 8px 14px; white-space: pre-wrap; }
   .cfm-btn { width: 100%; margin: 0; border: none; border-radius: 22px; background: #e4e4e4; color: #145a70; font-size: 16px; font-weight: bold; padding: 13px 0; }
   .forgot { display: block; margin: 12px auto 0; font-size: 13px; }
+  /* うだまるログイン */
+  .lgcard { text-align: center; padding-top: 18px; }
+  .lg-icon { display: block; width: 96px; height: 96px; margin: 0 auto 2px; object-fit: contain; }
+  .lg-title { font-size: 20px; margin: 0 0 14px; color: #0f4c62; }
+  .lg-easy { background: #fff; color: #17607a; border: 1.5px solid #17607a; font-weight: bold; }
+  .lg-or { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; color: #889; font-size: 13px; }
+  .lg-or::before, .lg-or::after { content: ""; flex: 1; border-top: 1px solid #d5dde2; }
+  .lgcard input { margin: 0 0 10px; }
+  .lgcard .lg-forgot { display: block; margin: 12px auto 0; }
+  .lg-new { margin-top: 26px; background: #2e7d32; color: #fff; font-weight: bold; }
+  .lg-note { margin-top: 22px; text-align: center; }
   .linkbtn { background: none; color: #17607a; text-decoration: underline; padding: 6px 0 0; margin: 0; width: auto; font-size: 14px; }
   .fg-lead { font-size: 15px; line-height: 1.7; color: #444; }
   .fg-wait { display: flex; flex-direction: column; gap: 8px; align-items: center; margin-top: 12px; padding: 10px 12px 12px; border-radius: 12px; background: #fff; border: 1px solid #cddde4; color: #0f4c62; font-size: 13.5px; line-height: 1.6; }
@@ -189,25 +200,25 @@
 <main>
 
   <!-- ログイン -->
-  <section id="login" class="card">
-    <h2>ログイン</h2>
-    <p class="note">Yui+から届いたログインID(または登録のメールアドレス)とパスワードを入力してください。</p>
-    <label class="f" for="lid">ログインID または メールアドレス</label>
-    <input type="text" id="lid" autocomplete="username" autocapitalize="off">
-    <label class="f" for="lpw">パスワード</label>
-    <input type="password" id="lpw" autocomplete="current-password">
+  <section id="login" class="card lgcard">
+    <img class="lg-icon" src="img/udamaru_login.png" alt="">
+    <h2 class="lg-title">うだまるログイン</h2>
+    <button class="lg-easy" onclick="showEasy()">登録メール認証でかんたんログイン</button>
+    <div class="lg-or"><span>または</span></div>
+    <input type="text" id="lid" autocomplete="username" autocapitalize="off" placeholder="ログインID または 登録メールアドレス" aria-label="ログインID または 登録メールアドレス">
+    <input type="password" id="lpw" autocomplete="current-password" placeholder="パスワード" aria-label="パスワード">
     <button id="btnLogin" onclick="login()">ログイン</button>
     <div id="loginErr" class="err"></div>
     <div id="loginMsg" class="okmsg hidden"></div>
-    <button class="linkbtn forgot" onclick="showForgot()">パスワードを忘れた方</button>
-    <p class="note" style="margin-top:12px">はじめて使うときは、Yui+にお問い合わせください。</p>
+    <button class="linkbtn lg-forgot" onclick="showForgot()">パスワードを忘れた場合</button>
+    <p class="note lg-note">はじめて使うときは、Yui+にお問い合わせください。</p>
   </section>
 
   <!-- パスワードを忘れたとき -->
   <section id="forgot" class="card hidden">
     <div id="forgotForm">
-    <h2>パスワードの再設定</h2>
-    <p class="note fg-lead"><b>登録メールアドレス</b> または<br><b>ログインID</b> を入力してください。登録メールアドレス宛に本人確認用のメールをお送りします。</p>
+    <h2 id="fgTitle">パスワードの再設定</h2>
+    <p class="note fg-lead" id="fgLead"><b>登録メールアドレス</b> または<br><b>ログインID</b> を入力してください。登録メールアドレス宛に本人確認用のメールをお送りします。</p>
     <label class="f" for="fid">登録メールアドレス または ログインID</label>
     <input type="text" id="fid" autocomplete="username" autocapitalize="off">
     <div id="forgotErr" class="err"></div>
@@ -484,7 +495,14 @@
   }
 
   // ===== パスワードを忘れたとき =====
-  function showForgot() {
+  let fgMode = 'reset';   // reset:パスワードの再設定 / login:かんたんログイン
+  function setFgMode(m) {
+    fgMode = m;
+    $('fgTitle').textContent = m === 'login' ? 'かんたんログイン' : 'パスワードの再設定';
+  }
+  function showEasy() { setFgMode('login'); openForgot_(); }
+  function showForgot() { setFgMode('reset'); openForgot_(); }
+  function openForgot_() {
     $('fid').value = $('lid').value;
     $('forgotErr').textContent = ''; $('forgotMsg').classList.add('hidden');
     $('forgotForm').classList.remove('hidden'); $('forgotDone').classList.add('hidden');
@@ -499,9 +517,9 @@
     if (!$('fid').value.trim()) { $('forgotErr').textContent = '登録メールアドレスまたはログインIDを入力してください。'; return; }
     $('btnForgot').disabled = true;
     try {
-      const fr = await api({ action: 'forgot', loginId: $('fid').value });
+      const fr = await api({ action: 'forgot', loginId: $('fid').value, mode: fgMode });
       if (fr && fr.office) { $('forgotMsg').textContent = fr.msg; $('forgotMsg').classList.remove('hidden'); $('btnForgot').disabled = false; return; }   // メールがない:事務局に知らせた
-      try { localStorage.setItem(FG_WAIT_KEY, JSON.stringify({ w: fr.wait, at: Date.now() })); } catch (e) {}
+      try { localStorage.setItem(FG_WAIT_KEY, JSON.stringify({ w: fr.wait, at: Date.now(), m: fgMode })); } catch (e) {}
       fgWaitStart(fr.wait);
     } catch (e) { $('forgotErr').textContent = e.message; $('btnForgot').disabled = false; }
   }
@@ -525,6 +543,7 @@
       if (r.wait) return;
       fgWaitStop();
       $('lid').value = r.loginId || '';
+      if (r.loggedIn && r.easy) { await applySession(r); return; }   // かんたんログイン:そのままログイン
       if (r.loggedIn) {   // 承認された:新しいパスワードを発行して、そのままログイン
         await applySession(r);
         await showCred('パスワードを再発行してログインしました。新しいパスワードは登録メールアドレス宛に送りました。今までのパスワードは使えません。',
@@ -539,7 +558,7 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && fgWait) fgPoll(); });
   function fgResume() {
     let w = null; try { w = JSON.parse(localStorage.getItem(FG_WAIT_KEY) || 'null'); } catch (e) {}
-    if (w && w.w && Date.now() - w.at < 30 * 60 * 1000) { $('forgotForm').classList.remove('hidden'); $('forgotDone').classList.add('hidden'); show('forgot'); fgWaitStart(w.w); return true; }
+    if (w && w.w && Date.now() - w.at < 30 * 60 * 1000) { setFgMode(w.m === 'login' ? 'login' : 'reset'); $('forgotForm').classList.remove('hidden'); $('forgotDone').classList.add('hidden'); show('forgot'); fgWaitStart(w.w); return true; }
     try { localStorage.removeItem(FG_WAIT_KEY); } catch (e) {}
     return false;
   }
@@ -548,7 +567,7 @@
     history.replaceState(null, '', location.pathname);
     document.documentElement.classList.remove('resuming');
     let ok = false, msg = '';
-    try { await api({ action: 'pwApprove', token: t }); ok = true; msg = 'パートナーページの画面に戻ると、新しいパスワードが発行されて、そのままログインできます。'; }
+    try { const ar = await api({ action: 'pwApprove', token: t }); ok = true; msg = (ar && ar.back) || 'パートナーページの画面に戻ると、そのままログインできます。'; }
     catch (e) { msg = e.message; }
     const sec = $('forgot');
     sec.innerHTML = '';

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 16:20) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 16:42) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -103,6 +103,18 @@
   .fg-lead { font-size: 15px; line-height: 1.7; color: #444; }
   /* 追加の画面(ファミリーの一覧) */
   .lk-h { font-size: 17px; margin: 0 0 6px; }
+  /* うだまるログイン */
+  .lgcard { text-align: center; }
+  .lgcard #famBox { text-align: left; }
+  .lg-icon { display: block; width: 96px; height: 96px; margin: 4px auto 2px; object-fit: contain; }
+  .lg-title { font-size: 20px; margin: 0 0 14px; color: #0e6e6a; }
+  .lg-easy { width: 100%; font-size: 15px; font-weight: bold; padding: 11px; border: 1.5px solid #0e8c87; border-radius: 22px; background: #fff; color: #0e6e6a; margin: 0; }
+  .lg-or { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; color: #889; font-size: 13px; }
+  .lg-or::before, .lg-or::after { content: ""; flex: 1; border-top: 1px solid #dfe9e8; }
+  .lgcard input { margin: 0 0 10px; }
+  .lgcard .main { margin-top: 2px; }
+  .lg-link { display: block; margin: 12px auto 0; background: none; border: none; color: #0e6e6a; text-decoration: underline; font-size: 14px; padding: 4px; width: auto; }
+  .lg-new { width: 100%; margin-top: 26px; font-size: 15px; font-weight: bold; padding: 11px; border: none; border-radius: 22px; background: #2e7d32; color: #fff; }
   .fm-wait { display: flex; flex-direction: column; gap: 8px; align-items: center; margin-top: 12px; padding: 10px 12px 12px; border-radius: 12px; background: #fff; border: 1px solid #dcefed; color: #0e6e6a; font-size: 13.5px; line-height: 1.6; }
   .fm-wait img { width: 100%; max-width: 360px; height: auto; border-radius: 10px; }   /* 確認待ちのうだまる */
   .fm-wait .spin { width: 18px; height: 18px; flex: none; margin-top: 2px; border: 2.5px solid #b9dedb; border-top-color: #0e8c87; border-radius: 50%; animation: fmspin 1s linear infinite; }
@@ -293,16 +305,29 @@
   <!-- 登録・引き継ぎ -->
   <section id="link" class="card hidden">
     <!-- 選ぶ画面:ファミリーの一覧/登録メールアドレス -->
-    <div id="lkChoose">
+    <div id="lkChoose" class="lgcard">
+      <img class="lg-icon" src="img/udamaru_login.png" alt="">
+      <h2 class="lg-title">うだまるログイン</h2>
       <div id="famBox" class="hidden">
         <div id="famList"></div>
         <button class="main" id="btnFam" onclick="addFamily()" disabled>選んだメンバーを追加する</button>
         <div id="famErr" class="err"></div>
       </div>
       <div id="famWait" class="note hidden" style="text-align:center;padding:10px 0">読み込み中…</div>
-      <div id="mailBox" class="hidden">
+      <button class="lg-easy" id="btnEasy" onclick="linkMode('mail')">登録メール認証でかんたんログイン</button>
+      <div class="lg-or" id="lgOr"><span>または</span></div>
+      <input type="text" id="cid" class="nocap" placeholder="うだまるID または 登録メールアドレス" aria-label="うだまるID または 登録メールアドレス" autocomplete="username" autocapitalize="off">
+      <input type="password" id="code" placeholder="パスワード" aria-label="パスワード" autocapitalize="characters" autocomplete="off">
+      <button class="main" id="btnLink" onclick="link()">ログイン</button>
+      <div id="linkErr" class="err"></div>
+      <button class="lg-link" onclick="linkMode('rec')">パスワードを忘れた場合</button>
+      <button class="lg-new" onclick="linkMode('reg')">新しくメンバー登録</button>
+    </div>
+    <div id="mailPage" class="hidden">
+      <h2 class="lk-h">かんたんログイン</h2>
+      <div id="mailBox">
         <div id="fmForm">
-          <p class="note fg-lead">登録メールアドレスを入力してください。登録されているアカウントを、このLINEに追加できます。</p>
+          <p class="note fg-lead">登録メールアドレスを入力してください。登録メールアドレス宛に本人確認用のメールをお送りします。</p>
           <label class="f" for="fmMail">登録メールアドレス</label>
           <input type="email" id="fmMail" class="nocap" placeholder="例:uda@example.com" autocomplete="email">
           <div id="fmErr" class="err"></div>
@@ -310,10 +335,10 @@
         </div>
         <div id="fmWait" class="fm-wait hidden"><img src="img/please_wait2.gif" alt="ただいまシステムで確認中です"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
       </div>
-      <button class="sub" id="btnToCode" onclick="linkMode('code')">うだまるIDで追加</button>
+      <button class="sub" onclick="famWaitStop(); linkMode('choose')">‹ もどる</button>
     </div>
     <div id="regBox" class="hidden">
-      <h2 class="lk-h">新しいアカウントを作成</h2>
+      <h2 class="lk-h">新しくメンバー登録</h2>
       <p class="note">小さなお子様の場合は、保護者の方が入力してください。入力した内容は非公開情報です。</p>
       <label class="f" for="rName">名前 <span class="req">必須</span></label>
       <input type="text" id="rName" class="nocap" placeholder="例:宇陀 太郎" maxlength="30" autocomplete="off">
@@ -341,18 +366,6 @@
       <div id="regErr" class="err"></div>
       <button class="sub" onclick="linkMode('choose')">‹ もどる</button>
     </div>
-    <div id="codeBox" class="hidden">
-      <h2 class="lk-h">うだまるIDで追加</h2>
-      <p class="note">Yui+から発行された「うだまるID」と「パスワード」を入れてください。</p>
-      <label class="f" for="cid">うだまるID</label>
-      <input type="text" id="cid" placeholder="例:U00001" autocapitalize="characters">
-      <label class="f" for="code">パスワード</label>
-      <input type="password" id="code" placeholder="8文字" autocapitalize="characters" autocomplete="off">
-      <button class="main" id="btnLink" onclick="link()">登録する</button>
-      <div id="linkErr" class="err"></div>
-      <button class="sub" onclick="linkMode('rec')">パスワードがわからない方</button>
-      <button class="sub" id="codeBack" onclick="linkMode('choose')">‹ もどる</button>
-    </div>
     <div id="recBox" class="hidden">
       <div id="recForm">
       <p class="note fg-lead"><b>登録メールアドレス</b> を入力してください。登録メールアドレス宛に本人確認用のメールをお送りします。</p>
@@ -363,11 +376,7 @@
       <p class="note hidden" id="recMsg"></p>
       <div id="recWait" class="fm-wait hidden"><img src="img/please_wait2.gif" alt="ただいまシステムで確認中です"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
       </div>
-      <button class="sub" onclick="linkMode('code')">‹ もどる</button>
-    </div>
-    <div id="lkFoot">
-      <div class="lk-or"></div>
-      <button class="lk-new" onclick="linkMode('reg')">新しいアカウントを作成</button>
+      <button class="sub" onclick="linkMode('choose')">‹ もどる</button>
     </div>
     <button class="sub hidden" id="btnBack" onclick="backToPage()">もどる</button>
   </section>
@@ -764,8 +773,7 @@
   function goBack() {
     if ($('card') && !$('card').classList.contains('hidden')) { closeCard(); return; }
     if (curView === 'link') {
-      const inSub = !$('regBox').classList.contains('hidden') || !$('recBox').classList.contains('hidden') ||
-        (!$('codeBox').classList.contains('hidden') && !$('codeBack').classList.contains('hidden'));
+      const inSub = !$('regBox').classList.contains('hidden') || !$('recBox').classList.contains('hidden') || !$('mailPage').classList.contains('hidden');
       if (inSub) { linkMode('choose'); return; }
     }
     while (viewStack.length) {
@@ -992,24 +1000,25 @@
     }
   }
   // 画面の切りかえ:choose(選ぶ)・reg(新しいアカウント)・code(うだまるID)・rec(パスワードがわからない)
+  let mailFam = null;   // かんたんログインで承認されたファミリー
   function linkMode(m) {
     const first = children.length === 0;
-    const hasFam = !first && family.some(g => g.members.length);
-    // 登録メールがない(ファミリーもいない)ときは、選ぶ画面のかわりに「うだまるIDで追加」を出す
-    if (m === 'choose' && !first && !hasFam) m = 'code';
+    const fams = mailFam || (first ? [] : family.filter(g => g.members.length));
+    const hasFam = fams.some(g => g.members.length);
+    if (m !== 'choose' && m !== 'mail') mailFam = null;
     $('lkChoose').classList.toggle('hidden', m !== 'choose');
+    $('mailPage').classList.toggle('hidden', m !== 'mail');
     $('regBox').classList.toggle('hidden', m !== 'reg');
-    $('codeBox').classList.toggle('hidden', m !== 'code');
     $('recBox').classList.toggle('hidden', m !== 'rec');
-    $('lkFoot').classList.toggle('hidden', !(m === 'choose' || (m === 'code' && !first && !hasFam)));
-    $('codeBack').classList.toggle('hidden', !first && !hasFam);
-    $('btnBack').classList.toggle('hidden', first || m === 'rec' || m === 'reg');
+    $('btnBack').classList.add('hidden');
     if (m === 'choose') {
       $('famBox').classList.toggle('hidden', !hasFam);
-      $('mailBox').classList.toggle('hidden', !first);
-      if (hasFam) renderFamily($('famList'), family, () => { $('btnFam').disabled = !famPicked($('famList')).length; });
+      $('btnEasy').classList.toggle('hidden', hasFam || !first);   // 登録メールがないときは、IDとパスワードだけ
+      $('lgOr').classList.toggle('hidden', !hasFam && !first);
+      if (hasFam) renderFamily($('famList'), fams, () => { $('btnFam').disabled = !famPicked($('famList')).length; });
       $('btnFam').disabled = true;
     }
+    if (m === 'mail') { $('fmErr').textContent = ''; }
     if (m === 'rec') { $('recErr').textContent = ''; if (!recToken) recResume(); }
     window.scrollTo(0, 0);
   }
@@ -1049,6 +1058,7 @@
     try {
       const data = await api(famToken ? { action: 'famAdd', ids: ids, token: famToken } : { action: 'famAdd', ids: ids });
       if (famToken) famWaitStop();
+      mailFam = null;
       children = data.children; family = data.family || [];
       await openChild(ids[0]);
     } catch (e) { $('famErr').textContent = e.message; $('btnFam').disabled = false; }
@@ -1090,8 +1100,9 @@
       // 承認された:一覧を出して選んでもらう
       clearInterval(famTimer); famTimer = null;
       if (!r.members.length) { famWaitStop(); $('fmErr').textContent = 'このメールアドレスのメンバーは、もうこのLINEに追加されています。'; return; }
-      $('mailBox').classList.add('hidden'); $('famBox').classList.remove('hidden'); $('btnFam').disabled = true;
-      renderFamily($('famList'), [{ mail: r.mail, members: r.members }], () => { $('btnFam').disabled = !famPicked($('famList')).length; });
+      $('fmWait').classList.add('hidden'); $('btnFm').classList.remove('hidden'); $('btnFm').disabled = false; $('fmMail').disabled = false;   // 合言葉(famToken)は「追加する」で使うので残す
+      mailFam = [{ mail: r.mail, members: r.members }];
+      linkMode('choose');
     } catch (e) { /* 通信のエラーは次の確認でやり直す */ }
     finally { famPolling = false; }
   }
@@ -1099,7 +1110,7 @@
   // 前に送った確認メールを待っている途中なら、続きから
   function famResume() {
     let w = null; try { w = JSON.parse(localStorage.getItem(FAM_WAIT_KEY) || 'null'); } catch (e) {}
-    if (w && w.t && Date.now() - w.at < 30 * 60 * 1000) { famWaitStart(w.t); return true; }
+    if (w && w.t && Date.now() - w.at < 30 * 60 * 1000) { linkMode('mail'); famWaitStart(w.t); return true; }
     try { localStorage.removeItem(FAM_WAIT_KEY); } catch (e) {}
     return false;
   }
