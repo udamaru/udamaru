@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 12:02) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 12:31) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>うだまる パートナーページ</title>
+<title>地域貢献ポイント うだまる</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #effbf3; color: #2b2b2b; }
@@ -77,6 +77,8 @@
   .forgot { display: block; margin: 12px auto 0; font-size: 13px; }
   .linkbtn { background: none; color: #06c755; text-decoration: underline; padding: 6px 0 0; margin: 0; width: auto; font-size: 14px; }
   .fg-lead { font-size: 15px; line-height: 1.7; color: #444; }
+  .fg-wait { display: flex; flex-direction: column; gap: 8px; align-items: center; margin-top: 12px; padding: 10px 12px 12px; border-radius: 12px; background: #fff; border: 1px solid #cdebd8; color: #03793a; font-size: 13.5px; line-height: 1.6; }
+  .fg-wait img { width: 100%; max-width: 360px; height: auto; border-radius: 10px; }
   .fg-lead b { color: #222; }
   #forgotErr:not(:empty) { margin: 6px 0 0; }
   .okmsg { white-space: pre-line; margin-top: 10px; background: #e6f9ee; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6; color: #03793a; }
@@ -161,14 +163,29 @@
   .h2row { flex-wrap: wrap; row-gap: 4px; }
   .pts label { word-break: keep-all; line-height: 1.35; }
   .pt-note { flex-wrap: wrap; gap: 4px; }
+
+  /* 緑の帯:メンバーのページと同じ(〇〇 様を真ん中に大きく) */
+  header { display: block !important; text-align: center; padding: 16px 12px 12px !important; }
+  header .ttl { font-size: 20px !important; letter-spacing: .06em; line-height: 1.35; }
+  header .ttl small { display: inline !important; font-size: 13px; font-weight: normal; margin: 0 0 0 2px !important; }
+  header .hd-sub { font-size: 12px; font-weight: normal; margin-top: 2px; }
+  header .hd-sub:empty { display: none; }
+  #btnLogout { color: #888 !important; font-weight: normal !important; font-size: 13px !important; }
+  /* 緑の帯の下の「◀ 戻る」「× 閉じる」 */
+  .topnav { display: flex; align-items: center; gap: 2px; padding: 3px 8px; background: #fff; border-bottom: 1px solid #e4ecea; position: sticky; top: 0; z-index: 40; }
+  .topnav button { width: auto; margin: 0; padding: 7px 10px; background: none; border: none; color: #03793a; font-size: 14px; font-weight: bold; border-radius: 8px; box-shadow: none; }
+  .topnav button:active { background: #eef5f4; }
+  .topnav .sp { flex: 1; }
+  .navtoast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(40,40,40,.92); color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 13px; z-index: 2000; }
 </style>
 </head>
 <body>
 <script>
   // ログインしたままのとき(ページの更新など)は、ログイン画面を出さずに前の画面へもどす
-  try { if (localStorage.getItem('udamaru_partner_token') && !/[?&]reset=/.test(location.search)) document.documentElement.classList.add('resuming'); } catch (e) {}
+  try { if (localStorage.getItem('udamaru_partner_token') && !/[?&](reset|pra)=/.test(location.search)) document.documentElement.classList.add('resuming'); } catch (e) {}
 </script>
-<header><img src="img/yuitasu.png" alt="Yui+"><div class="ttl">パートナーページ<small id="hdOrg"></small></div><button id="btnLogout" class="logout hidden" onclick="logout()">ログアウト</button></header>
+<header><div class="ttl" id="hdTtl">うだまる パートナーページ</div><div class="hd-sub" id="hdOrg"></div></header>
+<nav class="topnav" id="topnav"><button onclick="goBack()">◀ 戻る</button><span class="sp"></span><button id="btnLogout" class="hidden" onclick="logout()">ログアウト</button><button onclick="closePage()">× 閉じる</button></nav>
 <main>
 
   <!-- ログイン -->
@@ -195,6 +212,7 @@
     <input type="text" id="fid" autocomplete="username" autocapitalize="off">
     <div id="forgotErr" class="err"></div>
     <button id="btnForgot" onclick="sendForgot()">確認メールを送る</button>
+    <div id="fgWait" class="fg-wait hidden"><img src="img/please_wait2.gif" alt="ただいまシステムで確認中です"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
     <div id="forgotMsg" class="okmsg hidden"></div>
     <button class="linkbtn" onclick="backToLogin()">‹ ログインにもどる</button>
     </div>
@@ -306,7 +324,47 @@
   let CATS = [{ name: '参加・体験', pt: 1 }, { name: '役割・運営', pt: 3 }, { name: '課題解決', pt: 5 }];
   try { const c = JSON.parse(localStorage.getItem('udamaru_cats') || 'null'); if (Array.isArray(c) && c.length) CATS = c; } catch (e) {}
   function setCats(c) { if (!Array.isArray(c) || !c.length) return; CATS = c; try { localStorage.setItem('udamaru_cats', JSON.stringify(c)); } catch (e) {} }
-  const show = (id) => ['login', 'forgot', 'reset', 'form', 'thanks'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+  const SECS = ['login', 'forgot', 'reset', 'form', 'thanks'];
+  let curSec = 'login', secStack = [], secBacking = false;   // 「◀ 戻る」のための、見た画面の順番
+  const show = (id) => {
+    if (!secBacking && id && curSec && curSec !== id) { secStack.push(curSec); if (secStack.length > 20) secStack.shift(); }
+    if (id) curSec = id;
+    SECS.forEach(s => $(s).classList.toggle('hidden', s !== id));
+  };
+  // 緑の帯:〇〇 様(ログインしていないときは「うだまる パートナーページ」)
+  function setHeader(name, suffix, sub) {
+    const t = $('hdTtl'); t.textContent = name || 'うだまる パートナーページ';
+    if (name && suffix) { const sm = document.createElement('small'); sm.textContent = ' ' + suffix; t.appendChild(sm); }
+    $('hdOrg').textContent = name ? sub : '';
+  }
+  // 「◀ 戻る」:ログイン後は、出欠の画面→前のページへ。ログイン前は1つ前の画面へ
+  function goBack() {
+    if (curSec === 'form') {
+      if (typeof curTab !== 'undefined' && curTab !== 'attend') { setTab('attend'); return; }
+      if (history.length > 1) { history.back(); return; }
+      navToast('これより前の画面はありません'); return;
+    }
+    while (secStack.length) {
+      const prev = secStack.pop();
+      if (prev === curSec || prev === 'form' || prev === 'thanks') continue;
+      secBacking = true; try { show(prev); } finally { secBacking = false; }
+      return;
+    }
+    if (curSec !== 'login' && !token) { secBacking = true; try { show('login'); } finally { secBacking = false; } return; }
+    if (history.length > 1) history.back(); else navToast('これより前の画面はありません');
+  }
+
+  // ===== 「× 閉じる」:LINEの中ならLINEに戻る。閉じられないときは案内を出す =====
+  function navToast(msg) {
+    const t = document.createElement('div'); t.className = 'navtoast'; t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+  }
+  function closePage() {
+    try { if (window.liff && liff.isInClient && liff.isInClient()) { liff.closeWindow(); return; } } catch (e) {}
+    try { window.close(); } catch (e) {}
+    setTimeout(() => navToast('画面右上の「×」で閉じてください'), 300);
+  }
+
 
   // GASに問い合わせる(30秒で打ち切り)
   // 処理に時間がかかるとき(0.8秒以上)だけ「ちょっと待ってね」を出す
@@ -387,7 +445,7 @@
     $('org').textContent = res.orgName;
     ORG_NAME = res.orgName;
     const sama = document.createElement('small'); sama.className = 'sama'; sama.textContent = ' 様'; $('org').appendChild(sama);
-    $('hdOrg').textContent = res.orgName + ' 様';
+    setHeader(res.orgName, '様', 'パートナーページ');
     $('btnLogout').classList.remove('hidden');
     $('lpw').value = '';
     fillEvents();
@@ -415,6 +473,9 @@
     show('forgot');
   }
   function backToLogin() { show('login'); }
+  // 確認メールを送り、承認されるのを待つ(パソコンで承認してもOK)
+  const FG_WAIT_KEY = 'udamaru_partner_fg_wait';
+  let fgWait = '', fgTimer = null, fgPolling = false;
   async function sendForgot() {
     $('forgotErr').textContent = ''; $('forgotMsg').classList.add('hidden');
     if (!$('fid').value.trim()) { $('forgotErr').textContent = '登録メールアドレスまたはログインIDを入力してください。'; return; }
@@ -422,10 +483,62 @@
     try {
       const fr = await api({ action: 'forgot', loginId: $('fid').value });
       if (fr && fr.office) { $('forgotMsg').textContent = fr.msg; $('forgotMsg').classList.remove('hidden'); $('btnForgot').disabled = false; return; }   // メールがない:事務局に知らせた
-      $('forgotForm').classList.add('hidden'); $('forgotDone').classList.remove('hidden');   // 登録があってもなくても同じ画面
-      window.scrollTo(0, 0);
-    } catch (e) { $('forgotErr').textContent = e.message; }
-    $('btnForgot').disabled = false;
+      try { localStorage.setItem(FG_WAIT_KEY, JSON.stringify({ w: fr.wait, at: Date.now() })); } catch (e) {}
+      fgWaitStart(fr.wait);
+    } catch (e) { $('forgotErr').textContent = e.message; $('btnForgot').disabled = false; }
+  }
+  function fgWaitStart(w) {
+    fgWait = w;
+    const g = document.querySelector('#fgWait img'); if (g) g.src = WAIT_GIFS[Math.floor(Math.random() * WAIT_GIFS.length)];
+    $('fgWait').classList.remove('hidden'); $('btnForgot').classList.add('hidden'); $('fid').disabled = true;
+    clearInterval(fgTimer); fgTimer = setInterval(fgPoll, 4000); fgPoll();
+  }
+  function fgWaitStop() {
+    clearInterval(fgTimer); fgTimer = null; fgWait = '';
+    try { localStorage.removeItem(FG_WAIT_KEY); } catch (e) {}
+    $('fgWait').classList.add('hidden'); $('btnForgot').classList.remove('hidden'); $('btnForgot').disabled = false; $('fid').disabled = false;
+  }
+  async function fgPoll() {
+    if (!fgWait || fgPolling) return;
+    fgPolling = true;
+    try {
+      const r = await api({ action: 'resetPoll', wait: fgWait }, true);
+      if (r.expired) { fgWaitStop(); $('forgotErr').textContent = '確認メールの有効期限が切れました。もう一度送ってください。'; return; }
+      if (r.wait) return;
+      fgWaitStop();
+      $('lid').value = r.loginId || '';
+      if (r.loggedIn) {   // 承認された:新しいパスワードを発行して、そのままログイン
+        await applySession(r);
+        await showCred('パスワードを再発行してログインしました。新しいパスワードは登録メールアドレス宛に送りました。今までのパスワードは使えません。',
+          [['ログインID', r.loginId]], '次からは、メールの新しいパスワードでログインしてください。');
+      } else {
+        show('login');
+        $('loginMsg').textContent = 'パスワードを再発行し、登録メールアドレス宛に送りました。メールの新しいパスワードでログインしてください。'; $('loginMsg').classList.remove('hidden');
+      }
+    } catch (e) { /* 通信のエラーは次の確認でやり直す */ }
+    finally { fgPolling = false; }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && fgWait) fgPoll(); });
+  function fgResume() {
+    let w = null; try { w = JSON.parse(localStorage.getItem(FG_WAIT_KEY) || 'null'); } catch (e) {}
+    if (w && w.w && Date.now() - w.at < 30 * 60 * 1000) { $('forgotForm').classList.remove('hidden'); $('forgotDone').classList.add('hidden'); show('forgot'); fgWaitStart(w.w); return true; }
+    try { localStorage.removeItem(FG_WAIT_KEY); } catch (e) {}
+    return false;
+  }
+  // 確認メールのリンク(?pra=…)から:承認する(ログインしなくてよい・パソコンでも)
+  async function pwApprovePage(t) {
+    history.replaceState(null, '', location.pathname);
+    document.documentElement.classList.remove('resuming');
+    let ok = false, msg = '';
+    try { await api({ action: 'pwApprove', token: t }); ok = true; msg = 'パートナーページの画面に戻ると、新しいパスワードが発行されて、そのままログインできます。'; }
+    catch (e) { msg = e.message; }
+    const sec = $('forgot');
+    sec.innerHTML = '';
+    const box = document.createElement('div'); box.style.textAlign = 'center';
+    const ic = document.createElement('div'); ic.style.cssText = 'font-size:44px;margin:6px 0 4px'; ic.textContent = ok ? '✅' : '⚠️';
+    const h = document.createElement('p'); h.style.cssText = 'font-weight:bold;font-size:17px;margin:4px 0 10px'; h.textContent = ok ? 'メールアドレスの確認ができました' : 'このリンクは使えません';
+    const p = document.createElement('p'); p.className = 'note fg-lead'; p.style.textAlign = 'left'; p.textContent = msg;
+    box.append(ic, h, p); sec.appendChild(box); show('forgot');
   }
   // メールのリンク(?reset=...)から開いたとき:新しいパスワードを発行して、そのままログイン
   const resetToken = new URLSearchParams(location.search).get('reset') || '';
@@ -471,16 +584,18 @@
     catch (e) { token = ''; saveToken(''); show('login'); $('loginErr').textContent = e.message; }
     finally { waitEnd(); document.documentElement.classList.remove('resuming'); }
   }
+  const praToken = new URLSearchParams(location.search).get('pra') || '';   // パスワード再設定の確認メールのリンク
   (async function resume() {
+    if (praToken) { pwApprovePage(praToken); return; }
     if (resetToken) { document.documentElement.classList.remove('resuming'); show('reset'); return; }
     if (mlToken) { doMagicLogin(); return; }
     if (pvToken) { doPartnerVerify(); return; }
     const t = loadToken();
-    if (!t) { document.documentElement.classList.remove('resuming'); return; }
+    if (!t) { document.documentElement.classList.remove('resuming'); fgResume(); return; }
     show('');
     waitStart();   // 読み込みが全部終わるまで「ちょっと待ってね」を出したままにする(1回だけ)
     try { token = t; await applySession(await api({ action: 'resume' })); }
-    catch (e) { token = ''; saveToken(''); show('login'); }
+    catch (e) { token = ''; saveToken(''); show('login'); fgResume(); }
     finally { waitEnd(); document.documentElement.classList.remove('resuming'); }
   })();
 
@@ -806,7 +921,7 @@
     clearChildren();
     ['q', 'lid', 'lpw'].forEach(id => { $(id).value = ''; });
     ['hits', 'att', 'attCount', 'formErr', 'loginErr', 'org'].forEach(id => { $(id).textContent = ''; });
-    $('hdOrg').textContent = '';
+    setHeader('', '', '');
     $('btnLogout').classList.add('hidden');
     show('login');
   }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/certificate.html(2026-12-26 23:42) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/certificate.html(2026-12-27 12:31) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- どの端末でも明朝体になるように Noto Serif JP を読み込む(読めないときは端末の明朝体) -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
-<title>ボランティア活動証明書 | うだまる</title>
+<title>地域貢献ポイント うだまる</title>
 <style>
   /* 余白を0にすると、ブラウザが下にURLや日付を入れない(パソコン)。余白は紙の内側でとる */
   @page { size: A4 portrait; margin: 0; }
@@ -124,9 +124,19 @@
     html.ios .head { padding-top: 5mm; padding-bottom: 4.5mm; }
   }
   .hidden { display: none !important; }
+
+  /* 緑の帯の下の「◀ 戻る」「× 閉じる」 */
+  .topnav { display: flex; align-items: center; gap: 2px; padding: 3px 8px; background: #fff; border-bottom: 1px solid #e4ecea; position: sticky; top: 0; z-index: 40; }
+  .topnav button { width: auto; margin: 0; padding: 7px 10px; background: none; border: none; color: #17607a; font-size: 14px; font-weight: bold; border-radius: 8px; box-shadow: none; }
+  .topnav button:active { background: #eef5f4; }
+  .topnav .sp { flex: 1; }
+  .navtoast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(40,40,40,.92); color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 13px; z-index: 2000; }
+  .topnav { position: static; }
+  @media print { .topnav { display: none !important; } }
 </style>
 </head>
 <body>
+  <nav class="topnav" id="topnav"><button onclick="goBack()">◀ 戻る</button><span class="sp"></span><button onclick="closePage()">× 閉じる</button></nav>
   <div class="bar" id="bar">
     <a class="back" href="https://liff.line.me/2013407818-OPlrZour">&lsaquo; マイページ</a>
     <span class="btns">
@@ -183,6 +193,23 @@
   <a class="backbtn" id="backBottom" href="https://liff.line.me/2013407818-OPlrZour">&lsaquo; マイページにもどる</a>
 
 <script>
+  let certPdfName = '';
+  // 「◀ 戻る」:前のページへ(なければマイページ)
+  function goBack() {
+    if (history.length > 1) { history.back(); return; }
+    const a = document.querySelector('.bar .back'); if (a) location.href = a.href;
+  }
+
+  // ===== 「× 閉じる」:LINEの中ならLINEに戻る。閉じられないときは案内を出す =====
+  function navToast(msg) {
+    const t = document.createElement('div'); t.className = 'navtoast'; t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+  }
+  function closePage() {
+    try { if (window.liff && liff.isInClient && liff.isInClient()) { liff.closeWindow(); return; } } catch (e) {}
+    try { window.close(); } catch (e) {}
+    setTimeout(() => navToast('画面右上の「×」で閉じてください'), 300);
+  }
   // iPhone・iPad かどうか(印刷の余白の調整に使う)
   if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ios');
   const API_URL = 'https://script.google.com/macros/s/AKfycbyNZcHaWoFtZwqm-t-V7_mtML_leqfJB_VBHDaEg4cyrpheguGOBqXEFDhuPmXS4cEO7A/exec';
@@ -246,7 +273,7 @@
 
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function render(d) {
-    document.title = 'ボランティア活動証明書_' + d.name;
+    certPdfName = 'ボランティア活動証明書_' + d.name;   // PDFのファイル名(白い帯のタイトルは変えない)
     $('no').textContent = 'No. ' + (d.no || '');
     $('kana').textContent = d.kana;
     $('name').textContent = d.name;
@@ -360,7 +387,7 @@
         if (i) pdf.addPage();
         pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
       }
-      const name = (document.title || 'ボランティア活動証明書') + '.pdf';
+      const name = (certPdfName || 'ボランティア活動証明書') + '.pdf';
       const blob = pdf.output('blob');
       if (mode === 'mail') {
         btn.textContent = 'メールを送っています…';
