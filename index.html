@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 12:05) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 12:14) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -353,12 +353,7 @@
       <div id="recErr" class="err"></div>
       <button class="main" id="btnRec" onclick="recover()">確認メールを送る</button>
       <p class="note hidden" id="recMsg"></p>
-      </div>
-      <!-- 送ったあとの画面 -->
-      <div id="recDone" class="hidden" style="text-align:center">
-        <div style="font-size:44px;margin:6px 0 4px">📩</div>
-        <p style="font-weight:bold;font-size:17px;margin:4px 0 10px">確認メールをお送りしました</p>
-        <p class="note fg-lead" style="text-align:left">しばらく経っても届かない場合は「迷惑メールフォルダ」をご確認いただくか、うだまる事務局までお問合せください。</p>
+      <div id="recWait" class="fm-wait hidden"><img src="img/please_wait2.gif" alt="ただいまシステムで確認中です"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
       </div>
       <button class="sub" onclick="linkMode('code')">‹ もどる</button>
     </div>
@@ -512,7 +507,9 @@
   async function start() {
     try {
       const mfa = urlParam('mfa');
-      if (mfa) { await famApprovePage(mfa); return; }   // メンバー追加の確認メールのリンク(LINEにログインしなくてよい)
+      if (mfa) { await famApprovePage(mfa); return; }
+      const mra = urlParam('mra');
+      if (mra) { await famApprovePage(mra, 'recApprove'); return; }   // パスワード再設定の確認メールのリンク   // メンバー追加の確認メールのリンク(LINEにログインしなくてよい)
       await liff.init({ liffId: LIFF_ID });
       if (!liff.isLoggedIn()) { liff.login(); return; }
       // メールのリンクから来たとき:メールアドレスの確認(?mv=…)・パスワードの再発行(?mrec=…)
@@ -927,7 +924,7 @@
     $('btnBack').classList.toggle('hidden', first);
     $('linkErr').textContent = ''; $('regErr').textContent = ''; $('famErr').textContent = ''; $('fmErr').textContent = '';
     linkMode('choose');
-    if (first) famResume();
+    if (first) { if (!famResume()) { let w = null; try { w = JSON.parse(localStorage.getItem(REC_WAIT_KEY) || 'null'); } catch (e) {} if (w && w.t && Date.now() - w.at < 30 * 60 * 1000) linkMode('rec'); } }
     if (!first) {   // 最新のファミリーを読み直す
       $('famBox').classList.add('hidden'); $('famWait').classList.remove('hidden');
       try { const data = await api({ action: 'list' }, true); children = data.children; family = data.family || []; } catch (e) { family = []; }   // 画面いっぱいの「ちょっと待ってね」は出さない(「読み込み中…」だけ)
@@ -954,7 +951,7 @@
       if (hasFam) renderFamily($('famList'), family, () => { $('btnFam').disabled = !famPicked($('famList')).length; });
       $('btnFam').disabled = true;
     }
-    if (m === 'rec') { $('recForm').classList.remove('hidden'); $('recDone').classList.add('hidden'); $('recErr').textContent = ''; }
+    if (m === 'rec') { $('recErr').textContent = ''; if (!recToken) recResume(); }
     window.scrollTo(0, 0);
   }
   // ファミリーの一覧(タップで選ぶ・いくつでも)
@@ -1048,15 +1045,15 @@
     return false;
   }
   // 確認メールのリンク(?mfa=…)から:承認する(LINEの外・パソコンでも開ける)
-  async function famApprovePage(t) {
+  async function famApprovePage(t, app) {
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     const main = document.querySelector('main');
     let msg = '', ok = false;
     try {
-      const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ app: 'famApprove', token: t }) });
+      const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ app: app || 'famApprove', token: t }) });
       const json = await res.json();
       if (!json.ok) throw new Error(json.error);
-      ok = true; msg = 'LINEのうだまるの画面に戻ると、自動で次に進みます。';
+      ok = true; msg = app === 'recApprove' ? 'LINEのうだまるの画面に戻ると、新しいパスワードが表示されます。' : 'LINEのうだまるの画面に戻ると、自動で次に進みます。';
     } catch (e) { msg = e.message; }
     main.innerHTML = '';
     const card = document.createElement('section'); card.className = 'card'; card.style.textAlign = 'center';
@@ -1070,19 +1067,57 @@
   function backToPage() { view('page'); }
 
   // パスワードがわからないとき:登録のメールアドレスに、お手続きのリンクを送る
+  // パスワードがわからないとき:確認メールを送り、承認されるのを待つ(パソコンで承認してもOK)
+  const REC_WAIT_KEY = 'udamaru_rec_wait';
+  let recToken = '', recTimer = null, recPolling = false;
   async function recover() {
     $('recErr').textContent = ''; $('recMsg').classList.add('hidden');
     if (!$('cMail').value.trim()) { $('recErr').textContent = '登録メールアドレスを入力してください。'; return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('cMail').value.trim())) { $('recErr').textContent = 'メールアドレスを正しく入れてください。'; return; }
     $('btnRec').disabled = true;
     try {
-      await api({ action: 'recoverMail', email: $('cMail').value });
-      $('recForm').classList.add('hidden'); $('recDone').classList.remove('hidden');   // 「確認メールをお送りしました」
-      window.scrollTo(0, 0);
-    } catch (e) {
-      $('recErr').textContent = e.message;
-    }
-    $('btnRec').disabled = false;
+      const r = await api({ action: 'recoverMail', email: $('cMail').value });
+      try { localStorage.setItem(REC_WAIT_KEY, JSON.stringify({ t: r.wait, at: Date.now() })); } catch (e) {}
+      recWaitStart(r.wait);
+    } catch (e) { $('recErr').textContent = e.message; $('btnRec').disabled = false; }
+  }
+  function recWaitStart(t) {
+    recToken = t;
+    const g = document.querySelector('#recWait img'); if (g) g.src = WAIT_GIFS[Math.floor(Math.random() * WAIT_GIFS.length)];
+    $('recWait').classList.remove('hidden'); $('btnRec').classList.add('hidden'); $('cMail').disabled = true;
+    clearInterval(recTimer); recTimer = setInterval(recPoll, 4000); recPoll();
+  }
+  function recWaitStop() {
+    clearInterval(recTimer); recTimer = null; recToken = '';
+    try { localStorage.removeItem(REC_WAIT_KEY); } catch (e) {}
+    $('recWait').classList.add('hidden'); $('btnRec').classList.remove('hidden'); $('btnRec').disabled = false; $('cMail').disabled = false;
+  }
+  async function recPoll() {
+    if (!recToken || recPolling) return;
+    recPolling = true;
+    try {
+      const r = await api({ action: 'recoverPoll', token: recToken }, true);
+      if (r.expired) { recWaitStop(); $('recErr').textContent = '確認メールの有効期限が切れました。もう一度送ってください。'; return; }
+      if (r.wait) return;
+      // 承認された:新しいパスワードを見せて、そのメンバーを開く
+      recWaitStop();
+      children = r.children; family = r.family || [];
+      const list = r.recovered || [];
+      await askConfirm(list.map(a => a.name + ' さん').join('、') + 'を、このLINEにつなぎました。', null, false,
+        'この画面をスクリーンショット等で残すか、「まとめてコピー」でメモしておいてください。\n※今までのコードは使用出来ません',
+        list.reduce((c, a) => c.concat([[a.name + ' さんのうだまるID', a.id], ['新しいパスワード', a.code]]), []),
+        list.map(a => memberCopyText(a.name, a.id, a.code)).join('\n\n'));
+      if (list.length) await openChild(list[0].id);
+    } catch (e) { /* 通信のエラーは次の確認でやり直す */ }
+    finally { recPolling = false; }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && recToken) recPoll(); });
+  // 前に送った確認メールを待っている途中なら、続きから
+  function recResume() {
+    let w = null; try { w = JSON.parse(localStorage.getItem(REC_WAIT_KEY) || 'null'); } catch (e) {}
+    if (w && w.t && Date.now() - w.at < 30 * 60 * 1000) { recWaitStart(w.t); return true; }
+    try { localStorage.removeItem(REC_WAIT_KEY); } catch (e) {}
+    return false;
   }
   // メールのリンク(?mrec=…)から:メンバーをこのLINEにつないで、新しいパスワードを見せる
   async function doRecover(t) {
