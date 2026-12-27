@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 22:51) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 22:57) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -270,6 +270,7 @@
   .topnav button:active { background: #eef5f4; }
   .topnav .sp { flex: 1; }
   .navtoast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(40,40,40,.92); color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 13px; z-index: 2000; }
+  .wait-cancel { width: calc(100% + 0px); margin: 6px 0 0; padding: 12px; border: none; border-radius: 22px; background: #e3f1ef; color: #333; font-size: 15px; font-weight: normal; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -354,7 +355,7 @@
           <div id="fmErr" class="err"></div>
           <button class="main" id="btnFm" onclick="famMail()">確認メールを送る</button>
         </div>
-        <div id="fmWait" class="fm-wait hidden"><img src="img/check_mail.gif" alt="メールをチェックしてね"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
+        <div id="fmWait" class="fm-wait hidden"><img src="img/check_mail.gif" alt="メールをチェックしてね"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span><button type="button" class="wait-cancel" onclick="famWaitStop()">やめる</button></div>
       </div>
     </div>
     <div id="hintBox" class="hidden">
@@ -426,7 +427,7 @@
       <div id="recErr" class="err"></div>
       <button class="main" id="btnRec" onclick="recover()">確認メールを送る</button>
       <p class="note hidden" id="recMsg"></p>
-      <div id="recWait" class="fm-wait hidden"><img src="img/check_mail.gif" alt="メールをチェックしてね"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
+      <div id="recWait" class="fm-wait hidden"><img src="img/check_mail.gif" alt="メールをチェックしてね"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span><button type="button" class="wait-cancel" onclick="recWaitStop()">やめる</button></div>
       </div>
       <button class="sub" onclick="linkMode('choose')">‹ もどる</button>
     </div>
@@ -1180,6 +1181,7 @@
     clearInterval(famTimer); famTimer = null; famToken = '';
     try { localStorage.removeItem(FAM_WAIT_KEY); } catch (e) {}
     $('fmWait').classList.add('hidden'); $('btnFm').classList.remove('hidden'); $('btnFm').disabled = false; $('fmMail').disabled = false;
+    if (/\*\*/.test($('fmMail').value)) $('fmMail').value = '';   // ヒントの伏せ字のアドレスは消す
   }
   let famPolling = false;
   async function famPoll() {
@@ -1192,7 +1194,8 @@
       // 承認された:一覧を出して選んでもらう
       clearInterval(famTimer); famTimer = null;
       if (!r.members.length) { famWaitStop(); $('fmErr').textContent = 'このメールアドレスのメンバーは、もうこのLINEに追加されています。'; return; }
-      $('fmWait').classList.add('hidden'); $('btnFm').classList.remove('hidden'); $('btnFm').disabled = false; $('fmMail').disabled = false;   // 合言葉(famToken)は「追加する」で使うので残す
+      $('fmWait').classList.add('hidden'); $('btnFm').classList.remove('hidden'); $('btnFm').disabled = false; $('fmMail').disabled = false;
+    if (/\*\*/.test($('fmMail').value)) $('fmMail').value = '';   // ヒントの伏せ字のアドレスは消す   // 合言葉(famToken)は「追加する」で使うので残す
       mailFam = [{ mail: r.mail, members: r.members }];
       linkMode('choose');
     } catch (e) { /* 通信のエラーは次の確認でやり直す */ }
