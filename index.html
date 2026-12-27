@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 10:17) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 10:40) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -102,6 +102,9 @@
   .fg-lead { font-size: 15px; line-height: 1.7; color: #444; }
   /* 追加の画面(ファミリーの一覧) */
   .lk-h { font-size: 17px; margin: 0 0 6px; }
+  .fm-wait { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 12px; border-radius: 12px; background: #eaf6f5; color: #0e6e6a; font-size: 13.5px; line-height: 1.6; }
+  .fm-wait .spin { width: 18px; height: 18px; flex: none; margin-top: 2px; border: 2.5px solid #b9dedb; border-top-color: #0e8c87; border-radius: 50%; animation: fmspin 1s linear infinite; }
+  @keyframes fmspin { to { transform: rotate(360deg); } }
   .fam-lead { font-size: 14px; color: #555; line-height: 1.6; margin: 2px 0 10px; }
   .fam-lead b { color: #222; }
   .fam-row { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0; padding: 10px 4px; background: none; border: none; border-radius: 12px; text-align: left; color: #222; font-size: 16px; }
@@ -291,17 +294,13 @@
       <div id="famWait" class="note hidden" style="text-align:center;padding:10px 0">読み込み中…</div>
       <div id="mailBox" class="hidden">
         <div id="fmForm">
-          <p class="note fg-lead"><b>登録メールアドレス</b> を入力してください。登録されているファミリーを、このLINEに追加できます。</p>
+          <p class="note fg-lead">登録メールアドレスを入力してください。登録されているアカウントを、このLINEに追加できます。</p>
           <label class="f" for="fmMail">登録メールアドレス</label>
           <input type="email" id="fmMail" class="nocap" placeholder="例:uda@example.com" autocomplete="email">
           <div id="fmErr" class="err"></div>
           <button class="main" id="btnFm" onclick="famMail()">確認メールを送る</button>
         </div>
-        <div id="fmDone" class="hidden" style="text-align:center">
-          <div style="font-size:44px;margin:6px 0 4px">📩</div>
-          <p style="font-weight:bold;font-size:17px;margin:4px 0 10px">確認メールをお送りしました</p>
-          <p class="note fg-lead" style="text-align:left">メールのリンクをこのLINEで開くと、ファミリーの一覧が出ます。しばらく経っても届かない場合は「迷惑メールフォルダ」をご確認いただくか、うだまる事務局までお問合せください。</p>
-        </div>
+        <div id="fmWait" class="fm-wait hidden"><span class="spin"></span><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
       </div>
       <button class="sub" id="btnToCode" onclick="linkMode('code')">うだまるIDで追加</button>
     </div>
@@ -507,16 +506,16 @@
 
   async function start() {
     try {
+      const mfa = urlParam('mfa');
+      if (mfa) { await famApprovePage(mfa); return; }   // メンバー追加の確認メールのリンク(LINEにログインしなくてよい)
       await liff.init({ liffId: LIFF_ID });
       if (!liff.isLoggedIn()) { liff.login(); return; }
       // メールのリンクから来たとき:メールアドレスの確認(?mv=…)・パスワードの再発行(?mrec=…)
       const mv = urlParam('mv'), mrec = urlParam('mrec');
       const mvId = mv ? await doMailVerify(mv) : '';
       if (mrec) await doRecover(mrec);
-      const mfam = urlParam('mfam');
-      const famId = mfam ? await doFamToken(mfam) : '';
       // 「?child=U00002」のついたリンクから来たときは、そのメンバーを最初に出す
-      const want = famId || mvId || wantedChild();
+      const want = mvId || wantedChild();
       // 1. 前回の表示があれば、すぐに出す
       const cached0 = loadCache();
       const cached = cached0 && cached0.detail && !want ? cached0 : null;
@@ -725,7 +724,7 @@
   function view(id) {
     VIEWS.forEach(v => $(v).classList.toggle('hidden', v !== id));
     $('hdr').classList.toggle('hidden', id === 'link');                 // 追加の画面は緑の帯なし
-    document.title = id === 'link' ? 'うだまるにログイン' : 'うだまる マイページ';   // LINEの上の白い帯に出る
+    document.title = id === 'link' ? 'うだまるログイン' : 'うだまる マイページ';   // LINEの上の白い帯に出る
     window.scrollTo(0, 0);
   }
 
@@ -887,8 +886,8 @@
     const first = children.length === 0;
     $('btnBack').classList.toggle('hidden', first);
     $('linkErr').textContent = ''; $('regErr').textContent = ''; $('famErr').textContent = ''; $('fmErr').textContent = '';
-    $('fmForm').classList.remove('hidden'); $('fmDone').classList.add('hidden');
     linkMode('choose');
+    if (first) famResume();
     if (!first) {   // 最新のファミリーを読み直す
       $('famBox').classList.add('hidden'); $('famWait').classList.remove('hidden');
       try { const data = await api({ action: 'list' }); children = data.children; family = data.family || []; } catch (e) { family = []; }
@@ -948,45 +947,79 @@
     if (!ids.length) return;
     $('famErr').textContent = ''; $('btnFam').disabled = true;
     try {
-      const data = await api({ action: 'famAdd', ids: ids });
+      const data = await api(famToken ? { action: 'famAdd', ids: ids, token: famToken } : { action: 'famAdd', ids: ids });
+      if (famToken) famWaitStop();
       children = data.children; family = data.family || [];
       await openChild(ids[0]);
     } catch (e) { $('famErr').textContent = e.message; $('btnFam').disabled = false; }
   }
-  // まだ誰もいないLINE:登録メールアドレスに確認メールを送る
+  // まだ誰もいないLINE:登録メールアドレスに確認メールを送り、承認されるのを待つ
+  const FAM_WAIT_KEY = 'udamaru_fam_wait';
+  let famToken = '', famTimer = null;
   async function famMail() {
     $('fmErr').textContent = '';
     const v = $('fmMail').value.trim();
     if (!v) { $('fmErr').textContent = '登録メールアドレスを入力してください。'; return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { $('fmErr').textContent = 'メールアドレスを正しく入れてください。'; return; }
     $('btnFm').disabled = true;
-    try { await api({ action: 'famMail', email: v }); $('fmForm').classList.add('hidden'); $('fmDone').classList.remove('hidden'); window.scrollTo(0, 0); }
-    catch (e) { $('fmErr').textContent = e.message; }
-    $('btnFm').disabled = false;
+    try {
+      const r = await api({ action: 'famMail', email: v });
+      try { localStorage.setItem(FAM_WAIT_KEY, JSON.stringify({ t: r.wait, at: Date.now() })); } catch (e) {}
+      famWaitStart(r.wait);
+    } catch (e) { $('fmErr').textContent = e.message; $('btnFm').disabled = false; }
   }
-  // 確認メールのリンク(?mfam=…)から:一覧を出して、選んだメンバーを追加する
-  function doFamToken(t) {
+  function famWaitStart(t) {
+    famToken = t;
+    $('fmWait').classList.remove('hidden'); $('btnFm').classList.add('hidden'); $('fmMail').disabled = true;
+    clearInterval(famTimer); famTimer = setInterval(famPoll, 4000); famPoll();
+  }
+  function famWaitStop() {
+    clearInterval(famTimer); famTimer = null; famToken = '';
+    try { localStorage.removeItem(FAM_WAIT_KEY); } catch (e) {}
+    $('fmWait').classList.add('hidden'); $('btnFm').classList.remove('hidden'); $('btnFm').disabled = false; $('fmMail').disabled = false;
+  }
+  let famPolling = false;
+  async function famPoll() {
+    if (!famToken || famPolling) return;
+    famPolling = true;
+    try {
+      const r = await api({ action: 'famPoll', token: famToken }, true);
+      if (r.expired) { famWaitStop(); $('fmErr').textContent = '確認メールの有効期限が切れました。もう一度送ってください。'; return; }
+      if (r.wait) return;
+      // 承認された:一覧を出して選んでもらう
+      clearInterval(famTimer); famTimer = null;
+      if (!r.members.length) { famWaitStop(); $('fmErr').textContent = 'このメールアドレスのメンバーは、もうこのLINEに追加されています。'; return; }
+      $('mailBox').classList.add('hidden'); $('famBox').classList.remove('hidden'); $('btnFam').disabled = true;
+      renderFamily($('famList'), [{ mail: r.mail, members: r.members }], () => { $('btnFam').disabled = !famPicked($('famList')).length; });
+    } catch (e) { /* 通信のエラーは次の確認でやり直す */ }
+    finally { famPolling = false; }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && famToken) famPoll(); });   // メールから戻ってきたら、すぐ確かめる
+  // 前に送った確認メールを待っている途中なら、続きから
+  function famResume() {
+    let w = null; try { w = JSON.parse(localStorage.getItem(FAM_WAIT_KEY) || 'null'); } catch (e) {}
+    if (w && w.t && Date.now() - w.at < 30 * 60 * 1000) { famWaitStart(w.t); return true; }
+    try { localStorage.removeItem(FAM_WAIT_KEY); } catch (e) {}
+    return false;
+  }
+  // 確認メールのリンク(?mfa=…)から:承認する(LINEの外・パソコンでも開ける)
+  async function famApprovePage(t) {
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    return new Promise(async (resolve) => {
-      let info;
-      try { info = await api({ action: 'famToken', token: t }); } catch (e) { await askConfirm(e.message, null, false); resolve(''); return; }
-      if (!info.members.length) { await askConfirm('このメールアドレスのメンバーは、もうこのLINEに追加されています。', null, false); resolve(''); return; }
-      const bg = document.createElement('div'); bg.className = 'cfm-bg';
-      const box = document.createElement('div'); box.className = 'cfm'; box.style.textAlign = 'left';
-      const h = document.createElement('p'); h.className = 'cfm-msg'; h.textContent = 'メールアドレスの確認ができました';
-      const list = document.createElement('div'); list.style.margin = '10px 0';
-      const err = document.createElement('div'); err.className = 'err';
-      const ok = document.createElement('button'); ok.className = 'main'; ok.textContent = '選んだメンバーを追加する'; ok.disabled = true;
-      const no = document.createElement('button'); no.className = 'sub'; no.textContent = 'やめる';
-      renderFamily(list, [{ mail: info.mail, members: info.members }], () => { ok.disabled = !famPicked(list).length; });
-      ok.onclick = async () => {
-        ok.disabled = true; err.textContent = '';
-        try { const data = await api({ action: 'famAdd', ids: famPicked(list), token: t }); bg.remove(); resolve((data.added || [])[0] || ''); }
-        catch (e) { err.textContent = e.message; ok.disabled = false; }
-      };
-      no.onclick = () => { bg.remove(); resolve(''); };
-      box.append(h, list, ok, err, no); bg.appendChild(box); document.body.appendChild(bg);
-    });
+    const main = document.querySelector('main');
+    let msg = '', ok = false;
+    try {
+      const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ app: 'famApprove', token: t }) });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error);
+      ok = true; msg = 'LINEのうだまるの画面に戻ると、自動で次に進みます。';
+    } catch (e) { msg = e.message; }
+    main.innerHTML = '';
+    const card = document.createElement('section'); card.className = 'card'; card.style.textAlign = 'center';
+    const ic = document.createElement('div'); ic.style.cssText = 'font-size:44px;margin:6px 0 4px'; ic.textContent = ok ? '✅' : '⚠️';
+    const h = document.createElement('p'); h.style.cssText = 'font-weight:bold;font-size:17px;margin:4px 0 10px'; h.textContent = ok ? 'メールアドレスの確認ができました' : 'このリンクは使えません';
+    const p = document.createElement('p'); p.className = 'note fg-lead'; p.style.textAlign = 'left'; p.textContent = msg;
+    card.append(ic, h, p); main.appendChild(card);
+    document.title = 'うだまるログイン';
   }
 
   function backToPage() { view('page'); }
