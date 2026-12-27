@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 22:57) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 23:34) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -271,6 +271,8 @@
   .topnav .sp { flex: 1; }
   .navtoast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(40,40,40,.92); color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 13px; z-index: 2000; }
   .wait-cancel { width: calc(100% + 0px); margin: 6px 0 0; padding: 12px; border: none; border-radius: 22px; background: #e3f1ef; color: #333; font-size: 15px; font-weight: normal; cursor: pointer; }
+  .sent-gif { margin: 8px 0 10px; overflow: hidden; border: 1px solid #e3e8ea; border-radius: 12px; background: #f9f9f9; }
+  .sent-gif img { display: block; width: 100%; height: auto; }
 </style>
 </head>
 <body>
@@ -1297,7 +1299,8 @@
       const p2 = document.createElement('p'); p2.className = 'tx'; p2.textContent = 'しばらく経っても届かない場合は「迷惑メールフォルダ」をご確認いただくか、うだまる事務局までお問合せください。';
       const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'main'; ok.textContent = '閉じる';
       ok.onclick = () => { bg.remove(); resolve(); };
-      box.append(ic, tt, p1, p2, ok); bg.appendChild(box); document.body.appendChild(bg);
+      const gw = document.createElement('div'); gw.className = 'sent-gif'; const gi = document.createElement('img'); gi.src = 'img/check_mail.gif'; gi.alt = 'メールをチェックしてね'; gw.appendChild(gi);   // メールをチェックしてね
+      box.append(ic, tt, p1, gw, p2, ok); bg.appendChild(box); document.body.appendChild(bg);
     });
   }
   // ===== ID・パスワード・メールが全部わからないとき =====
