@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 12:31) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 12:44) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -445,7 +445,7 @@
     $('org').textContent = res.orgName;
     ORG_NAME = res.orgName;
     const sama = document.createElement('small'); sama.className = 'sama'; sama.textContent = ' 様'; $('org').appendChild(sama);
-    setHeader(res.orgName, '様', 'パートナーページ');
+    setHeader(res.orgName, '様', 'パートナーID : ' + (res.partnerId || ''));
     $('btnLogout').classList.remove('hidden');
     $('lpw').value = '';
     fillEvents();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/certificate.html(2026-12-27 12:31) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/certificate.html(2026-12-27 12:44) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -133,6 +133,15 @@
   .navtoast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(40,40,40,.92); color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 13px; z-index: 2000; }
   .topnav { position: static; }
   @media print { .topnav { display: none !important; } }
+
+  /* PDFを送ったあとのお知らせ(メール認証のときと同じ形) */
+  .sent-bg { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .sent-box { background: #fff; border-radius: 18px; padding: 22px 20px 18px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.2); font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  .sent-box .ic { font-size: 44px; margin: 2px 0 4px; }
+  .sent-box .ttl { font-weight: bold; font-size: 17px; margin: 4px 0 10px; color: #222; }
+  .sent-box .tx { text-align: left; font-size: 14.5px; line-height: 1.75; color: #444; margin: 0 0 6px; }
+  .sent-box .tx b { color: #222; word-break: break-all; }
+  .sent-box button { width: 100%; margin: 12px 0 0; padding: 12px; border: none; border-radius: 22px; background: #17607a; color: #fff; font-size: 16px; font-weight: bold; }
 </style>
 </head>
 <body>
@@ -194,6 +203,23 @@
 
 <script>
   let certPdfName = '';
+
+  // PDFを送ったあとのお知らせ
+  function pdfSentDialog(mail) {
+    return new Promise(resolve => {
+      const bg = document.createElement('div'); bg.className = 'sent-bg';
+      const box = document.createElement('div'); box.className = 'sent-box';
+      const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = '📩';
+      const t = document.createElement('div'); t.className = 'ttl'; t.textContent = 'PDFをお送りしました';
+      const p1 = document.createElement('p'); p1.className = 'tx';
+      if (mail) { p1.append('登録メールアドレス '); const b = document.createElement('b'); b.textContent = mail; p1.appendChild(b); p1.append(' 宛にPDFをお送りしました。'); }
+      else p1.textContent = '登録メールアドレス宛にPDFをお送りしました。';
+      const p2 = document.createElement('p'); p2.className = 'tx'; p2.textContent = 'しばらく経っても届かない場合は「迷惑メールフォルダ」をご確認いただくか、うだまる事務局までお問合せください。';
+      const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'OK';
+      ok.onclick = () => { bg.remove(); resolve(); };
+      box.append(ic, t, p1, p2, ok); bg.appendChild(box); document.body.appendChild(bg);
+    });
+  }
   // 「◀ 戻る」:前のページへ(なければマイページ)
   function goBack() {
     if (history.length > 1) { history.back(); return; }
@@ -395,7 +421,7 @@
         const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ app: 'cert', token: t, action: 'mailPdf', name: name, pdf: await blobB64_(blob) }) });
         const json = await res.json();
         if (!json.ok) throw new Error(json.error);
-        alert(json.data.msg || '登録メールアドレス宛にPDFを送りました。');
+        await pdfSentDialog(json.data.mail);
         return;
       }
       const file = new File([blob], name, { type: 'application/pdf' });
