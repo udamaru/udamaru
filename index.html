@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 22:01) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 22:34) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -595,6 +595,8 @@
     try {
       const mfa = urlParam('mfa');
       if (mfa) { await famApprovePage(mfa); return; }
+      const mrg = urlParam('mrg');
+      if (mrg) { await famApprovePage(mrg, 'regApprove'); return; }   // 新規登録の確認メールのリンク
       const mra = urlParam('mra');
       if (mra) { await famApprovePage(mra, 'recApprove'); return; }   // パスワード再設定の確認メールのリンク   // メンバー追加の確認メールのリンク(LINEにログインしなくてよい)
       await liff.init({ liffId: LIFF_ID });
@@ -624,6 +626,7 @@
       renderDetail(data.detail, true);
       saveCache({ children: children, detail: data.detail });
       showMvNotice();
+      regResume();
     } catch (e) {
       $('loading').classList.add('hidden');
       $('updating').classList.add('hidden');
@@ -1069,6 +1072,7 @@
 
   async function showLink() {
     view('link');
+    setTimeout(regResume, 0);
     const first = children.length === 0;
     $('btnBack').classList.toggle('hidden', first);
     $('linkErr').textContent = ''; $('regErr').textContent = ''; $('famErr').textContent = ''; $('fmErr').textContent = '';
@@ -1210,7 +1214,7 @@
       const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ app: app || 'famApprove', token: t }) });
       const json = await res.json();
       if (!json.ok) throw new Error(json.error);
-      ok = true; msg = app === 'recApprove' ? 'LINEのうだまるの画面に戻ると、新しいパスワードが表示されます。' : 'LINEのうだまるの画面に戻ると、自動で次に進みます。';
+      ok = true; msg = app === 'recApprove' ? 'LINEのうだまるの画面に戻ると、新しいパスワードが表示されます。' : app === 'regApprove' ? 'LINEのうだまるの画面に戻ると、登録が完了します。うだまるIDとパスワードは、メールでお届けします。' : 'LINEのうだまるの画面に戻ると、自動で次に進みます。';
     } catch (e) { msg = e.message; }
     main.innerHTML = '';
     const card = document.createElement('section'); card.className = 'card'; card.style.textAlign = 'center';
@@ -1442,6 +1446,52 @@
     for (const k in map) if (msg.indexOf(k) >= 0) { fe(map[k], msg); return true; }
     $(fallbackId).textContent = msg; return false;
   }
+  // 新規登録:確認メールの承認を待つ(パソコンで承認してもOK)。承認されたら登録して「お送りしました」を出す
+  const REG_WAIT_KEY = 'udamaru_reg_wait';
+  let regTimer = null, regBusy = false;
+  function regResume() {
+    let w = null; try { w = JSON.parse(localStorage.getItem(REG_WAIT_KEY) || 'null'); } catch (e) {}
+    if (w && w.w && Date.now() - w.at < 30 * 60 * 1000 && !$('regWaitBox')) regWait(w.w, w.mail);
+  }
+  function regWait(w, mail) {
+    const bg = document.createElement('div'); bg.className = 'cfm-bg'; bg.id = 'regWaitBox';
+    const box = document.createElement('div'); box.className = 'cfm';
+    const ic = document.createElement('div'); ic.style.cssText = 'font-size:40px;text-align:center;margin:2px 0'; ic.textContent = '📩';
+    const h = document.createElement('p'); h.className = 'cfm-msg'; h.style.textAlign = 'center'; h.textContent = '確認メールをお送りしました';
+    const p1 = document.createElement('p'); p1.className = 'note fg-lead';
+    p1.append('登録メールアドレス '); const b = document.createElement('b'); b.textContent = mail || ''; p1.appendChild(b);
+    p1.append(' 宛に、本人確認用のメールをお送りしました。メールのリンクを開いて承認すると、登録が完了します(パソコンで開いてもOK)。');
+    const wt = document.createElement('div'); wt.className = 'fm-wait';
+    const g = document.createElement('img'); g.src = WAIT_GIFS[Math.floor(Math.random() * WAIT_GIFS.length)]; g.alt = 'ただいまシステムで確認中です'; g.style.maxWidth = '100%';
+    wt.appendChild(g);
+    const cancel = document.createElement('button'); cancel.className = 'sub'; cancel.textContent = 'やめる';
+    const stop = (forget) => { clearInterval(regTimer); regTimer = null; document.removeEventListener('visibilitychange', onVis); bg.remove(); if (forget) { try { localStorage.removeItem(REG_WAIT_KEY); } catch (e) {} } };
+    cancel.onclick = () => stop(true);
+    box.append(ic, h, p1, wt, cancel); bg.appendChild(box); document.body.appendChild(bg);
+    const poll = async () => {
+      if (regBusy) return; regBusy = true;
+      try {
+        const data = await api({ action: 'regPoll', wait: w }, true);
+        if (data.expired) { stop(true); uiAlert('確認メールの有効期限が切れました。もう一度「新しくメンバー登録」からお試しください。'); return; }
+        if (data.wait) return;
+        stop(true);
+        children = data.children; family = data.family || [];
+        ['rName', 'rKana', 'rBirth', 'rSq', 'rSa'].forEach(id => { $(id).value = ''; });   // メールアドレスとファミリー共有メールは、きょうだいを続けて入れやすいように残す
+        $('rAgree').checked = false;
+        const g0 = document.querySelector('input[name=rg][value=""]'); if (g0) g0.checked = true;
+        const a = data.added;
+        await openChild(a.id);
+        view('page');
+        await sentDialog('登録できました! ' + a.name + ' さん', a.mail, ' 宛に、うだまるIDとパスワードをお送りしました。');
+      } catch (e) {
+        if (/登録|入れて|メール/.test(e.message || '') && !/通信|fetch/i.test(e.message || '')) { stop(true); uiAlert(e.message); }
+      }
+      finally { regBusy = false; }
+    };
+    const onVis = () => { if (!document.hidden) poll(); };
+    document.addEventListener('visibilitychange', onVis);
+    clearInterval(regTimer); regTimer = setInterval(poll, 4000); poll();
+  }
   async function register() {
     $('regErr').textContent = '';
     const g = document.querySelector('input[name=rg]:checked');
@@ -1461,15 +1511,9 @@
     if ($('regBox').querySelector('.ferr')) { feFirst('regBox'); return; }
     $('btnReg').disabled = true;
     try {
-      const data = await api(req);
-      children = data.children; family = data.family || [];
-      ['rName', 'rKana', 'rBirth', 'rSq', 'rSa'].forEach(id => { $(id).value = ''; });   // メールアドレスとファミリー共有メールは、きょうだいを続けて入れやすいように残す
-      $('rAgree').checked = false;
-      document.querySelector('input[name=rg][value=""]').checked = true;
-      const a = data.added;
-      await openChild(a.id);
-      await sentDialog('登録できました! ' + a.name + ' さん', a.mail, ' 宛に、うだまるIDとパスワードをお送りしました。' +
-        (a.mailSent ? '同じアドレスに届く「メールアドレス確認のお願い」のリンクを開いて、確認を終わらせてください。' : ''));
+      const r = await api(req);   // 確認メールを送る(まだ登録しない)
+      try { localStorage.setItem(REG_WAIT_KEY, JSON.stringify({ w: r.wait, mail: r.mail, at: Date.now() })); } catch (e) {}
+      regWait(r.wait, r.mail);
     } catch (e) {
       if (feServer(e.message, { 'ふりがな': 'rKana', '名前': 'rName', '生年月日': 'rBirth', 'ファミリー': 'rMail', 'メールアドレス': 'rMail', '質問を選': 'rSq', '答え': 'rSa', '使い方': 'rAgree' }, 'regErr')) feFirst('regBox');
     }
