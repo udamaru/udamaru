@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/certificate.html(2026-12-27 12:44) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/certificate.html(2026-12-27 15:46) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -125,7 +125,7 @@
   }
   .hidden { display: none !important; }
 
-  /* 緑の帯の下の「◀ 戻る」「× 閉じる」 */
+  /* 緑の帯の下の「◀︎ 戻る」「× 閉じる」 */
   .topnav { display: flex; align-items: center; gap: 2px; padding: 3px 8px; background: #fff; border-bottom: 1px solid #e4ecea; position: sticky; top: 0; z-index: 40; }
   .topnav button { width: auto; margin: 0; padding: 7px 10px; background: none; border: none; color: #17607a; font-size: 14px; font-weight: bold; border-radius: 8px; box-shadow: none; }
   .topnav button:active { background: #eef5f4; }
@@ -145,7 +145,7 @@
 </style>
 </head>
 <body>
-  <nav class="topnav" id="topnav"><button onclick="goBack()">◀ 戻る</button><span class="sp"></span><button onclick="closePage()">× 閉じる</button></nav>
+  <nav class="topnav" id="topnav"><button onclick="goBack()">◀︎ 戻る</button><span class="sp"></span><button onclick="closePage()">× 閉じる</button></nav>
   <div class="bar" id="bar">
     <a class="back" href="https://liff.line.me/2013407818-OPlrZour">&lsaquo; マイページ</a>
     <span class="btns">
@@ -220,7 +220,7 @@
       box.append(ic, t, p1, p2, ok); bg.appendChild(box); document.body.appendChild(bg);
     });
   }
-  // 「◀ 戻る」:前のページへ(なければマイページ)
+  // 「◀︎ 戻る」:前のページへ(なければマイページ)
   function goBack() {
     if (history.length > 1) { history.back(); return; }
     const a = document.querySelector('.bar .back'); if (a) location.href = a.href;

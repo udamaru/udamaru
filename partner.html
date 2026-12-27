@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 14:19) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 15:46) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -171,7 +171,7 @@
   header .hd-sub { font-size: 12px; font-weight: normal; margin-top: 2px; }
   header .hd-sub:empty { display: none; }
   #btnLogout { color: #888 !important; font-weight: normal !important; font-size: 13px !important; }
-  /* 緑の帯の下の「◀ 戻る」「× 閉じる」 */
+  /* 緑の帯の下の「◀︎ 戻る」「× 閉じる」 */
   .topnav { display: flex; align-items: center; gap: 2px; padding: 3px 8px; background: #fff; border-bottom: 1px solid #e4ecea; position: sticky; top: 0; z-index: 40; }
   .topnav button { width: auto; margin: 0; padding: 7px 10px; background: none; border: none; color: #03793a; font-size: 14px; font-weight: bold; border-radius: 8px; box-shadow: none; }
   .topnav button:active { background: #eef5f4; }
@@ -185,7 +185,7 @@
   try { if (localStorage.getItem('udamaru_partner_token') && !/[?&](reset|pra)=/.test(location.search)) document.documentElement.classList.add('resuming'); } catch (e) {}
 </script>
 <header><div class="ttl" id="hdTtl">うだまる パートナーページ</div><div class="hd-sub" id="hdOrg"></div></header>
-<nav class="topnav" id="topnav"><button onclick="goBack()">◀ 戻る</button><span class="sp"></span><button id="btnLogout" class="hidden" onclick="logout()">ログアウト</button><button onclick="closePage()">× 閉じる</button></nav>
+<nav class="topnav" id="topnav"><button onclick="goBack()">◀︎ 戻る</button><span class="sp"></span><button id="btnLogout" class="hidden" onclick="logout()">ログアウト</button><button onclick="closePage()">× 閉じる</button></nav>
 <main>
 
   <!-- ログイン -->
@@ -325,7 +325,7 @@
   try { const c = JSON.parse(localStorage.getItem('udamaru_cats') || 'null'); if (Array.isArray(c) && c.length) CATS = c; } catch (e) {}
   function setCats(c) { if (!Array.isArray(c) || !c.length) return; CATS = c; try { localStorage.setItem('udamaru_cats', JSON.stringify(c)); } catch (e) {} }
   const SECS = ['login', 'forgot', 'reset', 'form', 'thanks'];
-  let curSec = 'login', secStack = [], secBacking = false;   // 「◀ 戻る」のための、見た画面の順番
+  let curSec = 'login', secStack = [], secBacking = false;   // 「◀︎ 戻る」のための、見た画面の順番
   const show = (id) => {
     if (!secBacking && id && curSec && curSec !== id) { secStack.push(curSec); if (secStack.length > 20) secStack.shift(); }
     if (id) curSec = id;
@@ -337,7 +337,7 @@
     if (name && suffix) { const sm = document.createElement('small'); sm.textContent = ' ' + suffix; t.appendChild(sm); }
     $('hdOrg').textContent = name ? sub : '';
   }
-  // 「◀ 戻る」:ログイン後は、出欠の画面→前のページへ。ログイン前は1つ前の画面へ
+  // 「◀︎ 戻る」:ログイン後は、出欠の画面→前のページへ。ログイン前は1つ前の画面へ
   function goBack() {
     if (curSec === 'form') {
       if (typeof curTab !== 'undefined' && curTab !== 'attend') { setTab('attend'); return; }

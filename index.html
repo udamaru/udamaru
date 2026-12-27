@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 14:19) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 15:46) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -232,7 +232,7 @@
   * { min-width: 0; overflow-wrap: anywhere; }
   button, .chip, .tag { word-break: keep-all; }
 
-  /* 緑の帯の下の「◀ 戻る」「× 閉じる」 */
+  /* 緑の帯の下の「◀︎ 戻る」「× 閉じる」 */
   .topnav { display: flex; align-items: center; gap: 2px; padding: 3px 8px; background: #fff; border-bottom: 1px solid #e4ecea; position: sticky; top: 0; z-index: 40; }
   .topnav button { width: auto; margin: 0; padding: 7px 10px; background: none; border: none; color: #0e6e6a; font-size: 14px; font-weight: bold; border-radius: 8px; box-shadow: none; }
   .topnav button:active { background: #eef5f4; }
@@ -242,7 +242,7 @@
 </head>
 <body>
 <header id="hdr">うだまる マイページ</header>
-<nav class="topnav" id="topnav"><button onclick="goBack()">◀ 戻る</button><span class="sp"></span><button onclick="closePage()">× 閉じる</button></nav>
+<nav class="topnav" id="topnav"><button onclick="goBack()">◀︎ 戻る</button><span class="sp"></span><button onclick="closePage()">× 閉じる</button></nav>
 <main>
   <div id="loading" class="msg">読み込み中…</div>
   <div id="fatal" class="err center"></div>
@@ -742,7 +742,7 @@
   // ===== 画面の切り替え =====
   const VIEWS = ['page', 'link'];
   let curView = '', viewStack = [], viewBacking = false;
-  // 「◀ 戻る」:会員証→閉じる、追加の画面の中→最初の画面、ほかは1つ前の画面へ
+  // 「◀︎ 戻る」:会員証→閉じる、追加の画面の中→最初の画面、ほかは1つ前の画面へ
   function goBack() {
     if ($('card') && !$('card').classList.contains('hidden')) { closeCard(); return; }
     if (curView === 'link') {
@@ -771,7 +771,7 @@
     try { window.close(); } catch (e) {}
     setTimeout(() => navToast('画面右上の「×」で閉じてください'), 300);
   }
-   // 「◀ 戻る」のための、見た画面の順番
+   // 「◀︎ 戻る」のための、見た画面の順番
   function view(id) {
     if (!viewBacking && curView && curView !== id) { viewStack.push(curView); if (viewStack.length > 30) viewStack.shift(); }
     curView = id;
