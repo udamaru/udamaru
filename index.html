@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 19:39) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 21:32) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -1076,12 +1076,15 @@
       $('famBox').classList.add('hidden'); $('famWait').classList.remove('hidden');
       try { const data = await api({ action: 'list' }, true); children = data.children; family = data.family || []; } catch (e) { family = []; }   // 画面いっぱいの「ちょっと待ってね」は出さない(「読み込み中…」だけ)
       $('famWait').classList.add('hidden');
-      linkMode('choose');
+      // 読み込み中に「新しくメンバー登録」などへ進んでいたら、その画面のまま(勝手に戻さない)
+      if (curView === 'link' && curLinkMode === 'choose') linkMode('choose');
     }
   }
   // 画面の切りかえ:choose(選ぶ)・reg(新しいアカウント)・code(うだまるID)・rec(パスワードがわからない)
   let mailFam = null;   // かんたんログインで承認されたファミリー
+  let curLinkMode = 'choose';
   function linkMode(m) {
+    curLinkMode = m;
     const first = children.length === 0;
     const fams = mailFam || (first ? [] : family.filter(g => g.members.length));
     const hasFam = fams.some(g => g.members.length);
