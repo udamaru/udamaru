@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 09:04) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 12:02) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -311,9 +311,14 @@
   // GASに問い合わせる(30秒で打ち切り)
   // 処理に時間がかかるとき(0.8秒以上)だけ「ちょっと待ってね」を出す
   let waitCount = 0, waitTimer = null;
+  const WAIT_GIFS = ['img/please_wait.gif', 'img/please_wait2.gif'];
   function waitStart() {
     waitCount++;
-    if (waitCount === 1) waitTimer = setTimeout(() => document.getElementById('waitBox').classList.add('on'), 800);
+    if (waitCount === 1) waitTimer = setTimeout(() => {
+      const g = document.querySelector('#waitBox .w-gif');   // 待ち時間のうだまるは、2種類からランダムに
+      if (g) g.src = WAIT_GIFS[Math.floor(Math.random() * WAIT_GIFS.length)];
+      document.getElementById('waitBox').classList.add('on');
+    }, 800);
   }
   function waitEnd() {
     waitCount = Math.max(0, waitCount - 1);
