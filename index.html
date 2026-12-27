@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 16:57) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 17:08) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -117,6 +117,9 @@
   .lg-new { width: 100%; margin-top: 26px; font-size: 15px; font-weight: bold; padding: 11px; border: 1.5px solid #0e8c87; border-radius: 22px; background: #fff; color: #0e6e6a; }
   .lg-ic { width: 22px; height: 22px; object-fit: contain; flex: none; vertical-align: -5px; margin-right: 4px; }
   .lg-easy .lg-ic { margin-right: 0; }
+  .lgcard .lg-icon { width: 68px; height: 68px; }
+  .lgcard .lg-title { font-size: 17px; margin-bottom: 12px; }
+  input::placeholder { font-size: 14px; }
   /* ログインまわりのボタンは丸っこく */
   #link button:not(.lg-link) { border-radius: 22px; }
   .fm-wait { display: flex; flex-direction: column; gap: 8px; align-items: center; margin-top: 12px; padding: 10px 12px 12px; border-radius: 12px; background: #fff; border: 1px solid #dcefed; color: #0e6e6a; font-size: 13.5px; line-height: 1.6; }
@@ -318,7 +321,7 @@
         <div id="famErr" class="err"></div>
       </div>
       <div id="famWait" class="note hidden" style="text-align:center;padding:10px 0">読み込み中…</div>
-      <button class="lg-easy" id="btnEasy" onclick="linkMode('mail')"><img class="lg-ic" src="img/icon_mail.png" alt="">登録メール認証でかんたんログイン</button>
+      <button class="lg-easy" id="btnEasy" onclick="linkMode('mail')">登録メール認証でかんたんログイン</button>
       <div class="lg-or" id="lgOr"><span>または</span></div>
       <input type="text" id="cid" class="nocap" placeholder="うだまるID または 登録メールアドレス" aria-label="うだまるID または 登録メールアドレス" autocomplete="username" autocapitalize="off">
       <input type="password" id="code" placeholder="パスワード" aria-label="パスワード" autocapitalize="characters" autocomplete="off">
@@ -328,7 +331,7 @@
       <button class="lg-new" onclick="linkMode('reg')">新しくメンバー登録</button>
     </div>
     <div id="mailPage" class="hidden">
-      <h2 class="lk-h"><img class="lg-ic" src="img/icon_mail.png" alt="">かんたんログイン</h2>
+      <h2 class="lk-h" style="text-align:center"><img class="lg-ic" src="img/icon_mail.png" alt="">かんたんログイン</h2>
       <div id="mailBox">
         <div id="fmForm">
           <p class="note fg-lead">登録メールアドレスを入力してください。登録メールアドレス宛に本人確認用のメールをお送りします。</p>

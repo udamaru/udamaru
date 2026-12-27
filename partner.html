@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 16:57) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 17:08) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -83,6 +83,10 @@
   .lg-ic { width: 22px; height: 22px; object-fit: contain; flex: none; vertical-align: -5px; margin-right: 4px; }
   .lg-easy .lg-ic { margin-right: 0; }
   #fid { margin-top: 4px; }
+  .fg-title { text-align: center; }
+  .lgcard .lg-icon { width: 68px; height: 68px; }
+  .lgcard .lg-title { font-size: 17px; margin-bottom: 12px; }
+  input::placeholder { font-size: 14px; }
   /* ログインまわりのボタンは丸っこく */
   #login button:not(.linkbtn), #forgot button:not(.linkbtn), #signup button:not(.linkbtn), #reset button:not(.linkbtn) { border-radius: 22px; }
   .lg-or { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; color: #889; font-size: 13px; }
@@ -208,7 +212,7 @@
   <section id="login" class="card lgcard">
     <img class="lg-icon" src="img/udamaru_login.png" alt="">
     <h2 class="lg-title">うだまるログイン</h2>
-    <button class="lg-easy" onclick="showEasy()"><img class="lg-ic" src="img/icon_mail.png" alt="">登録メール認証でかんたんログイン</button>
+    <button class="lg-easy" onclick="showEasy()">登録メール認証でかんたんログイン</button>
     <div class="lg-or"><span>または</span></div>
     <input type="text" id="lid" autocomplete="username" autocapitalize="off" placeholder="ログインID または 登録メールアドレス" aria-label="ログインID または 登録メールアドレス">
     <input type="password" id="lpw" autocomplete="current-password" placeholder="パスワード" aria-label="パスワード">
@@ -223,7 +227,7 @@
   <section id="forgot" class="card hidden">
     <div id="forgotForm">
     <h2 id="fgTitle" class="fg-title">パスワードの再設定</h2>
-    <p class="note fg-lead" id="fgLead"><b>登録メールアドレス</b> または<br><b>ログインID</b> を入力してください。登録メールアドレス宛に本人確認用のメールをお送りします。</p>
+    <p class="note fg-lead" id="fgLead"><b>登録メールアドレス</b> または <b>ログインID</b> を入力してください。登録メールアドレス宛に本人確認用のメールをお送りします。</p>
     <input type="text" id="fid" autocomplete="username" autocapitalize="off" placeholder="登録メールアドレス または ログインID" aria-label="登録メールアドレス または ログインID">
     <div id="forgotErr" class="err"></div>
     <button id="btnForgot" onclick="sendForgot()">確認メールを送る</button>
