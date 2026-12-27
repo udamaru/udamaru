@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 17:50) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 18:07) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -946,14 +946,44 @@
   async function reissueCode() {
     const name = childName();
     if (!await askConfirm(name + ' さんのパスワードを再発行します。', '再発行する', false,
-      '・新しいパスワードは、登録メールアドレスに届きます\n・今までのパスワードは使えなくなります\n・このLINEや、もうつながっているLINEは、そのまま使えます')) return;
-    try {
-      const r = await api({ action: 'newCode', childId: currentId });
-      await askConfirm('パスワードを再発行し、登録メールアドレス宛に送りました。今までのパスワードは使えません。', null, false,
-        '新しいパスワードはメールにてご確認ください。', [['うだまるID', r.id], ['名前', String(r.name || name).replace(/[\s　]+/g, '')]]);
-    } catch (e) {
-      uiAlert(e.message);
-    }
+      '・登録メールアドレスに確認メールが届きます。承認すると、新しいパスワードがメールで届きます\n・今までのパスワードは使えなくなります\n・このLINEや、もうつながっているLINEは、そのまま使えます')) return;
+    let r;
+    try { r = await api({ action: 'newCode', childId: currentId }); }
+    catch (e) { uiAlert(e.message); return; }
+    ncWait(r.wait, r.mail);
+  }
+  // 確認メールの承認を待つ(パソコンで承認してもOK)。承認されたら「お送りしました」を出す
+  let ncTimer = null, ncBusy = false;
+  function ncWait(w, mail) {
+    const bg = document.createElement('div'); bg.className = 'cfm-bg'; bg.id = 'ncBox';
+    const box = document.createElement('div'); box.className = 'cfm';
+    const ic = document.createElement('div'); ic.style.cssText = 'font-size:40px;text-align:center;margin:2px 0';  ic.textContent = '📩';
+    const h = document.createElement('p'); h.className = 'cfm-msg'; h.style.textAlign = 'center'; h.textContent = '確認メールをお送りしました';
+    const p1 = document.createElement('p'); p1.className = 'note fg-lead';
+    p1.append('登録メールアドレス '); const b = document.createElement('b'); b.textContent = mail || ''; p1.appendChild(b);
+    p1.append(' 宛に、本人確認用のメールをお送りしました。メールのリンクを開いて承認すると、新しいパスワードがメールで届きます(パソコンで開いてもOK)。');
+    const wt = document.createElement('div'); wt.className = 'fm-wait';
+    const g = document.createElement('img'); g.src = WAIT_GIFS[Math.floor(Math.random() * WAIT_GIFS.length)]; g.alt = 'ただいまシステムで確認中です'; g.style.maxWidth = '100%';
+    wt.appendChild(g);
+    const cancel = document.createElement('button'); cancel.className = 'sub'; cancel.textContent = 'やめる';
+    const stop = () => { clearInterval(ncTimer); ncTimer = null; document.removeEventListener('visibilitychange', onVis); bg.remove(); };
+    cancel.onclick = stop;
+    box.append(ic, h, p1, wt, cancel); bg.appendChild(box); document.body.appendChild(bg);
+    const poll = async () => {
+      if (ncBusy) return; ncBusy = true;
+      try {
+        const r = await api({ action: 'recoverPoll', token: w }, true);
+        if (r.expired) { stop(); uiAlert('確認メールの有効期限が切れました。もう一度「パスワードを再発行する」からお試しください。'); return; }
+        if (r.wait) return;
+        stop();
+        if (r.children) { children = r.children; family = r.family || []; }
+        await sentDialog('新しいパスワードをお送りしました', (r.recovered || {}).mail || mail, ' 宛に、新しいパスワードをお送りしました。今までのパスワードは使えません。');
+      } catch (e) { /* 通信のエラーは次の確認でやり直す */ }
+      finally { ncBusy = false; }
+    };
+    const onVis = () => { if (!document.hidden) poll(); };
+    document.addEventListener('visibilitychange', onVis);
+    clearInterval(ncTimer); ncTimer = setInterval(poll, 4000); poll();
   }
 
   // 「−」:このLINEのメンバーを一覧で選んで外す
