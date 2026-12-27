@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 22:34) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 22:51) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -136,7 +136,7 @@
   /* ログインまわりのボタンは丸っこく */
   #link button:not(.lg-link) { border-radius: 22px; }
   .fm-wait { display: flex; flex-direction: column; gap: 8px; align-items: center; margin-top: 12px; padding: 10px 12px 12px; border-radius: 12px; background: #fff; border: 1px solid #dcefed; color: #0e6e6a; font-size: 13.5px; line-height: 1.6; }
-  .fm-wait img { width: 100%; max-width: 360px; height: auto; border-radius: 10px; }   /* 確認待ちのうだまる */
+  .fm-wait img { width: calc(100% + 24px); max-width: none; height: auto; margin: -10px -12px 0; border-radius: 12px 12px 0 0; background: #f9f9f9; display: block; }   /* 確認待ち:メールをチェックしてね(大きめ) */   /* 確認待ちのうだまる */
   .fm-wait .spin { width: 18px; height: 18px; flex: none; margin-top: 2px; border: 2.5px solid #b9dedb; border-top-color: #0e8c87; border-radius: 50%; animation: fmspin 1s linear infinite; }
   @keyframes fmspin { to { transform: rotate(360deg); } }
   .fam-lead { font-size: 14px; color: #555; line-height: 1.6; margin: 2px 0 10px; }
@@ -354,7 +354,7 @@
           <div id="fmErr" class="err"></div>
           <button class="main" id="btnFm" onclick="famMail()">確認メールを送る</button>
         </div>
-        <div id="fmWait" class="fm-wait hidden"><img src="img/please_wait2.gif" alt="ただいまシステムで確認中です"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
+        <div id="fmWait" class="fm-wait hidden"><img src="img/check_mail.gif" alt="メールをチェックしてね"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
       </div>
     </div>
     <div id="hintBox" class="hidden">
@@ -426,7 +426,7 @@
       <div id="recErr" class="err"></div>
       <button class="main" id="btnRec" onclick="recover()">確認メールを送る</button>
       <p class="note hidden" id="recMsg"></p>
-      <div id="recWait" class="fm-wait hidden"><img src="img/please_wait2.gif" alt="ただいまシステムで確認中です"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
+      <div id="recWait" class="fm-wait hidden"><img src="img/check_mail.gif" alt="メールをチェックしてね"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
       </div>
       <button class="sub" onclick="linkMode('choose')">‹ もどる</button>
     </div>
@@ -478,6 +478,7 @@
   // GASに問い合わせる(text/plainで送ると、ブラウザの事前確認なしで届く)
   // 処理に時間がかかるとき(0.8秒以上)だけ「ちょっと待ってね」を出す
   let waitCount = 0, waitTimer = null;
+  var MAIL_GIF = 'img/check_mail.gif';   // 確認メールを待っているときのうだまる
   var WAIT_GIFS = ['img/please_wait.gif', 'img/please_wait2.gif', 'img/please_wait3.gif'];   // 待ち時間のうだまる(ランダム)
   // 「ちょっとまってね」:続けて通信するときも、同じうだまるのまま出し続ける(すぐ消さず、短い間は消さない)
   var waitHideTimer = null, waitShownAt = 0, waitGif = '';   // var:ページを開いてすぐ呼ばれても大丈夫なように
@@ -1003,7 +1004,7 @@
     p1.append('登録メールアドレス '); const b = document.createElement('b'); b.textContent = mail || ''; p1.appendChild(b);
     p1.append(' 宛に、本人確認用のメールをお送りしました。メールのリンクを開いて承認すると、新しいパスワードがメールで届きます(パソコンで開いてもOK)。');
     const wt = document.createElement('div'); wt.className = 'fm-wait';
-    const g = document.createElement('img'); g.src = WAIT_GIFS[Math.floor(Math.random() * WAIT_GIFS.length)]; g.alt = 'ただいまシステムで確認中です'; g.style.maxWidth = '100%';
+    const g = document.createElement('img'); g.src = MAIL_GIF; g.alt = 'メールをチェックしてね';
     wt.appendChild(g);
     const cancel = document.createElement('button'); cancel.className = 'sub'; cancel.textContent = 'やめる';
     const stop = () => { clearInterval(ncTimer); ncTimer = null; document.removeEventListener('visibilitychange', onVis); bg.remove(); };
@@ -1171,7 +1172,7 @@
   }
   function famWaitStart(t) {
     famToken = t;
-    const fg = document.querySelector('#fmWait img'); if (fg) fg.src = WAIT_GIFS[Math.floor(Math.random() * WAIT_GIFS.length)];
+    const fg = document.querySelector('#fmWait img'); if (fg) fg.src = MAIL_GIF;
     $('fmWait').classList.remove('hidden'); $('btnFm').classList.add('hidden'); $('fmMail').disabled = true;
     clearInterval(famTimer); famTimer = setInterval(famPoll, 4000); famPoll();
   }
@@ -1243,7 +1244,7 @@
   }
   function recWaitStart(t) {
     recToken = t;
-    const g = document.querySelector('#recWait img'); if (g) g.src = WAIT_GIFS[Math.floor(Math.random() * WAIT_GIFS.length)];
+    const g = document.querySelector('#recWait img'); if (g) g.src = MAIL_GIF;
     $('recWait').classList.remove('hidden'); $('btnRec').classList.add('hidden'); $('cMail').disabled = true;
     clearInterval(recTimer); recTimer = setInterval(recPoll, 4000); recPoll();
   }
@@ -1462,7 +1463,7 @@
     p1.append('登録メールアドレス '); const b = document.createElement('b'); b.textContent = mail || ''; p1.appendChild(b);
     p1.append(' 宛に、本人確認用のメールをお送りしました。メールのリンクを開いて承認すると、登録が完了します(パソコンで開いてもOK)。');
     const wt = document.createElement('div'); wt.className = 'fm-wait';
-    const g = document.createElement('img'); g.src = WAIT_GIFS[Math.floor(Math.random() * WAIT_GIFS.length)]; g.alt = 'ただいまシステムで確認中です'; g.style.maxWidth = '100%';
+    const g = document.createElement('img'); g.src = MAIL_GIF; g.alt = 'メールをチェックしてね';
     wt.appendChild(g);
     const cancel = document.createElement('button'); cancel.className = 'sub'; cancel.textContent = 'やめる';
     const stop = (forget) => { clearInterval(regTimer); regTimer = null; document.removeEventListener('visibilitychange', onVis); bg.remove(); if (forget) { try { localStorage.removeItem(REG_WAIT_KEY); } catch (e) {} } };

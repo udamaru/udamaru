@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 19:39) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/partner.html(2026-12-27 22:51) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -111,7 +111,7 @@
   .linkbtn { background: none; color: #17607a; text-decoration: underline; padding: 6px 0 0; margin: 0; width: auto; font-size: 14px; }
   .fg-lead { font-size: 15px; line-height: 1.7; color: #444; }
   .fg-wait { display: flex; flex-direction: column; gap: 8px; align-items: center; margin-top: 12px; padding: 10px 12px 12px; border-radius: 12px; background: #fff; border: 1px solid #cddde4; color: #0f4c62; font-size: 13.5px; line-height: 1.6; }
-  .fg-wait img { width: 100%; max-width: 360px; height: auto; border-radius: 10px; }
+  .fg-wait img { width: calc(100% + 24px); max-width: none; height: auto; margin: -10px -12px 0; border-radius: 12px 12px 0 0; background: #f9f9f9; display: block; }   /* 確認待ち:メールをチェックしてね(大きめ) */
   .fg-lead b { color: #222; }
   #forgotErr:not(:empty) { margin: 6px 0 0; }
   .okmsg { white-space: pre-line; margin-top: 10px; background: #e6eff3; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6; color: #0f4c62; }
@@ -269,7 +269,7 @@
     <input type="text" id="fid" autocomplete="username" autocapitalize="off" placeholder="登録メールアドレス または ログインID" aria-label="登録メールアドレス または ログインID">
     <div id="forgotErr" class="err"></div>
     <button id="btnForgot" onclick="sendForgot()">確認メールを送る</button>
-    <div id="fgWait" class="fg-wait hidden"><img src="img/please_wait2.gif" alt="ただいまシステムで確認中です"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
+    <div id="fgWait" class="fg-wait hidden"><img src="img/check_mail.gif" alt="メールをチェックしてね"><span>確認メールを送りました。メールのリンクを開いて承認すると、自動で次に進みます(パソコンで開いてもOK)。</span></div>
     <div id="forgotMsg" class="okmsg hidden"></div>
     </div>
     <!-- 送ったあとの画面 -->
@@ -439,6 +439,7 @@
   // GASに問い合わせる(30秒で打ち切り)
   // 処理に時間がかかるとき(0.8秒以上)だけ「ちょっと待ってね」を出す
   let waitCount = 0, waitTimer = null;
+  var MAIL_GIF = 'img/check_mail.gif';   // 確認メールを待っているときのうだまる
   var WAIT_GIFS = ['img/please_wait.gif', 'img/please_wait2.gif', 'img/please_wait3.gif'];   // 待ち時間のうだまる(ランダム)
   // 「ちょっとまってね」:続けて通信するときも、同じうだまるのまま出し続ける(すぐ消さず、短い間は消さない)
   var waitHideTimer = null, waitShownAt = 0, waitGif = '';   // var:ページを開いてすぐ呼ばれても大丈夫なように
@@ -630,7 +631,7 @@
   }
   function fgWaitStart(w) {
     fgWait = w;
-    const g = document.querySelector('#fgWait img'); if (g) g.src = WAIT_GIFS[Math.floor(Math.random() * WAIT_GIFS.length)];
+    const g = document.querySelector('#fgWait img'); if (g) g.src = MAIL_GIF;
     $('fgWait').classList.remove('hidden'); $('btnForgot').classList.add('hidden'); $('fid').disabled = true;
     clearInterval(fgTimer); fgTimer = setInterval(fgPoll, 4000); fgPoll();
   }
