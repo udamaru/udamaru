@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 21:42) -->
+<!-- うだまるシステム Ver.1.0(基本システム) GitHub/index.html(2026-12-27 21:58) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -103,6 +103,8 @@
   .fg-lead { font-size: 15px; line-height: 1.7; color: #444; }
   /* 追加の画面(ファミリーの一覧) */
   .lk-h { font-size: 17px; margin: 0 0 6px; }
+  .ferr { color: #d32f2f; font-size: 13px; font-weight: bold; margin: 4px 0 8px; text-align: left; white-space: pre-wrap; }
+  input.bad, select.bad { border-color: #d32f2f !important; background: #fff6f5; }
   .sent-bg { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 24px; }
   .sent-box { background: #fff; border-radius: 18px; padding: 22px 20px 18px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
   .sent-box .ic { font-size: 44px; margin: 2px 0 4px; }
@@ -1295,7 +1297,12 @@
   async function hintCheck() {
     $('hintErr').textContent = '';
     const req = { action: 'hint', name: $('hName').value, birth: $('hBirth').value, sq: $('hSq').value, sa: $('hSa').value };
-    if (!req.name.trim() || !req.birth || req.sq === '' || !req.sa.trim()) { $('hintErr').textContent = '名前・生年月日・秘密の質問の答えを全部入れてください。'; return; }
+    feClear('hintBox');
+    if (!req.name.trim()) fe('hName', '名前を入れてください。');
+    if (!req.birth) fe('hBirth', '生年月日を入れてください。');
+    if (req.sq === '') fe('hSq', '秘密の質問を選んでください。');
+    if (!req.sa.trim()) fe('hSa', '秘密の質問の答えを入れてください。');
+    if ($('hintBox').querySelector('.ferr')) return;
     $('btnHint').disabled = true;
     try {
       const r = await api(req);
@@ -1416,18 +1423,42 @@
   }
 
   // LINEの友だち追加から、新しく登録する
+  // 入力のエラーは、その入力ボックスのすぐ下に出す
+  function feTarget(id) { const f = $(id); return f && f.type === 'checkbox' ? (f.closest('label') || f) : f; }
+  function fe(id, msg) {
+    const f = $(id), t = feTarget(id); if (!t) return;
+    let e = $('e_' + id);
+    if (!e) { e = document.createElement('div'); e.className = 'ferr'; e.id = 'e_' + id; t.insertAdjacentElement('afterend', e); }
+    e.textContent = msg; e.classList.remove('hidden');
+    if (f && f.type !== 'checkbox') f.classList.add('bad');
+  }
+  function feClear(box) {
+    $(box).querySelectorAll('.ferr').forEach(e => e.remove());
+    $(box).querySelectorAll('.bad').forEach(e => e.classList.remove('bad'));
+  }
+  function feFirst(box) { const e = $(box).querySelector('.ferr'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  // サーバーからのエラーを、内容から入力ボックスに振り分ける(当てはまらないものは下に出す)
+  function feServer(msg, map, fallbackId) {
+    for (const k in map) if (msg.indexOf(k) >= 0) { fe(map[k], msg); return true; }
+    $(fallbackId).textContent = msg; return false;
+  }
   async function register() {
     $('regErr').textContent = '';
     const g = document.querySelector('input[name=rg]:checked');
     const req = { action: 'register', name: $('rName').value, kana: $('rKana').value,
                   gender: g ? g.value : '', birth: $('rBirth').value, agree: $('rAgree').checked,
                   email: $('rMail').value, family: $('rFamily').checked, sq: $('rSq').value, sa: $('rSa').value };
-    if (!req.name.trim()) { $('regErr').textContent = '名前を入れてください。'; return; }
-    if (!req.kana.trim()) { $('regErr').textContent = 'ふりがなを入れてください。'; return; }
-    if (!req.birth) { $('regErr').textContent = '生年月日を入れてください。'; return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(req.email.trim())) { $('regErr').textContent = 'メールアドレスを正しく入れてください。'; return; }
-    if (req.sq === '' || !req.sa.trim()) { $('regErr').textContent = '秘密の質問を選んで、答えを入れてください。'; return; }
-    if (!req.agree) { $('regErr').textContent = '「入力した内容の使い方」を読んで、チェックを入れてください。'; return; }
+    feClear('regBox');
+    // 足りないところは、まとめて全部それぞれの下に出す
+    if (!req.name.trim()) fe('rName', '名前を入れてください。');
+    if (!req.kana.trim()) fe('rKana', 'ふりがなを入れてください。');
+    else if (!/^[\u3041-\u309F\u30A1-\u30F6\u30FC\uFF66-\uFF9F\s　]+$/.test(req.kana.trim())) fe('rKana', 'ふりがなは、ひらがなで入れてください。');   // カタカナはサーバーでひらがなにそろえる
+    if (!req.birth) fe('rBirth', '生年月日を入れてください。');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(req.email.trim())) fe('rMail', 'メールアドレスを正しく入れてください。');
+    if (req.sq === '') fe('rSq', '秘密の質問を選んでください。');
+    if (!req.sa.trim()) fe('rSa', '秘密の質問の答えを入れてください。');
+    if (!req.agree) fe('rAgree', '「入力した内容の使い方」を読んで、チェックを入れてください。');
+    if ($('regBox').querySelector('.ferr')) { feFirst('regBox'); return; }
     $('btnReg').disabled = true;
     try {
       const data = await api(req);
@@ -1440,7 +1471,7 @@
       await sentDialog('登録できました! ' + a.name + ' さん', a.mail, ' 宛に、うだまるIDとパスワードをお送りしました。' +
         (a.mailSent ? '同じアドレスに届く「メールアドレス確認のお願い」のリンクを開いて、確認を終わらせてください。' : ''));
     } catch (e) {
-      $('regErr').textContent = e.message;
+      if (feServer(e.message, { 'ふりがな': 'rKana', '名前': 'rName', '生年月日': 'rBirth', 'ファミリー': 'rMail', 'メールアドレス': 'rMail', '質問を選': 'rSq', '答え': 'rSa', '使い方': 'rAgree' }, 'regErr')) feFirst('regBox');
     }
     $('btnReg').disabled = false;
   }
