@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/index.html(2026-12-29 22:55) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/index.html(2026-12-30 18:32) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -618,6 +618,7 @@
     <div id="regBox" class="hidden">
       <h2 class="lk-h">新しくメンバー登録</h2>
       <p class="note">小さなお子様の場合は、保護者の方が入力してください。入力した内容は非公開情報です。</p>
+      <p id="regDraftNote" class="note hidden" style="background:#eef7f2;border-radius:8px;padding:8px 10px;margin:6px 0">前回の入力の続きから表示しています。秘密の質問の答えは、もう一度入れてください。</p>
       <div class="regwarn"><b>🔒 名前・ふりがな・生年月日・性別は、登録したあとはご自分で修正できません。</b><br>まちがいがないか確かめてから登録してください。変更したい場合は事務局にご連絡ください。</div>
       <label class="f" for="rName">名前 <span class="req">必須</span> <span class="lockb">🔒登録後は変更できません</span></label>
       <input type="text" id="rName" class="nocap" placeholder="宇陀 太郎" maxlength="30" autocomplete="off">
@@ -1974,6 +1975,7 @@
     $('btnBack').classList.toggle('hidden', first);
     $('linkErr').textContent = ''; $('regErr').textContent = ''; $('famErr').textContent = ''; $('fmErr').textContent = '';
     linkMode('choose');
+    if (first && regDraftLoad() && !(() => { try { return localStorage.getItem(REG_WAIT_KEY); } catch (e) { return null; } })()) linkMode('reg');   // 入力の途中で画面が落ちたときは、登録の画面から続ける
     if (first) { if (!famResume()) { let w = null; try { w = JSON.parse(localStorage.getItem(REC_WAIT_KEY) || 'null'); } catch (e) {} if (w && w.t && Date.now() - w.at < 30 * 60 * 1000) linkMode('rec'); } }
     if (!first) {   // 最新のファミリーを読み直す
       $('famBox').classList.add('hidden'); waitStart();   // ほかの画面と同じ「ちょっとまってね」を出す
@@ -1996,6 +1998,7 @@
     $('lkChoose').classList.toggle('hidden', m !== 'choose');
     $('mailPage').classList.toggle('hidden', m !== 'mail');
     $('regBox').classList.toggle('hidden', m !== 'reg');
+    if (m === 'reg') regDraftRestore();   // 前に入れかけた内容があれば、続きから
     $('recBox').classList.toggle('hidden', m !== 'rec');
     $('hintBox').classList.toggle('hidden', m !== 'hint');
     if (m === 'hint') { $('hintForm').classList.remove('hidden'); $('hintRes').classList.add('hidden'); $('hintErr').textContent = ''; $('mrForm').classList.add('hidden'); $('mrDone').classList.add('hidden'); $('btnHintMail').classList.remove('hidden'); $('mrLink').classList.remove('hidden'); $('mrMail').value = ''; }
@@ -2384,6 +2387,37 @@
   }
   // 新規登録:確認メールの承認を待つ(パソコンで承認してもOK)。承認されたら登録して「送りました」を出す
   const REG_WAIT_KEY = 'udamaru_reg_wait';
+  // 新規登録の入力途中の内容を、このスマホにだけ残しておく(LINEの画面が落ちても、開き直したら続きから入れられるように)
+  // 秘密の質問の答えと「使い方」のチェックは残さない。7日たったら捨てる。登録できたら消す
+  const REG_DRAFT_KEY = 'udamaru_reg_draft', REG_DRAFT_IDS = ['rName', 'rKana', 'rBirth', 'rMail', 'rSq'];
+  function regDraftSave() {
+    try {
+      const d = { at: Date.now(), family: $('rFamily').checked, gender: (document.querySelector('input[name=rg]:checked') || {}).value || '' };
+      REG_DRAFT_IDS.forEach(id => { d[id] = $(id).value; });
+      if (REG_DRAFT_IDS.some(id => d[id])) localStorage.setItem(REG_DRAFT_KEY, JSON.stringify(d)); else localStorage.removeItem(REG_DRAFT_KEY);
+    } catch (e) {}
+  }
+  function regDraftLoad() {
+    try {
+      const d = JSON.parse(localStorage.getItem(REG_DRAFT_KEY) || 'null');
+      if (!d || Date.now() - d.at > 7 * 24 * 3600 * 1000) { localStorage.removeItem(REG_DRAFT_KEY); return null; }
+      return d;
+    } catch (e) { return null; }
+  }
+  function regDraftRestore() {
+    const d = regDraftLoad(); if (!d) return false;
+    let put = false;
+    REG_DRAFT_IDS.forEach(id => { if (d[id] && !$(id).value) { $(id).value = d[id]; put = true; } });
+    if (d.family) $('rFamily').checked = true;
+    const g = document.querySelector('input[name=rg][value="' + (d.gender || '') + '"]'); if (g && d.gender) g.checked = true;
+    if (put) { const n = $('regDraftNote'); if (n) n.classList.remove('hidden'); }
+    return put;
+  }
+  function regDraftClear() { try { localStorage.removeItem(REG_DRAFT_KEY); } catch (e) {} const n = $('regDraftNote'); if (n) n.classList.add('hidden'); }
+  document.addEventListener('DOMContentLoaded', () => {
+    const box = $('regBox'); if (!box) return;
+    box.addEventListener('input', regDraftSave); box.addEventListener('change', regDraftSave);
+  });
   let regTimer = null, regBusy = false;
   function regResume() {
     let w = null; try { w = JSON.parse(localStorage.getItem(REG_WAIT_KEY) || 'null'); } catch (e) {}
@@ -2414,7 +2448,8 @@
         if (data.wait) { waitHoldNo = Date.now(); return; }
         stop(true);
         children = data.children; family = data.family || [];
-        ['rName', 'rKana', 'rBirth', 'rSq', 'rSa'].forEach(id => { $(id).value = ''; });   // メールアドレスとファミリー共有メールは、きょうだいを続けて入れやすいように残す
+        ['rName', 'rKana', 'rBirth', 'rSq', 'rSa'].forEach(id => { $(id).value = ''; });
+        regDraftClear();   // 登録できたので、入力途中のメモは消す   // メールアドレスとファミリー共有メールは、きょうだいを続けて入れやすいように残す
         $('rAgree').checked = false;
         const g0 = document.querySelector('input[name=rg][value=""]'); if (g0) g0.checked = true;
         const a = data.added;
