@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/admin.html(2026-12-27 19:39) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/admin.html(2026-12-29 22:47) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -12,7 +12,7 @@
   header { background: #17607a; color: #fff; padding: 10px 14px; font-weight: bold; font-size: 16px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 10; }
   /* 帯の右上の小さなバージョン表示 */
   header { padding-top: 16px; }
-  header::after { content: 'うだまるシステム ver1.0.0'; position: absolute; top: 3px; right: 8px; font-size: 9px; font-weight: normal; letter-spacing: 0; opacity: .75; pointer-events: none; }
+  header::after { content: 'うだまるシステム ver2.0.0'; position: absolute; top: 3px; right: 8px; font-size: 9px; font-weight: normal; letter-spacing: 0; opacity: .75; pointer-events: none; }
   header img { width: 40px; height: 40px; flex: none; }
   header .ttl { flex: 1; min-width: 0; }
   header small { display: block; font-weight: normal; font-size: 12px; opacity: .9; }
@@ -36,20 +36,16 @@
   /* タブ */
   .tabs { display: flex; gap: 8px; margin-bottom: 8px; }
   .tabs button { margin: 0; padding: 10px 6px; background: #fff; color: #0f4c62; border: 1px solid #a7c5d1; font-weight: bold; }
-  .tabs.sm button { font-size: 13px; padding: 7px 6px; border-radius: 20px; }
-  .item-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-  .item-title { font-weight: bold; }
-  .chip { display: inline-block; font-size: 11px; font-weight: bold; border-radius: 6px; padding: 2px 7px; margin: 4px 4px 0 0; background: #eee; color: #555; }
-  .chip.ok { background: #e3f3e1; color: #2e7d32; }
-  .chip.ng { background: #fbe9e7; color: #a63a2b; }
-  .chip.wait { background: #fff4d6; color: #946200; }
   .tabs button.on { background: #0f4c62; color: #fff; border-color: #0f4c62; }
+  .tabs.sm button { font-size: 13px; padding: 7px 6px; border-radius: 20px; }
   .bar { display: flex; justify-content: space-between; align-items: center; margin: 4px 2px 8px; font-size: 12px; color: #666; }
   .bar button { width: auto; margin: 0; padding: 6px 12px; font-size: 13px; }
   .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #e8553e; color: #fff; font-size: 11px; line-height: 18px; margin-left: 4px; }
 
   /* 一覧のカード */
   .item { background: #fff; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+  .item-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .item-title { font-weight: bold; font-size: 15px; }
   .item-id { font-size: 11px; color: #999; flex: none; }
   .meta { font-size: 12px; color: #666; margin-top: 4px; line-height: 1.6; }
   .pt { color: #0f4c62; font-weight: bold; font-size: 22px; margin-top: 6px; text-align: right; }
@@ -57,11 +53,19 @@
   .pt small { color: #888; font-weight: normal; font-size: 11px; margin-left: 4px; }
   .stars { color: #f6b93b; letter-spacing: 1px; }
   .comment { background: #eef4f6; border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 14px; white-space: pre-wrap; }
+  .chip { display: inline-block; font-size: 11px; font-weight: bold; border-radius: 6px; padding: 2px 7px; margin: 4px 4px 0 0; background: #eee; color: #555; }
+  .chip.ok { background: #e3f3e1; color: #2e7d32; }
+  .chip.ng { background: #fbe9e7; color: #a63a2b; }
+  .chip.wait { background: #fff4d6; color: #946200; }
+  .chip.th { background: #f6c945; color: #fff; }
+  .chip.cat { background: #17607a; color: #fff; }
   .acts { display: flex; gap: 6px; margin-top: 10px; }
   .acts button { margin: 0; padding: 8px 4px; font-size: 14px; }
   .ret { display: flex; gap: 6px; margin-top: 8px; }
   .ret input { flex: 1; font-size: 14px; }
   .ret button { width: auto; margin: 0; padding: 8px 12px; font-size: 14px; }
+  .ev-row { display: flex; gap: 10px; }
+  .ev-row img { width: 70px; height: 70px; border-radius: 10px; object-fit: cover; background: #f2f2f2; flex: none; }
   .empty { text-align: center; color: #888; padding: 30px 0; font-size: 14px; }
   details.rates { font-size: 13px; color: #666; margin-top: 4px; text-align: right; }
   details.rates summary { cursor: pointer; color: #17607a; font-weight: bold; margin-bottom: 4px; }
@@ -85,6 +89,21 @@
   .rate { display: flex; justify-content: space-between; align-items: center; padding: 2px 0; font-size: 14px; }
   .rstars span { font-size: 26px; color: #dde3e2; cursor: pointer; user-select: none; }
   .rstars span.on { color: #ffb300; }
+  .two { display: flex; gap: 8px; }
+  .two > div { flex: 1; min-width: 0; }
+  .tchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tchips label { display: flex; align-items: center; gap: 4px; padding: 5px 10px; border: 1px solid #bcd3dc; border-radius: 16px; font-size: 13px; cursor: pointer; }
+  .tchips input { margin: 0; }
+  .ratio { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .ratio input { flex: 1; accent-color: #17607a; height: 28px; margin: 0; padding: 0; }
+  .ratio b { min-width: 48px; text-align: right; font-size: 17px; color: #0f4c62; }
+  .ratio-scale { display: flex; justify-content: space-between; font-size: 11px; color: #666; margin: 0 58px 0 2px; }
+  .efpt { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: #e6eff3; color: #0f4c62; font-weight: bold; }
+  .efpt small { font-weight: normal; color: #4d6f7c; }
+  .efpt b { font-size: 22px; white-space: nowrap; }
+  .tchips label:has(input:checked) { background: #d7e6ec; border-color: #17607a; }
+  .imgrow { display: flex; gap: 10px; align-items: flex-start; }
+  .imgrow img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; background: #f2f2f2; flex: none; }
   /* パスワード欄の目のマーク(押すと表示/かくす) */
   .pwwrap { position: relative; }
   .pwwrap input { padding-right: 46px !important; width: 100%; box-sizing: border-box; }
@@ -103,13 +122,20 @@
   .ui-btns button.ui-ok { background: #0f4c62; color: #fff; }
   /* 処理中の「ちょっと待ってね」 */
   #waitBox { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.55); opacity: 0; pointer-events: none; transition: opacity .2s; }
-  #waitBox.on { opacity: 1; pointer-events: auto; }
+  #waitBox.on { opacity: 1; pointer-events: auto; transition: opacity .2s; }
+  #waitBox { transition: opacity .35s ease-out; }   /* 消えるときは、ふわっと */
   #waitBox .w-card { width: min(86vw, 360px); background: #fbfbf9; border-radius: 20px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,.15); }
   #waitBox .w-gif { display: block; width: 100%; height: auto; }
+  #waitBox .w-chara { width: 92px; height: 92px; object-fit: contain; display: block; margin: 0 auto; transform-origin: 50% 100%; animation: wHop .9s ease-in-out infinite; }
+  #waitBox .w-shadow { width: 56px; height: 8px; margin: 2px auto 10px; border-radius: 50%; background: rgba(0,0,0,.14); animation: wShadow .9s ease-in-out infinite; }
+  #waitBox .w-text { font-size: 15px; font-weight: bold; color: #17607a; }
+  #waitBox .w-text span { display: inline-block; animation: wDot 1.2s infinite; }
+  #waitBox .w-text span:nth-child(2) { animation-delay: .2s; }
+  #waitBox .w-text span:nth-child(3) { animation-delay: .4s; }
   @keyframes wHop { 0%,100% { transform: translateY(0) scale(1.08,.92); } 15% { transform: translateY(0) scale(1,1); } 50% { transform: translateY(-26px) scale(.96,1.05); } 85% { transform: translateY(0) scale(1,1); } }
   @keyframes wShadow { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.55); opacity: .5; } }
   @keyframes wDot { 0%,60%,100% { opacity: .25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
-  /* 評価カード */
+  /* 評価カード(パートナーページの振り返り日記と同じ形) */
   .r-ev { display: flex; gap: 12px; align-items: flex-start; }
   .r-ev > img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: #eef4f6; flex: none; }
   .r-ev > img.def { object-fit: contain; padding: 6px; box-sizing: border-box; }
@@ -136,10 +162,16 @@
   .r-say .face svg { width: 100%; height: 100%; display: block; }
   .r-comment { position: relative; flex: 1; min-width: 0; background: #e4eef2; border-radius: 14px; padding: 11px 16px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
   .r-comment::before { content: ''; position: absolute; left: -15px; top: 9px; width: 18px; height: 16px; background: #e4eef2; clip-path: path('M18 1 C12 3 6 6 0 12 C6 12.5 12 11 18 9 Z'); }
+  /* 修正の画面の見出しカード */
+  .mhead { margin: 4px 0 6px; }
   #rInfo { background: none; padding: 0; margin: 4px 0 6px; line-height: 1.4; }
   #rInfo span { display: inline; width: auto; color: inherit; }
   #rInfo .r-kid { margin-top: 18px; }
   .r-evm .l.wait svg { fill: #e69500; }
+  .r-evm .l.end svg { fill: #999; }
+  .back { display: inline-block; margin: 2px 0 10px; color: #145a70; font-size: 14px; text-decoration: underline; }
+  #tReports .cnt, #tEvents .cnt { font-size: 18px; font-weight: bold; color: #e53935; }
+  #tReports.on .cnt, #tEvents.on .cnt { color: #ffd54f; }
 
   /* Androidの文字サイズを大きくしているときも崩れにくくする */
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -158,6 +190,18 @@
   header .ttl { font-size: 20px; letter-spacing: .06em; line-height: 1.35; }
   header .ttl small { display: inline !important; font-size: 13px; font-weight: normal; }
   header .hd-sub { font-size: 12px; font-weight: normal; margin-top: 2px; opacity: .95; }
+  .erep { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 12px 0 4px; line-height: 1.5; }
+  .erep input { width: auto; margin-top: 4px; }
+  .chip.grp { background: #e9f1f5; color: #0f4c62; }
+  .chip.rep { background: #fff4d6; color: #8a5a00; }
+  .dlg-mark { width: 41px; height: 41px; display: block; margin: 4px auto 14px; }
+  .ui-box .ui-msg.left, .cfm .cfm-msg.left { text-align: left; }
+  .ui-ttl { font-size: 17px; font-weight: bold; color: #222; text-align: center; margin: 0 4px 12px; line-height: 1.5; }
+  .ui-ttl + .ui-msg { font-size: 14px; color: #555; margin-top: -4px; }
+  .ui-box .ui-ttl:last-of-type { margin-bottom: 16px; }
+  .cfm, .ui-box, .sent-box { max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow-y: auto; }   /* 画面より長いときは箱ごとスクロール */
+  .dlg-name { text-align: center; font-size: 17px; font-weight: bold; color: #222; margin: 0 0 4px; line-height: 1.5; }
+  .dlg-name span { font-size: 13px; font-weight: bold; color: #666; margin-left: 2px; }
 </style>
 </head>
 <body>
@@ -186,6 +230,7 @@
     </div>
     <div class="tabs sm">
       <button id="tReports" onclick="setKind('reports')">評価</button>
+      <button id="tEvents" onclick="setKind('events')">イベント</button>
       <button id="tMail" onclick="setKind('mail')">メール変更</button>
     </div>
     <div class="bar">
@@ -226,14 +271,104 @@
   </div>
 </div>
 
+<!-- イベントの修正 -->
+<div id="eForm" class="modal hidden">
+  <div class="sheet">
+    <h2>イベントの修正</h2>
+    <div id="eHead" class="mhead"></div>
+    <label class="f" for="eGroup">グループ <small>(任意。いくつかの活動をまとめるとき)</small></label>
+    <input type="text" id="eGroup" list="eGroupList" maxlength="40" placeholder="墨坂神社 秋祭り2027">
+    <datalist id="eGroupList"></datalist>
+    <label class="f" for="eName">イベント名(活動名)</label>
+    <input type="text" id="eName">
+    <label class="erep"><input type="checkbox" id="eRepeat" onchange="$('eMaxBox').classList.toggle('hidden', !this.checked)"> 🔁 回数型(同じ人が何回でも参加できる・出席するたびにポイント)</label>
+    <div id="eMaxBox" class="hidden"><label class="f" for="eMax">回数の上限 <small>(空欄=上限なし。1日1回まで記録)</small></label><input type="text" id="eMax" inputmode="numeric" placeholder="5"></div>
+    <label class="f" for="eCat">カテゴリー <small>(マイページの緑の帯に出ます)</small></label>
+    <select id="eCat"></select>
+    <label class="f">活動区分 <small>(1つ選びます)</small></label>
+    <div id="ePts" class="tchips"></div>
+    <label class="f" for="eHours">実働時間 <small>(0.5時間きざみ)</small></label>
+    <select id="eHours" onchange="eCalc()"></select>
+    <label class="f" for="eRatio">比率 <small>(活動の内容で調整します。ふつうは1.0)</small></label>
+    <div class="ratio"><input type="range" id="eRatio" min="0.5" max="1.5" step="0.1" value="1" oninput="eCalc()"><b id="eRatioV">×1.0</b></div>
+    <div class="ratio-scale"><span>0.5</span><span>1.0</span><span>1.5</span></div>
+    <div class="efpt"><span>付与ポイント <small>(実働時間 × 比率)</small></span><b id="ePtV">―</b></div>
+    <label class="f" for="eUrl">詳細URL <small>(チラシやホームページがあれば)</small></label>
+    <input type="text" id="eUrl" placeholder="https://…">
+    <label class="f">アイキャッチ画像 <small>(マイページに出る四角い画像。なければ、うだまるが出ます)</small></label>
+    <div class="imgrow">
+      <img id="ePrev" class="hidden" alt="">
+      <div style="flex:1">
+        <input type="file" id="eFile" accept="image/jpeg,image/png" onchange="ePickImage()">
+        <button type="button" id="eDel" class="sub hidden" style="margin-top:6px;padding:6px" onclick="eSetImage('')">画像を外す</button>
+        <div class="note" style="color:#c0392b">子どもの顔がわかる写真は使わないでください(リンクを知っている人は見られる画像になります)。</div>
+      </div>
+    </div>
+    <label class="f">開催日時 <small>(終わりの日時は、なければ空欄でOK)</small></label>
+    <div class="two">
+      <div><input type="datetime-local" id="eStart" aria-label="開始日時"></div>
+      <div><input type="datetime-local" id="eEnd" aria-label="終了日時"></div>
+    </div>
+    <label class="f" for="ePlace">場所 <small>(会場名)</small></label>
+    <input type="text" id="ePlace">
+    <label class="f" for="eAddress">住所</label>
+    <input type="text" id="eAddress">
+    <label class="f">活動テーマ <small>(いくつでも選べます)</small></label>
+    <div id="eThemes" class="tchips"></div>
+    <div class="two">
+      <div><label class="f" for="eFee">必要経費</label><input type="text" id="eFee" placeholder="無料"></div>
+      <div><label class="f" for="eCap">募集人数 <small>(空欄=制限なし)</small></label><input type="text" id="eCap" inputmode="numeric"></div>
+    </div>
+    <label class="f" for="eDesc">説明 <small>(メンバー・保護者がマイページで読む文章)</small></label>
+    <textarea id="eDesc" maxlength="1000"></textarea>
+    <label class="f" for="ePartner">実施パートナー</label>
+    <select id="ePartner"></select>
+    <label class="f" for="eStatus">状態</label>
+    <select id="eStatus"><option>承認待ち</option><option>受付中</option><option>終了</option></select>
+    <div id="eErr" class="err"></div>
+    <button id="eSave" onclick="saveEvent()">修正を保存する</button>
+    <button class="sub" onclick="closeModal('eForm')">閉じる</button>
+  </div>
+</div>
+
 <script>
 
   // ブラウザの標準の「alert / confirm」は上にページのアドレスが出るので、ページの中のお知らせ画面で出す
-  function uiDialog(msg, withCancel) {
+  // ===== お知らせ・完了・注意のマーク(確認メールのリンクの画面と同じ形) =====
+  // kind: 'info'(お知らせ)/'ok'(完了)/'caution'(注意)。指定がなければ文から決める
+  function markKind(t) {
+    t = String(t || '');
+    if (/できません|られません|できませんでした|失敗|エラー|切れました|ありません|入力してください|選んでください|正しく|使えません|見つかりません|ませんでした|違います|まちが|期限|すでに|もう一度|お試しください/.test(t)) return 'caution';
+    if (/しました|できました|つなぎました|完了|ました[。!！]?$/m.test(t)) return 'ok';
+    return 'info';
+  }
+  // 見出し(1行)と説明に分ける:「見出し\n説明」の形、短い文は見出しだけ、長い文は種類ごとの見出し+説明
+  const DLG_TTL = { ok: '完了しました', caution: 'ご確認ください', info: 'お知らせ', question: 'ご確認ください' };
+  function dlgSplit(msg, kind) {
+    const s = String(msg == null ? '' : msg), i = s.indexOf('\n'), first = i < 0 ? s : s.slice(0, i);
+    if (first.length <= 17) return { t: first, b: i < 0 ? '' : s.slice(i + 1) };
+    return { t: DLG_TTL[kind] || 'お知らせ', b: s };
+  }
+  // 1行目が「○○ さんを/さんの/さんに…」のときは、名前の行(大きく)と小さい太字の「さんを」に分ける
+  const NAME_RE = /^(.+?) ((?:さん|様)(?:を|の|に|で|として|は|が))$/;
+  function nameHead(msg) {
+    const lines = String(msg == null ? '' : msg).split('\n'), m = NAME_RE.exec(lines[0]);
+    if (!m || lines.length < 2) return null;
+    const p = document.createElement('p'); p.className = 'dlg-name'; p.append(m[1] + ' ');
+    const sm = document.createElement('span'); sm.textContent = m[2]; p.appendChild(sm);
+    return { el: p, rest: lines.slice(1).join('\n') };
+  }
+  function markImg(kind) { const i = document.createElement('img'); i.src = 'img/mark_' + (kind || 'info') + '.png'; i.alt = ''; i.className = 'dlg-mark'; return i; }
+  function uiDialog(msg, withCancel, kind) {
     return new Promise(resolve => {
       const bg = document.createElement('div'); bg.className = 'ui-bg';
       const box = document.createElement('div'); box.className = 'ui-box';
-      const p = document.createElement('p'); p.className = 'ui-msg'; p.textContent = String(msg); box.appendChild(p);
+      const k = kind || (withCancel ? 'question' : markKind(msg));
+      box.appendChild(markImg(k));   // 確認は「?」、お知らせ・完了・注意はそれぞれのマーク
+      const nh = nameHead(msg); if (nh) box.appendChild(nh.el);
+      const sp = dlgSplit(nh ? nh.rest : msg, k);
+      const h = document.createElement('p'); h.className = 'ui-ttl'; h.textContent = sp.t; box.appendChild(h);
+      if (sp.b) { const p = document.createElement('p'); p.className = 'ui-msg left'; p.textContent = sp.b; box.appendChild(p); }
       const btns = document.createElement('div'); btns.className = 'ui-btns';
       const done = (v) => { bg.remove(); resolve(v); };
       if (withCancel) { const c = document.createElement('button'); c.textContent = 'キャンセル'; c.onclick = () => done(false); btns.appendChild(c); }
@@ -241,8 +376,8 @@
       box.appendChild(btns); bg.appendChild(box); document.body.appendChild(bg);
     });
   }
-  function uiAlert(msg) { return uiDialog(msg, false); }
-  function uiConfirm(msg) { return uiDialog(msg, true); }
+  function uiAlert(msg, kind) { return uiDialog(msg, false, kind); }
+  function uiConfirm(msg, kind) { return uiDialog(msg, true, kind); }
   const API_URL = 'https://script.google.com/macros/s/AKfycbyNZcHaWoFtZwqm-t-V7_mtML_leqfJB_VBHDaEg4cyrpheguGOBqXEFDhuPmXS4cEO7A/exec';
   const $ = (id) => document.getElementById(id);
 
@@ -271,7 +406,7 @@
   let waitCount = 0, waitTimer = null;
   var WAIT_GIFS = ['img/please_wait.gif', 'img/please_wait2.gif', 'img/please_wait3.gif'];   // 待ち時間のうだまる(ランダム)
   // 「ちょっとまってね」:続けて通信するときも、同じうだまるのまま出し続ける(すぐ消さず、短い間は消さない)
-  var waitHideTimer = null, waitShownAt = 0, waitGif = '';   // var:ページを開いてすぐ呼ばれても大丈夫なように
+  var waitHideTimer = null, waitShownAt = 0, waitGif = '', waitOnAt = 0;   // waitOnAt:出した時刻(最低1.5秒は見せる)   // var:ページを開いてすぐ呼ばれても大丈夫なように
   function waitStart() {
     waitCount++;
     if (waitCount !== 1) return;
@@ -285,7 +420,7 @@
         if (!waitGif || Date.now() - waitShownAt > 5000) waitGif = WAIT_GIFS[Math.floor(Math.random() * WAIT_GIFS.length)];   // 5秒以内に続けて出すときは、同じ絵
         if (g.getAttribute('src') !== waitGif) g.src = waitGif;
       }
-      box.classList.add('on');
+      box.classList.add('on'); waitOnAt = Date.now();
     }, 800);
   }
   function waitEnd() {
@@ -297,7 +432,7 @@
     clearTimeout(waitHideTimer);
     waitHideTimer = setTimeout(() => {   // すぐ次の通信が始まるときのために、少し待ってから消す
       if (waitCount === 0) { box.classList.remove('on'); waitShownAt = Date.now(); }
-    }, 400);
+    }, Math.max(400, 1500 - (Date.now() - waitOnAt)));   // 出てから1.5秒たつまでは消さない(チラッと消えるとバグみたいに見えるので)
   }
 
 
@@ -321,6 +456,9 @@
 
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function starText(v) { const n = Math.round(v); return '★'.repeat(n) + '☆'.repeat(5 - n); }
+  function kindText(t, total) {
+    return catBreakdown(t, total).map(k => k.name + (k.pt !== null ? k.pt + 'pt' : '')).join(' + ');
+  }
   function show(id) { ['login', 'main'].forEach(s => $(s).classList.toggle('hidden', s !== id)); }
   function closeModal(id) { $(id).classList.add('hidden'); }
   // 「◀︎ 戻る」:開いている修正の画面を閉じる。なければ前のページ(パートナーページ)へ
@@ -345,11 +483,12 @@
   // ===== ログイン =====
   async function start() {
     const q = new URLSearchParams(location.search);
+    if (q.get('tab') === 'events') kind = 'events';
     if (q.get('tab') === 'mail') kind = 'mail';
     const editId = q.get('edit');   // パートナーページの「この評価を修正」から開いたとき
     const key = q.get('k');
     if (key) {
-      history.replaceState(null, '', location.pathname);  // 合言葉は画面のURLから消す
+      history.replaceState(null, '', location.pathname + (kind !== 'reports' ? '?tab=' + kind : ''));  // 合言葉は画面のURLから消す
       try { token = (await api({ action: 'enter', key: key })).token; store(TOKEN_KEY, token); }
       catch (e) { $('loginErr').textContent = e.message; }
     }
@@ -389,6 +528,7 @@
     $('tPending').classList.toggle('on', page === 'pending');
     $('tDone').classList.toggle('on', page === 'done');
     $('tReports').classList.toggle('on', kind === 'reports');
+    $('tEvents').classList.toggle('on', kind === 'events');
     $('tMail').classList.toggle('on', kind === 'mail');
     $('bulk').classList.add('hidden');
     $('listErr').textContent = '';
@@ -396,7 +536,7 @@
     try {
       const status = page === 'done' ? 'done' : 'pending';
       const d = await api({ action: kind, status: status });
-      current = kind === 'mail' ? d.mail : d.reports;
+      current = kind === 'reports' ? d.reports : kind === 'mail' ? d.mail : d.events;
       const now = new Date();
       $('updated').textContent = '最終更新 ' + now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
       drawList();
@@ -410,8 +550,12 @@
   // 承認待ちの件数をタブに出す
   function badges(c) {
     const set = (id, label, n) => { $(id).innerHTML = ''; $(id).appendChild(document.createTextNode(label)); if (n) $(id).appendChild(el('span', 'badge', n)); };
-    set('tPending', '承認待ち', (c.reports || 0) + (c.mail || 0));
-    set('tReports', '評価', page === 'pending' ? c.reports || 0 : 0); set('tMail', 'メール変更', page === 'pending' ? c.mail || 0 : 0);
+    // 承認待ちのときは、0件でも「評価 0 件」「イベント 0 件」と出す(パートナーページの表示とそろえる)
+    const cnt = (id, label, n) => { $(id).innerHTML = ''; $(id).appendChild(document.createTextNode(label + ' '));
+      $(id).appendChild(el('span', 'cnt', String(n || 0))); $(id).appendChild(document.createTextNode(' 件')); };
+    if (page === 'pending') { cnt('tReports', '評価', c.reports); cnt('tEvents', 'イベント', c.events); cnt('tMail', 'メール変更', c.mail); }
+    else { set('tReports', '評価', 0); set('tEvents', 'イベント', 0); set('tMail', 'メール変更', 0); }
+    set('tPending', '承認待ち', (c.reports || 0) + (c.events || 0) + (c.mail || 0));
   }
 
   // メールアドレスの変更依頼
@@ -439,10 +583,10 @@
     return c;
   }
   async function mailDo(x, ok, btn) {
-    if (!await uiConfirm(ok ? x.name + ' のメールアドレスを ' + x.newMail + ' に変更しますか?' : 'この依頼を却下しますか?(メールアドレスは変わりません)')) return;
+    if (!await uiConfirm(ok ? x.name + ' さんの\nメールアドレスを変更しますか?\n新しいアドレス:' + x.newMail : '依頼を却下しますか?\nメールアドレスは変わりません。')) return;
     btn.disabled = true;
     try { await api({ action: 'mailDo', no: x.no, ok: ok }); render(); }
-    catch (e) { btn.disabled = false; if (!handleErr(e)) uiAlert(e.message); }
+    catch (e) { btn.disabled = false; if (!handleErr(e)) uiAlert(e.message, 'caution'); }
   }
   function drawList() {
     const box = $('list');
@@ -452,7 +596,7 @@
       return;
     }
     if (kind === 'reports' && page === 'pending' && current.length > 1) $('bulk').classList.remove('hidden');
-    current.forEach(x => box.appendChild(kind === 'mail' ? mailItem(x) : reportItem(x)));
+    current.forEach(x => box.appendChild(kind === 'reports' ? reportItem(x) : kind === 'mail' ? mailItem(x) : eventItem(x)));
   }
 
   // 評価のカード:上にイベント(画像・名前・場所・日付・実施パートナー・提出日・承認日)、下にメンバー
@@ -541,28 +685,67 @@
     return c;
   }
 
+  function eventItem(x) {
+    const c = el('div', 'item');
+    const row = el('div', 'ev-row');
+    if (x.image) { const im = el('img'); im.src = x.image; im.alt = ''; im.onerror = () => im.remove(); row.appendChild(im); }
+    const body = el('div');
+    const h = el('div', 'item-head');
+    h.appendChild(el('div', 'item-title', x.name));
+    h.appendChild(el('div', 'item-id', x.id));
+    body.appendChild(h);
+    body.appendChild(el('div', 'meta', x.days + (x.place ? ' / ' + x.place : '') + '\n実施:' + x.partner +
+      ' / 募集:' + (x.capacity === '' ? '制限なし' : x.capacity + '人') + '(応募 ' + x.applied + '人)'));
+    body.lastChild.style.whiteSpace = 'pre-wrap';
+    const tg = el('div');
+    tg.appendChild(el('span', 'chip ' + (x.status === '承認待ち' ? 'wait' : x.status === '受付中' ? 'ok' : ''), x.status));
+    if (x.group) tg.appendChild(el('span', 'chip grp', '📁 ' + x.group));
+    if (x.repeat) tg.appendChild(el('span', 'chip rep', '🔁 回数型' + (x.maxTimes ? '(' + x.maxTimes + '回まで)' : '')));
+    if (x.category) tg.appendChild(el('span', 'chip cat', x.category));
+    (x.themes || []).forEach(t => tg.appendChild(el('span', 'chip th', t)));
+    body.appendChild(tg);
+    row.appendChild(body);
+    c.appendChild(row);
+    if (x.desc) c.appendChild(el('div', 'comment', x.desc));
+    const acts = el('div', 'acts');
+    // 並び:修正・承認(承認を右はしに)
+    const ed = el('button', 'sub', '修正'); ed.onclick = () => openEvent(x.id);
+    acts.appendChild(ed);
+    if (x.status === '承認待ち') {
+      const ok = el('button', '', '承認して公開'); ok.onclick = () => approveEvent(x.id, ok);
+      acts.appendChild(ok);
+    }
+    c.appendChild(acts);
+    return c;
+  }
 
   // ===== 承認・差し戻し =====
   async function approve(id, btn) {
     btn.disabled = true;
     try { await api({ action: 'approve', id: id }); render(); }
-    catch (e) { btn.disabled = false; if (!handleErr(e)) uiAlert(e.message); }
+    catch (e) { btn.disabled = false; if (!handleErr(e)) uiAlert(e.message, 'caution'); }
   }
   async function doReturn(id, reason, btn) {
-    if (!reason.trim()) { uiAlert('差し戻しの理由を入力してください。'); return; }
+    if (!reason.trim()) { uiAlert('理由を入力してください\n差し戻しの理由が空です。', 'caution'); return; }
     btn.disabled = true;
     try { await api({ action: 'return', id: id, reason: reason }); render(); }
-    catch (e) { btn.disabled = false; if (!handleErr(e)) uiAlert(e.message); }
+    catch (e) { btn.disabled = false; if (!handleErr(e)) uiAlert(e.message, 'caution'); }
   }
   async function approveAll() {
     const ids = current.map(x => x.id);
-    if (!await uiConfirm('表示中の評価 ' + ids.length + '件を、まとめて承認しますか?')) return;
+    if (!await uiConfirm('まとめて承認しますか?\n表示中の評価 ' + ids.length + '件を承認します。')) return;
     $('bulk').classList.add('hidden');
     let ng = 0;
-    try { ng = (await api({ action: 'approveMany', ids: ids })).ng || 0; }   // 1回でまとめて承認
-    catch (e) { if (handleErr(e)) return; uiAlert(e.message); }
-    if (ng) uiAlert(ng + '件は承認できませんでした(すでに処理済みなど)。');
+    try { ng = (await api({ action: 'approveMany', ids: ids })).ng || 0; }   // 1回でまとめて承認(パートナーへのお知らせも1つにまとまる)
+    catch (e) { if (handleErr(e)) return; uiAlert(e.message, 'caution'); }
+    if (ng) uiAlert('承認できない評価がありました\n' + ng + '件は承認できませんでした(すでに処理済みなど)。', 'caution');
     render();
+  }
+  async function approveEvent(id, btn) {
+    if (!await uiConfirm('イベントを公開しますか?\n' + id + ' を「受付中」にして、メンバーのマイページに公開します。')) return;
+    btn.disabled = true;
+    try { await api({ action: 'eventApprove', id: id }); render(); }
+    catch (e) { btn.disabled = false; if (!handleErr(e)) uiAlert(e.message, 'caution'); }
   }
 
   // ===== 評価の修正 =====
@@ -585,7 +768,7 @@
       $('rReasonBox').classList.toggle('hidden', r.status !== '差し戻し');
       $('rErr').textContent = '';
       $('rForm').classList.remove('hidden');
-    } catch (e) { if (!handleErr(e)) uiAlert(e.message); }
+    } catch (e) { if (!handleErr(e)) uiAlert(e.message, 'caution'); }
   }
   function rTotal() {
     const on = Array.from(document.querySelectorAll('#rForm .cats input:checked'));
@@ -627,6 +810,17 @@
     i.onerror = () => { i.onerror = null; i.src = 'img/udamaru.png'; i.className = 'def'; };
     return i;
   }
+  function drawEvHead(e) {
+    const box = $('eHead'); box.innerHTML = '';
+    const h = el('div', 'r-ev'), m = el('div', 'r-evm');
+    m.appendChild(el('div', 't', e.name));
+    if (e.place) headLine(m, IC_PIN, e.place);
+    if (e.days) headLine(m, IC_CAL, e.days);
+    headLine(m, IC_ORG, '実施 : ' + (e.host || e.partnerId));
+    headLine(m, IC_OK, '状態 : ' + e.status, e.status === '承認待ち' ? 'wait' : (e.status === '終了' ? 'end' : ''));
+    h.appendChild(headImg(e.image)); h.appendChild(m); box.appendChild(h);
+    box.appendChild(el('div', 'item-id r-id', e.id));
+  }
   function drawRepHead(r) {
     const box = $('rInfo'); box.innerHTML = '';
     const ev = r.ev || {}, kid = r.kid || {};
@@ -656,6 +850,92 @@
     top.appendChild(ki); top.appendChild(main); k.appendChild(top); box.appendChild(k);
   }
 
+  // ===== イベントの修正 =====
+  let eCur = null, eImage = '';
+  function eSetImage(url) {
+    eImage = url || '';
+    $('ePrev').classList.toggle('hidden', !eImage); $('eDel').classList.toggle('hidden', !eImage);
+    if (eImage) $('ePrev').src = eImage;
+    $('eFile').value = '';
+  }
+  async function openEvent(id) {
+    try {
+      const e = await api({ action: 'eventGet', id: id });
+      eCur = e;
+      drawEvHead(e);
+      $('eStatus').value = e.status;
+      $('eName').value = e.name; $('eStart').value = e.start; $('eEnd').value = e.end;
+      $('eGroup').value = e.group || ''; $('eRepeat').checked = !!e.repeat; $('eMax').value = e.maxTimes || ''; $('eMaxBox').classList.toggle('hidden', !e.repeat);
+      $('eGroupList').innerHTML = ''; (e.groupList || []).forEach(g => { const o = document.createElement('option'); o.value = g; $('eGroupList').appendChild(o); });
+      $('ePlace').value = e.place; $('eAddress').value = e.address;
+      $('eFee').value = e.fee; $('eCap').value = e.capacity; $('eDesc').value = e.desc; $('eUrl').value = e.url || '';
+      const ps = $('ePartner'); ps.innerHTML = '';
+      e.partners.forEach(p => { const o = el('option', '', p.id + ' ' + p.name); o.value = p.id; ps.appendChild(o); });
+      ps.value = e.partnerId;
+      const cs = $('eCat'); cs.innerHTML = '<option value="">選んでください</option>';
+      e.categories.forEach(c => { const o = el('option', '', c); o.value = c; cs.appendChild(o); });
+      cs.value = e.category || '';
+      const picked = String(e.theme || '').split(/[、,，]/).map(t => t.trim());
+      const tb = $('eThemes'); tb.innerHTML = '';
+      e.themes.forEach(t => {
+        const l = el('label'); const c = el('input'); c.type = 'checkbox'; c.value = t; c.checked = picked.indexOf(t) >= 0;
+        l.appendChild(c); l.appendChild(document.createTextNode(t)); tb.appendChild(l);
+      });
+      const pb = $('ePts'); pb.innerHTML = '';
+      (e.catList && e.catList.length ? e.catList : CATS).forEach(c => {
+        const l = el('label'); const i = el('input'); i.type = 'radio'; i.name = 'ePt'; i.value = c.name;
+        i.checked = (e.cats || [])[0] === c.name;
+        l.appendChild(i); l.appendChild(document.createTextNode(c.name)); pb.appendChild(l);   // ポイントは実働時間×比率で決まるので、区分は名前だけ
+      });
+      const hs = $('eHours'); hs.innerHTML = '<option value="">選んでください</option>';
+      for (let h = 0.5; h <= 8; h += 0.5) { const o = el('option', '', h + '時間'); o.value = String(h); hs.appendChild(o); }
+      hs.value = e.hours ? String(Number(e.hours)) : '';
+      $('eRatio').value = String(e.ratio || 1); eCalc();
+      eSetImage(e.image || '');
+      $('eErr').textContent = '';
+      $('eForm').classList.remove('hidden');
+    } catch (err) { if (!handleErr(err)) uiAlert(err.message); }
+  }
+  function ePickImage() {
+    const f = $('eFile').files[0];
+    if (!f) return;
+    $('eSave').disabled = true;
+    const img = new Image();
+    img.onload = async () => {
+      const sc = Math.min(1, 800 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      try { eSetImage(await api({ action: 'upload', dataUrl: c.toDataURL('image/jpeg', 0.85), fileName: f.name })); }
+      catch (e) { if (!handleErr(e)) $('eErr').textContent = e.message; }
+      $('eSave').disabled = false;
+    };
+    img.onerror = () => { $('eErr').textContent = '画像を読み込めませんでした。'; $('eSave').disabled = false; };
+    img.src = URL.createObjectURL(f);
+  }
+  // 付与ポイント = 実働時間 × 比率(小数第1位まで)
+  function eCalc() {
+    const r = Number($('eRatio').value) || 1, h = Number($('eHours').value) || 0;
+    $('eRatioV').textContent = '×' + r.toFixed(1);
+    $('ePtV').textContent = h ? (Math.round(h * r * 10) / 10) + 'pt' : '―';
+  }
+  async function saveEvent() {
+    $('eErr').textContent = ''; $('eSave').disabled = true;
+    const data = {
+      id: eCur.id, status: $('eStatus').value, name: $('eName').value, partnerId: $('ePartner').value,
+      start: $('eStart').value, end: $('eEnd').value, place: $('ePlace').value, address: $('eAddress').value,
+      category: $('eCat').value, themes: Array.from(document.querySelectorAll('#eThemes input:checked')).map(c => c.value),
+      fee: $('eFee').value, capacity: $('eCap').value, desc: $('eDesc').value, url: $('eUrl').value, image: eImage,
+      cats: Array.from(document.querySelectorAll('#ePts input:checked')).map(c => c.value),
+      hours: $('eHours').value, ratio: $('eRatio').value,
+      group: $('eGroup').value, repeat: $('eRepeat').checked, maxTimes: $('eRepeat').checked ? $('eMax').value : '',
+    };
+    if (data.cats.length !== 1) { $('eErr').textContent = '活動区分を1つ選んでください。'; $('eSave').disabled = false; return; }
+    if (!data.hours) { $('eErr').textContent = '実働時間を選んでください。'; $('eSave').disabled = false; return; }
+    try { await api({ action: 'eventSave', event: data }); closeModal('eForm'); render(); }
+    catch (e) { if (!handleErr(e)) $('eErr').textContent = e.message; }
+    $('eSave').disabled = false;
+  }
 
   start();
 </script>

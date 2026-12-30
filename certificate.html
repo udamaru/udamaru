@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム Ver.1.0(基本システム) GitHub/certificate.html(2026-12-27 23:34) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/certificate.html(2026-12-29 15:15) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -144,6 +144,26 @@
   .sent-box button { width: 100%; margin: 12px 0 0; padding: 12px; border: none; border-radius: 22px; background: #17607a; color: #fff; font-size: 16px; font-weight: bold; }
   .sent-gif { margin: 8px 0 10px; overflow: hidden; border: 1px solid #e3e8ea; border-radius: 12px; background: #f9f9f9; }
   .sent-gif img { display: block; width: 100%; height: auto; }
+  /* グループ:見出しと中の活動を枠で囲む(日付は全部の行をつないだ1つのセル) */
+  tbody.grp tr.gh td { background: #e9f1f5; color: #0f4c62; font-weight: bold; border-top: 1.5px solid #17607a; }
+  tbody.grp tr.gh td.gname { border-left: 1.5px solid #17607a; }
+  tbody.grp tr.gh td.gsum { text-align: right; font-size: 8.5pt; font-weight: normal; }
+  tbody.grp td.gdate { border-left: 1.5px solid #17607a; border-bottom: 1.5px solid #17607a; font-size: 8.5pt; white-space: pre-line; color: #333; }
+  tbody.grp tr td:last-child { border-right: 1.5px solid #17607a; }
+  tbody.grp tr.gend td { border-bottom: 1.5px solid #17607a; }
+  tbody.grp + tbody.act td { padding-top: 3.5mm; }
+  /* メールを送ったときの画面:マイページの「確認メールを送りました」と同じ見た目 */
+  .sent-box { background: rgba(250,250,250,.97); border-radius: 30px; padding: 26px 18px 18px; max-width: 340px; }
+  .sent-box .ic { font-size: 40px; margin: 2px 0 12px; }
+  .sent-box .ttl { font-size: 17px; margin: 0 8px 10px; }
+  .sent-box .tx { font-size: 15px; line-height: 1.7; color: #444; }
+  .sent-gif { border: 1px solid #dcefed; background: #fff; margin: 12px 0 0; }
+  .sent-box button { margin-top: 8px; padding: 10px; border-radius: 12px; background: #e3f1ef; color: #3a3a3a; font-size: 14px; font-weight: normal; }
+  .sent-box .tx.spam { font-size: 12.5px; line-height: 1.6; color: #666; margin: 10px 4px 0; }
+  .cfm, .ui-box, .sent-box { max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow-y: auto; }   /* 画面より長いときは箱ごとスクロール */
+  .dlg-name { text-align: center; font-size: 17px; font-weight: bold; color: #222; margin: 0 0 4px; line-height: 1.5; }
+  .dlg-name:empty { display: none; }
+  .dlg-name span { font-size: 13px; font-weight: bold; color: #666; margin-left: 2px; }
 </style>
 </head>
 <body>
@@ -212,15 +232,17 @@
       const bg = document.createElement('div'); bg.className = 'sent-bg';
       const box = document.createElement('div'); box.className = 'sent-box';
       const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = '📩';
-      const t = document.createElement('div'); t.className = 'ttl'; t.textContent = 'PDFをお送りしました';
+      const t = document.createElement('div'); t.className = 'ttl'; t.textContent = '活動証明書を送りました';
+      const nmv = ($('name') && $('name').textContent.trim()) || '';
+      const nm = document.createElement('div'); nm.className = 'dlg-name'; if (nmv) { nm.textContent = nmv + ' '; const sp = document.createElement('span'); sp.textContent = 'さんの'; nm.appendChild(sp); }
       const p1 = document.createElement('p'); p1.className = 'tx';
-      if (mail) { p1.append('登録メールアドレス '); const b = document.createElement('b'); b.textContent = mail; p1.appendChild(b); p1.append(' 宛にPDFをお送りしました。'); }
-      else p1.textContent = '登録メールアドレス宛にPDFをお送りしました。';
-      const p2 = document.createElement('p'); p2.className = 'tx'; p2.textContent = 'しばらく経っても届かない場合は「迷惑メールフォルダ」をご確認いただくか、うだまる事務局までお問合せください。';
-      const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'OK';
+      if (mail) { p1.append('登録メールアドレス '); const b = document.createElement('b'); b.textContent = mail; p1.appendChild(b); p1.append(' 宛にPDFを送りました。'); }
+      else p1.textContent = '登録メールアドレス宛にPDFを送りました。';
+      const p2 = document.createElement('p'); p2.className = 'tx spam'; p2.textContent = 'しばらく経っても届かない場合は「迷惑メールフォルダ」をご確認いただくか、うだまる事務局までお問合せください。';
+      const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = '閉じる';
       ok.onclick = () => { bg.remove(); resolve(); };
       const gw = document.createElement('div'); gw.className = 'sent-gif'; const gi = document.createElement('img'); gi.src = 'img/check_mail.gif'; gi.alt = 'メールをチェックしてね'; gw.appendChild(gi);   // メールをチェックしてね
-      box.append(ic, t, p1, gw, p2, ok); bg.appendChild(box); document.body.appendChild(bg);
+      box.append(ic, nm, t, p1, gw, p2, ok); bg.appendChild(box); document.body.appendChild(bg);
     });
   }
   // 「◀︎ 戻る」:前のページへ(なければマイページ)
@@ -320,30 +342,60 @@
       table.appendChild(tb);
     }
     // 1つの活動を1かたまり(活動の行+コメントの行)にして、ページの途中で切れないようにする
-    d.items.forEach(x => {
-      const tb = el('tbody', 'act');
+    // グループごとに見出しを付けて、その下に活動を並べる(グループは最初の活動の日付の場所に)
+    // 1つの活動の行(活動の行+コメントの行)を作る。グループの中は日付の欄を作らない(グループで1つにまとめる)
+    const hasCm = (x) => !!(x.comment || (x.skills && x.skills.length));
+    function itemRows(x, inGroup) {
+      const rows = [];
       const tr = el('tr');
-      tr.appendChild(el('td', 'd', x.date));
-      tr.appendChild(el('td', 'ev', x.event));
+      if (!inGroup) tr.appendChild(el('td', 'd', x.date));
+      const evTd = el('td', 'ev');
+      evTd.appendChild(document.createTextNode(x.event + (inGroup && !x.multi && x.sd ? '(' + x.sd + ')' : '')));
+      tr.appendChild(evTd);
       tr.appendChild(el('td', 'org', x.host || '―'));
       const pt = el('td', 'pt');   // 活動区分と実働時間(実働時間のない前のイベントは「―」)
       const c = el('span', 'chip', x.kinds.length ? x.kinds.join('・') : '活動');
       c.appendChild(el('b', '', x.hours ? x.hours + '時間' : '―'));
       pt.appendChild(c);
       tr.appendChild(pt);
-      tb.appendChild(tr);
-      if (x.comment || (x.skills && x.skills.length)) {
-        const tr2 = el('tr', 'c'); tr2.appendChild(el('td'));
+      rows.push(tr);
+      if (hasCm(x)) {
+        const tr2 = el('tr', 'c');
+        if (!inGroup) tr2.appendChild(el('td'));
         const cell = el('td'); cell.colSpan = 3;
         const cm = el('div', 'cm');
-        if (x.comment) { cm.appendChild(el('span', 'lb', '主催者からのコメント')); cm.appendChild(document.createTextNode(x.comment)); }
+        if (x.comment) { cm.appendChild(el('span', 'lb', '主催者からのコメント')); cm.appendChild(document.createTextNode(x.comment)); cm.style.whiteSpace = 'pre-line'; }
         if (x.skills && x.skills.length) {
-          const s = el('div', 'skills', '関連する能力');
-          x.skills.forEach(n => s.appendChild(el('span', '', n)));
-          cm.appendChild(s);
+          const sk = el('div', 'skills', '関連する能力');
+          x.skills.forEach(n => sk.appendChild(el('span', '', n)));
+          cm.appendChild(sk);
         }
-        cell.appendChild(cm); tr2.appendChild(cell); tb.appendChild(tr2);
+        cell.appendChild(cm); tr2.appendChild(cell); rows.push(tr2);
       } else tr.classList.add('last');
+      return rows;
+    }
+    // グループは、最初の活動の日付の場所に、見出し+中の活動をまとめて1つの枠で出す
+    const placed = {};
+    d.items.forEach(x => {
+      if (!x.group) { const tb = el('tbody', 'act'); itemRows(x, false).forEach(r => tb.appendChild(r)); table.appendChild(tb); return; }
+      if (placed[x.group]) return;
+      placed[x.group] = true;
+      const mem = d.items.filter(y => y.group === x.group);
+      const hsum = Math.round(mem.reduce((a, y) => a + (y.hours || 0), 0) * 10) / 10;
+      const tb = el('tbody', 'act grp');
+      // 見出し:「■ グループ名」と合計時間
+      const htr = el('tr', 'gh');
+      const hc = el('td', 'gname'); hc.colSpan = 3; hc.textContent = '■ ' + x.group; htr.appendChild(hc);
+      htr.appendChild(el('td', 'gsum', hsum ? '計 ' + hsum + '時間' : ''));
+      tb.appendChild(htr);
+      // 中の活動:日付の欄は、全部の行をつないだ1つのセルにグループの期間を出す
+      const rows = [];
+      mem.forEach(y => itemRows(y, true).forEach(r => rows.push(r)));
+      const dc = el('td', 'd gdate', ((d.groupDays || {})[x.group] || '').replace('〜', '〜\n'));
+      dc.rowSpan = rows.length;
+      rows[0].insertBefore(dc, rows[0].firstChild);
+      rows[rows.length - 1].classList.add('gend');
+      rows.forEach(r => tb.appendChild(r));
       table.appendChild(tb);
     });
     $('msg').classList.add('hidden');
