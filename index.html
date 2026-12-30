@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/index.html(2026-12-30 18:32) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/index.html(2026-12-30 23:45) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -426,6 +426,21 @@
   .cfm-name span { font-size: 13px; font-weight: normal; color: #555; }
   .dlg-name { text-align: center; font-size: 17px; font-weight: bold; color: #222; margin: 0 0 4px; line-height: 1.5; }
   .dlg-name span { font-size: 13px; font-weight: bold; color: #666; margin-left: 2px; }
+  .ct-type { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 10px; text-align: left; }
+  .ct-type label { display: flex; align-items: center; gap: 10px; border: 1.5px solid #c9dcd9; border-radius: 12px; padding: 11px 14px; font-size: 15px; font-weight: bold; color: #333; background: #fff; cursor: pointer; }
+  .ct-type label:has(input:checked) { border-color: #0e8c87; background: #eef8f6; color: #0e6e6a; }
+  .ct-type input { width: 20px; height: 20px; margin: 0; accent-color: #0e8c87; flex: none; }
+  .ct-who { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 6px; }
+  .ct-chip { border: 1.5px solid #0e8c87; background: #fff; color: #0e6e6a; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: bold; font-family: inherit; cursor: pointer; }
+  .ct-chip.pt { border-color: #1f5fa8; color: #1f5fa8; }
+  .ct-chip.ot { border-color: #9a9a9a; color: #666; }
+  .ct-chip.on { background: #0e8c87; color: #fff; }
+  .ct-chip.pt.on { background: #1f5fa8; color: #fff; }
+  .ct-chip.ot.on { background: #777; color: #fff; }
+  .ct-show { background: #f2f8f7; border-radius: 10px; padding: 10px 12px; font-size: 15px; color: #333; word-break: break-all; }
+  .ct-easy { background: #f7fbfa; border: 1px dashed #b9d9d5; border-radius: 12px; padding: 10px 12px; margin: 8px 0 4px; }
+  .ct-easy .lg-easy { margin-top: 8px; }
+  .ct-cnt { text-align: right; font-size: 12px; color: #888; margin-top: 2px; }
   html.appr body > *:not(header):not(nav):not(script) { visibility: hidden !important; }
 </style>
 </head>
@@ -504,6 +519,7 @@
     <button class="sub hidden" id="btnMailChange" onclick="openMailCard()">登録メールアドレスを変える</button>
     <button class="sub unlink" id="btnPersonal" onclick="makePersonal()">個人の利用に切り替える</button>
     <p class="note hidden" id="personalNote" style="text-align:center;margin:4px 0 20px">このメンバーは、このLINEだけで使っています(個人)</p>
+    <button class="sub unlink" id="btnLeave" onclick="openLeave()">休会・退会の手続き</button>
   </section>
 
   <!-- イベントをさがす -->
@@ -554,11 +570,63 @@
   </section>
 
   <!-- 登録・引き継ぎ -->
+  <!-- お問い合わせ(LINEのリッチメニューから ?contact=1) -->
+  <section id="contact" class="card hidden">
+    <div class="lgcard">
+      <h2 class="lg-title" style="text-align:center">お問い合わせ</h2>
+      <p class="note">うだまる事務局(Yui+)へのお問い合わせはこちらから送ってください。内容を確認して、<b>メールでお返事</b>します。</p>
+      <label class="f">どなたからのお問い合わせですか? <span class="req">必須</span></label>
+      <div id="ctType" class="ct-type">
+        <label><input type="radio" name="ctType" value="member" onchange="ctSetType(this.value)"><span>ユーザーの方</span></label>
+        <label><input type="radio" name="ctType" value="partner" onchange="ctSetType(this.value)"><span>パートナーの方</span></label>
+        <label><input type="radio" name="ctType" value="other" onchange="ctSetType(this.value)"><span>それ以外の方</span></label>
+      </div>
+      <div id="ctWho" class="ct-who"></div>
+      <div id="ctEasy" class="ct-easy hidden">
+        <p class="note" id="ctEasyNote" style="margin:0"></p>
+        <button class="lg-easy" id="ctEasyBtn" onclick="ctEasy()">🔘 かんたんログイン</button>
+        <div id="ctPForm" class="hidden" style="margin-top:12px">
+          <button class="lg-easy" id="ctPMailBtn" style="border-color:#1f5fa8;color:#1f5fa8;margin-top:0" onclick="$('ctPMail').classList.toggle('hidden')"><img class="lg-ic" src="img/icon_mail.png" alt="">登録メール認証でかんたんログイン</button>
+          <div id="ctPMail" class="hidden" style="margin-top:10px;text-align:left">
+            <p class="note" style="margin:0 0 6px"><b>登録メールアドレス</b> または <b>ログインID</b> を入力してください。登録メールアドレス宛に本人確認用のメールをお送りします。</p>
+            <input type="text" id="ctPMid" class="nocap" placeholder="登録メールアドレス または ログインID" autocomplete="username" autocapitalize="off">
+            <div id="ctPMErr" class="err"></div>
+            <button class="main" id="btnCtPM" onclick="ctPMailSend()">確認メールを送る</button>
+            <div id="ctPMWait" class="hidden okmsg" style="text-align:left"></div>
+          </div>
+          <div class="lg-or"><span>または</span></div>
+          <input type="text" id="ctPid" class="nocap" placeholder="ログインID または 登録メールアドレス" autocomplete="username" autocapitalize="off">
+          <input type="password" id="ctPpw" placeholder="パスワード" autocomplete="current-password" autocapitalize="off" style="margin-top:8px">
+          <div id="ctPErr" class="err"></div>
+          <button class="main" id="btnCtP" onclick="ctPartnerLogin()">ログイン</button>
+        </div>
+      </div>
+      <div id="ctForm" class="hidden">
+        <label class="f" for="ctName">お名前 <span class="req">必須</span></label>
+        <div id="ctNameShow" class="ct-show hidden"></div>
+        <input type="text" id="ctName" class="nocap" placeholder="宇陀 太郎" maxlength="40" autocomplete="name">
+        <label class="f" for="ctMail">お返事を送るメールアドレス <span class="req">必須</span></label>
+        <div id="ctMailShow" class="ct-show hidden"></div>
+        <input type="email" id="ctMail" class="nocap" placeholder="uda@example.com" maxlength="120" autocomplete="email">
+        <label class="f" for="ctBody">お問い合わせ内容 <span class="req">必須</span></label>
+        <textarea id="ctBody" class="dy" maxlength="1000" rows="7" style="min-height:150px" oninput="$('ctCnt').textContent=this.value.length"></textarea>
+        <div class="ct-cnt"><span id="ctCnt">0</span> / 1000</div>
+        <p class="note" style="color:#d32f2f;font-weight:bold;margin:4px 0 0">※パスワードや秘密の質問の答えは書かないでください。</p>
+        <div id="ctErr" class="err"></div>
+        <button class="main" id="btnCt" onclick="ctSend()">送信する</button>
+      </div>
+    </div>
+  </section>
+
   <section id="link" class="card hidden">
     <!-- 選ぶ画面:ファミリーの一覧/登録メールアドレス -->
     <div id="lkChoose" class="lgcard">
       <img class="lg-icon" src="img/udamaru_login.png" alt="">
       <h2 class="lg-title">うだまるログイン</h2>
+      <div id="pausedBox" class="hidden" style="margin:0 0 14px">
+        <div style="font-size:13px;font-weight:bold;color:#666;margin-bottom:6px">休会中のメンバー <span style="font-weight:normal;font-size:12px">(タップで復活)</span></div>
+        <div id="pausedList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      </div>
       <div id="famBox" class="hidden">
         <div id="famList"></div>
         <button class="main" id="btnFam" onclick="addFamily()" disabled>選んだメンバーを追加する</button>
@@ -646,7 +714,7 @@
         <label><input type="radio" name="rg" value="" checked><span>答えない</span></label>
       </div>
       <label class="agree"><input type="checkbox" id="rAgree">
-        <span>入力した内容は、Yui+がうだまるの運営(ポイントの記録、活動証明書、参加人数などの集計)にだけ使います。名前は、Yui+と参加したイベントの主催者だけが見ます。</span></label>
+        <span>入力した内容は、Yui+がうだまるの運営(ポイントの記録、活動証明書、参加人数などの集計)にだけ使います。名前は、Yui+と参加したイベントの主催者だけが見ます。退会したときは名前などの個人情報を消し、活動の記録は名前を伏せて残します。</span></label>
       <button class="main" id="btnReg" onclick="register()">登録する</button>
       <div id="regErr" class="err"></div>
       <button class="sub" onclick="linkMode('choose')">‹ もどる</button>
@@ -718,7 +786,7 @@
     return { t: DLG_TTL[kind] || 'お知らせ', b: s };
   }
   // 1行目が「○○ さんを/さんの/さんに…」のときは、名前の行(大きく)と小さい太字の「さんを」に分ける
-  const NAME_RE = /^(.+?) ?((?:さん|様)(?:を|の|に|で|として|は|が)|(?<=事務局)(?:に|へ|から))$/;
+  const NAME_RE = /^(.+?) ?((?:さん|様)(?:を|の|に|で|として|は|が)?|(?<=事務局)(?:に|へ|から))$/;
   function nameHead(msg) {
     const lines = String(msg == null ? '' : msg).split('\n'), m = NAME_RE.exec(lines[0]);
     if (!m || lines.length < 2) return null;
@@ -993,6 +1061,8 @@
       await liff.init({ liffId: LIFF_ID });
       if (!liff.isLoggedIn()) { liff.login(); return; }
       checkFriend();
+      // リッチメニューの「お問い合わせ」から来たとき(?contact=1)
+      if (urlParam('contact')) { $('loading').classList.add('hidden'); await contactPage(); return; }
 
       // パートナーのページの「LINEとつなぐ」から来たとき(?plink=…):このLINEをパートナーのお知らせ先にする
       const plink = urlParam('plink');
@@ -1067,6 +1137,7 @@
   }
 
   async function openChild(id) {
+    if (ctReturn) { ctReturn = false; await contactPage(); return; }   // お問い合わせの「かんたんログイン」から来たときは、お問い合わせに戻る
     currentId = id;
     renderTabs();
     const mem = detailMem[id];
@@ -1424,7 +1495,7 @@
   }
 
   // ===== 画面の切り替え =====
-  const VIEWS = ['page', 'events', 'evDetail', 'link'];
+  const VIEWS = ['page', 'events', 'evDetail', 'link', 'contact'];
   let curView = '', viewStack = [], viewBacking = false;   // 「◀︎ 戻る」のための、見た画面の順番
   function view(id) {
     if (!viewBacking && curView && curView !== id) { viewStack.push(curView); if (viewStack.length > 30) viewStack.shift(); }
@@ -1432,7 +1503,8 @@
     VIEWS.forEach(v => $(v).classList.toggle('hidden', v !== id));
     $('hdr').classList.toggle('hidden', id === 'link');                 // 追加の画面は緑の帯なし
     
-    $('nav').classList.toggle('hidden', id === 'link' || children.length === 0);
+    $('nav').classList.toggle('hidden', id === 'link' || id === 'contact' || children.length === 0);
+    $('hdr').textContent = id === 'contact' ? 'うだまる お問い合わせ' : 'うだまる マイページ';
     $('navMy').classList.toggle('on', id === 'page');
     $('navEv').classList.toggle('on', id === 'events' || id === 'evDetail');
     window.scrollTo(0, 0);
@@ -1849,6 +1921,99 @@
   }
 
   // 個人の利用に切り替える:このLINEにほかのメンバーがいないときだけ
+  // ===== 休会・退会の手続き =====
+  function openLeave() {
+    const name = childName();
+    const bg = el('div', 'cfm-bg'), box = el('div', 'cfm');
+    box.appendChild(markImg('question'));
+    const nh = nameHead(name + ' さんの\n休会・退会の手続き'); if (nh) box.appendChild(nh.el);
+    const t = el('p', 'cfm-msg', nh ? nh.rest : '休会・退会の手続き'); t.style.textAlign = 'center'; box.appendChild(t);
+    const close = () => bg.remove();
+    const card = (ttl, txt, col, fn) => {
+      const c = el('button'); c.type = 'button';
+      c.style.cssText = 'display:block;width:100%;text-align:left;border:1.5px solid ' + col + ';background:#fff;border-radius:14px;padding:12px 14px;margin:0 0 10px;font-family:inherit;cursor:pointer';
+      const h = el('div', '', ttl); h.style.cssText = 'font-weight:bold;font-size:16px;color:' + col;
+      const d = el('div', '', txt); d.style.cssText = 'font-size:13px;color:#555;line-height:1.6;margin-top:4px;white-space:pre-line;word-break:normal;overflow-wrap:anywhere';
+      c.append(h, d); c.onclick = () => { close(); fn(); }; return c;
+    };
+    box.appendChild(card('休会する(しばらくお休み)', '・ポイントと活動の記録はそのまま残ります\n・休会中は、マイページ・応募・会員証が使えません\n・「＋」から、いつでも復活できます', '#0e8c87', pauseMe));
+    box.appendChild(card('退会する(うだまるをやめる)', '・退会すると、これまで貯めていただいたポイント・評価・日記も一緒に消えてしまいます。(元に戻せません)\n・手続きには、パスワードが必要です', '#d32f2f', withdrawMe));
+    const row = el('div', 'cfm-btns'); const no = el('button', 'cfm-btn', 'やめる'); no.onclick = close; row.appendChild(no); box.appendChild(row);
+    bg.onclick = (e) => { if (e.target === bg) close(); };
+    bg.appendChild(box); document.body.appendChild(bg);
+  }
+  async function afterLeave(data) {
+    children = data.children || []; family = data.family || [];
+    Object.keys(detailMem).forEach(k => { if (!children.some(c => c.id === k)) delete detailMem[k]; });
+    if (children.length) { await openChild(children[0].id); view('page'); }
+    else showLink();
+  }
+  async function pauseMe() {
+    const name = childName(), id = currentId;
+    if (!await askConfirm(name + ' さんを\n休会にしますか?\n休会中は、マイページ・イベントへの応募・会員証が使えません。', '休会する', false,
+      '・応募中のイベントは取り消します\n・ポイントと活動の記録はそのままです\n・「＋」から、いつでも復活できます')) return;
+    try {
+      const data = await api({ action: 'pause', childId: id });
+      await askConfirm(name + ' さんを\n休会にしました', null, false, (data.canceled ? '応募中だったイベント ' + data.canceled + '件を取り消しました。\n' : '') + '復活するときは、「＋」から名前をタップしてください。', null, null, 'ok');
+      await afterLeave(data);
+    } catch (e) { await askConfirm('休会できませんでした', null, false, e.message); }
+  }
+  function withdrawMe() {
+    const name = childName(), id = currentId;
+    const bg = el('div', 'cfm-bg'), box = el('div', 'cfm');
+    box.appendChild(markImg('caution'));
+    const nh = nameHead(name + ' さん\n本当に退会しますか?'); if (nh) box.appendChild(nh.el);
+    const t = el('p', 'cfm-msg', nh ? nh.rest : '本当に退会しますか?'); t.style.textAlign = 'center'; box.appendChild(t);
+    box.appendChild(el('p', 'cfm-sub', '退会すると、これまで貯めていただいたポイントも一緒に消えてしまいます。'));
+    const agl = el('label'); agl.style.cssText = 'display:flex;gap:8px;align-items:flex-start;margin:4px 8px 12px;padding:10px;border:1.5px solid #d32f2f;border-radius:10px;background:#fff5f5;color:#d32f2f;font-weight:bold;font-size:14px;line-height:1.6;text-align:left;cursor:pointer';
+    const ag = el('input'); ag.type = 'checkbox'; ag.style.cssText = 'width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:#d32f2f';
+    agl.append(ag, el('span', '', '退会すると保有しているポイントがすべて消滅し、再登録後もポイント・会員証・振り返り日記など復元できないことに同意します。')); box.appendChild(agl);
+    const lb = el('p', 'cfm-sub', '🔑 本人確認のため、このメンバーのパスワードを入れてください'); lb.style.fontWeight = 'bold'; lb.style.color = '#333'; box.appendChild(lb);
+    const pw = el('input'); pw.type = 'password'; pw.autocomplete = 'off'; pw.placeholder = 'パスワード';
+    pw.style.cssText = 'width:100%;box-sizing:border-box;font-size:16px;padding:11px 12px;border:1px solid #ccc;border-radius:10px;margin:0 0 6px';
+    box.appendChild(pw);
+    const er = el('p', 'cfm-sub'); er.style.color = '#d32f2f'; er.style.margin = '0 8px 8px'; box.appendChild(er);
+    const row = el('div', 'cfm-btns'); const no = el('button', 'cfm-btn', 'キャンセル'); const ok = el('button', 'cfm-btn danger', '退会する');
+    no.onclick = () => bg.remove();
+    ok.onclick = async () => {
+      er.textContent = '';
+      if (!ag.checked) { er.textContent = '同意のチェックを入れてください。'; return; }
+      if (!pw.value.trim()) { er.textContent = 'パスワードを入れてください。'; pw.focus(); return; }
+      ok.disabled = true;
+      try {
+        const data = await api({ action: 'withdraw', childId: id, password: pw.value, agree: true });
+        bg.remove();
+        await askConfirm(name + ' さんの\n退会の手続きが終わりました', null, false, '今までうだまるを使っていただき、ありがとうございました。', null, null, 'ok');
+        await afterLeave(data);
+      } catch (e) { er.textContent = e.message; ok.disabled = false; }
+    };
+    const sync = () => { ok.disabled = !ag.checked; ok.style.opacity = ag.checked ? '' : '.45'; }; ag.onchange = sync; sync();
+    row.append(no, ok); box.appendChild(row);
+    bg.appendChild(box); document.body.appendChild(bg); setTimeout(() => pw.focus(), 50);
+  }
+  // 「＋」の画面:このLINEの休会中のメンバーをグレーの丸で出す。タップで復活
+  function drawPaused(list) {
+    const box = $('pausedBox'), l = $('pausedList'); if (!box) return;
+    l.innerHTML = '';
+    (list || []).forEach(c => {
+      const b = el('button'); b.type = 'button';
+      b.style.cssText = 'border:1.5px dashed #b5b5b5;background:#f2f2f2;color:#888;border-radius:999px;padding:7px 14px;font-size:14px;font-family:inherit;cursor:pointer';
+      b.textContent = c.name + '(休会中)';
+      b.onclick = async () => {
+        if (!await askConfirm(c.name + ' さんを\n復活させますか?\nマイページ・応募・会員証が、また使えるようになります。', '復活する', false, '・休会のときに取り消した応募は戻りません')) return;
+        try {
+          const data = await api({ action: 'resume', childId: c.id });
+          children = data.children || []; family = data.family || [];
+          drawPaused(data.paused);
+          await openChild(c.id); view('page');
+          await askConfirm(c.name + ' さんが\n復活しました', null, false, 'おかえりなさい!', null, null, 'ok');
+        } catch (e) { await askConfirm('復活できませんでした', null, false, e.message); }
+      };
+      l.appendChild(b);
+    });
+    box.classList.toggle('hidden', !(list && list.length));
+  }
+
   async function makePersonal() {
     const name = childName();
     const others = children.filter(x => x.id !== currentId);
@@ -1970,6 +2135,7 @@
 
   async function showLink() {
     view('link');
+    api({ action: 'list' }, true).then(d => drawPaused(d.paused)).catch(() => {});   // 休会中のメンバー(グレーの丸)
     setTimeout(regResume, 0);
     const first = children.length === 0;
     $('btnBack').classList.toggle('hidden', first);
@@ -2506,6 +2672,125 @@
       $('linkErr').textContent = e.message;
     }
     $('btnLink').disabled = false;
+  }
+
+  // ===== お問い合わせ =====
+  // ① ユーザーの方/パートナーの方/それ以外の方 を選ぶ → ② ユーザー・パートナーは、つながっている人を選ぶ(いなければ🔘かんたんログイン)
+  let ctWho = { members: [], partners: [] }, ctSel = null, ctReturn = false, ctType = '';
+  async function contactPage() {
+    view('contact');
+    try { ctWho = await api({ action: 'contactInit' }); } catch (e) { ctWho = { members: [], partners: [] }; }
+    if (!ctType) ctType = ctWho.members.length ? 'member' : ctWho.partners.length ? 'partner' : '';
+    ctSetType(ctType, true);
+  }
+  function ctSetType(t, keep) {
+    ctType = t;
+    document.querySelectorAll('input[name=ctType]').forEach(r => { r.checked = r.value === t; });
+    if (!keep || (ctSel && ctSel.who !== t && !(t === 'member' && ctSel.who === 'other'))) ctSel = null;
+    if (t === 'other') ctSel = { who: 'other', id: '' };
+    else if (t === 'member' && !ctSel && ctWho.members.length === 1) { const m = ctWho.members[0]; ctSel = ctMemberSel(m); }
+    else if (t === 'partner' && !ctSel && ctWho.partners.length) ctSel = ctPartnerSel(ctWho.partners[ctWho.partners.length - 1]);
+    $('ctPForm').classList.add('hidden'); $('ctEasyBtn').classList.remove('hidden');
+    ctDraw();
+  }
+  const ctMemberSel = (m) => ({ who: 'member', id: m.id, name: m.name + ' さん', email: m.email });
+  const ctPartnerSel = (p) => ({ who: 'partner', id: p.id, name: p.org + ' 様' + (p.person ? '(担当 ' + p.person + ' 様)' : ''), email: p.email });
+  function ctDraw() {
+    const box = $('ctWho'); box.innerHTML = '';
+    const add = (label, cls, sel) => {
+      const b = el('button', 'ct-chip ' + cls, label); b.type = 'button';
+      if (ctSel && ctSel.who === sel.who && ctSel.id === sel.id) b.classList.add('on');
+      b.onclick = () => { ctSel = sel; ctDraw(); };
+      box.appendChild(b);
+    };
+    let easy = false;
+    if (ctType === 'member') {
+      ctWho.members.forEach(m => add(m.name + ' さん', '', ctMemberSel(m)));
+      if (ctWho.members.length) add('その他', 'ot', { who: 'other', id: '' });
+      easy = !ctWho.members.length;
+      $('ctEasyNote').textContent = '登録メール認証か、うだまるID(または登録メールアドレス)とパスワードでログインすると、名前とメールアドレスが自動で入ります。';
+    } else if (ctType === 'partner') {
+      ctWho.partners.forEach(p => add(p.org + ' 様', 'pt', ctPartnerSel(p)));
+      easy = !ctWho.partners.length;
+      $('ctEasyNote').textContent = '登録メール認証か、ログインIDとパスワードでログインすると、団体名とメールアドレスが自動で入ります。';
+    }
+    box.classList.toggle('hidden', !box.children.length);
+    $('ctEasy').classList.toggle('hidden', !easy);
+    $('ctForm').classList.toggle('hidden', !ctSel);
+    if (!ctSel) return;
+    const other = ctSel.who === 'other';
+    $('ctNameShow').classList.toggle('hidden', other); $('ctName').classList.toggle('hidden', !other);
+    $('ctNameShow').textContent = other ? '' : ctSel.name;
+    const known = !other && !!ctSel.email;
+    $('ctMailShow').classList.toggle('hidden', !known); $('ctMail').classList.toggle('hidden', known);
+    $('ctMailShow').textContent = known ? ctSel.email : '';
+  }
+  // 🔘 かんたんログイン:ユーザーはいつものログイン画面へ、パートナーはその場でログインID・パスワード
+  function ctEasy() {
+    if (ctType === 'member') ctMemberLogin();
+    else { $('ctPForm').classList.remove('hidden'); $('ctEasyBtn').classList.add('hidden'); }
+  }
+  // パートナー:登録メール認証(確認メールのリンクを開くと、ここに自動で入る)
+  let ctPTimer = null;
+  async function ctPMailSend() {
+    $('ctPMErr').textContent = '';
+    if (!$('ctPMid').value.trim()) { $('ctPMErr').textContent = '登録メールアドレスまたはログインIDを入力してください。'; return; }
+    $('btnCtPM').disabled = true;
+    try {
+      const r = await api({ action: 'contactPMail', loginId: $('ctPMid').value });
+      $('btnCtPM').classList.add('hidden'); $('ctPMid').disabled = true;
+      const w = $('ctPMWait'); w.classList.remove('hidden');
+      w.style.fontSize = '14px'; w.textContent = '📩 登録メールアドレス ' + (r.mail || '') + ' 宛に確認メールを送りました。メールのリンクを開いて承認すると、ここに自動で名前とメールアドレスが入ります(30分以内)。';
+      clearInterval(ctPTimer);
+      const start = Date.now();
+      ctPTimer = setInterval(async () => {
+        if (Date.now() - start > 31 * 60000) { clearInterval(ctPTimer); w.textContent = '確認メールの有効期限が切れました。もう一度お試しください。'; ctPMReset(); return; }
+        try {
+          const p = await api({ action: 'contactPPoll', wait: r.wait }, true);
+          if (p.expired) { clearInterval(ctPTimer); w.textContent = '確認メールの有効期限が切れました。もう一度お試しください。'; ctPMReset(); return; }
+          if (p.done) {
+            clearInterval(ctPTimer); ctWho = p;
+            const x = ctWho.partners.filter(q => q.id === p.pid)[0] || ctWho.partners[ctWho.partners.length - 1];
+            if (x) ctSel = ctPartnerSel(x);
+            w.classList.add('hidden'); ctPMReset(); $('ctPForm').classList.add('hidden'); ctDraw();
+          }
+        } catch (e) {}
+      }, 4000);
+    } catch (e) { $('ctPMErr').textContent = e.message; }
+    $('btnCtPM').disabled = false;
+  }
+  function ctPMReset() { $('btnCtPM').classList.remove('hidden'); $('ctPMid').disabled = false; }
+  // メンバー:いつものログインの画面へ(ログインできたら、お問い合わせに戻る)
+  function ctMemberLogin() { ctReturn = true; showLink(); }
+  // パートナー:ログインIDとパスワードで確かめる(パートナーのページにはログインしない)
+  async function ctPartnerLogin() {
+    $('ctPErr').textContent = ''; $('btnCtP').disabled = true;
+    try {
+      ctWho = await api({ action: 'contactLogin', loginId: $('ctPid').value, password: $('ctPpw').value });
+      $('ctPid').value = ''; $('ctPpw').value = '';
+      const p = ctWho.partners[ctWho.partners.length - 1];
+      if (p) ctSel = ctPartnerSel(p);
+      $('ctPForm').classList.add('hidden');
+      ctDraw();
+    } catch (e) { $('ctPErr').textContent = e.message; }
+    $('btnCtP').disabled = false;
+  }
+  async function ctSend() {
+    $('ctErr').textContent = '';
+    if (!ctSel) { $('ctErr').textContent = 'どなたからのお問い合わせか選んでください。'; return; }
+    const body = $('ctBody').value.trim();
+    if (!body) { $('ctErr').textContent = 'お問い合わせの内容を入れてください。'; $('ctBody').focus(); return; }
+    const req = { action: 'contactSend', who: ctSel.who, id: ctSel.id, body: body };
+    if (ctSel.who === 'other') req.name = $('ctName').value;
+    if (!ctSel.email) req.email = $('ctMail').value;
+    $('btnCt').disabled = true;
+    try {
+      const r = await api(req);
+      $('ctBody').value = ''; $('ctCnt').textContent = '0';
+      await askConfirm('お問い合わせを受け付けました', null, false, '受付番号 : ' + r.no + '\n内容を確認して、うだまる事務局からメールでお返事します。お返事まで数日かかることがあります。', null, null, 'ok');
+      try { if (liff.isInClient()) { liff.closeWindow(); } } catch (e) {}
+    } catch (e) { $('ctErr').textContent = e.message; }
+    $('btnCt').disabled = false;
   }
 
   // ===== 会員証(QR) =====

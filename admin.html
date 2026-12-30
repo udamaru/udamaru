@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/admin.html(2026-12-29 22:47) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/admin.html(2026-12-30 23:31) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -232,6 +232,7 @@
       <button id="tReports" onclick="setKind('reports')">評価</button>
       <button id="tEvents" onclick="setKind('events')">イベント</button>
       <button id="tMail" onclick="setKind('mail')">メール変更</button>
+      <button id="tContact" onclick="setKind('contact')">問い合わせ</button>
     </div>
     <div class="bar">
       <span id="updated"></span>
@@ -485,6 +486,7 @@
     const q = new URLSearchParams(location.search);
     if (q.get('tab') === 'events') kind = 'events';
     if (q.get('tab') === 'mail') kind = 'mail';
+    if (q.get('tab') === 'contact') kind = 'contact';
     const editId = q.get('edit');   // パートナーページの「この評価を修正」から開いたとき
     const key = q.get('k');
     if (key) {
@@ -530,13 +532,14 @@
     $('tReports').classList.toggle('on', kind === 'reports');
     $('tEvents').classList.toggle('on', kind === 'events');
     $('tMail').classList.toggle('on', kind === 'mail');
+    $('tContact').classList.toggle('on', kind === 'contact');
     $('bulk').classList.add('hidden');
     $('listErr').textContent = '';
     $('list').innerHTML = '<p class="empty">読み込み中…</p>';
     try {
       const status = page === 'done' ? 'done' : 'pending';
-      const d = await api({ action: kind, status: status });
-      current = kind === 'reports' ? d.reports : kind === 'mail' ? d.mail : d.events;
+      const d = await api({ action: kind === 'contact' ? 'contacts' : kind, status: status });
+      current = kind === 'reports' ? d.reports : kind === 'mail' ? d.mail : kind === 'contact' ? (page === 'done' ? [] : d.contacts) : d.events;
       const now = new Date();
       $('updated').textContent = '最終更新 ' + now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
       drawList();
@@ -553,8 +556,8 @@
     // 承認待ちのときは、0件でも「評価 0 件」「イベント 0 件」と出す(パートナーページの表示とそろえる)
     const cnt = (id, label, n) => { $(id).innerHTML = ''; $(id).appendChild(document.createTextNode(label + ' '));
       $(id).appendChild(el('span', 'cnt', String(n || 0))); $(id).appendChild(document.createTextNode(' 件')); };
-    if (page === 'pending') { cnt('tReports', '評価', c.reports); cnt('tEvents', 'イベント', c.events); cnt('tMail', 'メール変更', c.mail); }
-    else { set('tReports', '評価', 0); set('tEvents', 'イベント', 0); set('tMail', 'メール変更', 0); }
+    if (page === 'pending') { cnt('tReports', '評価', c.reports); cnt('tEvents', 'イベント', c.events); cnt('tMail', 'メール変更', c.mail); cnt('tContact', '問い合わせ', c.contact); }
+    else { set('tReports', '評価', 0); set('tEvents', 'イベント', 0); set('tMail', 'メール変更', 0); set('tContact', '問い合わせ', 0); }
     set('tPending', '承認待ち', (c.reports || 0) + (c.events || 0) + (c.mail || 0));
   }
 
@@ -588,15 +591,49 @@
     try { await api({ action: 'mailDo', no: x.no, ok: ok }); render(); }
     catch (e) { btn.disabled = false; if (!handleErr(e)) uiAlert(e.message, 'caution'); }
   }
+  // お問い合わせ(受付・対応中だけ出す。対応済みにすると一覧から消える)
+  function contactItem(x) {
+    const c = el('div', 'item');
+    const h = el('div', 'item-head');
+    const who = x.member ? x.member.replace(/^U\d+\s*/, '') + ' さん' : x.partner ? x.partner.replace(/^P\d+\s*/, '') + ' 様' : x.other + ' 様';
+    h.appendChild(el('div', 'item-title', who));
+    h.appendChild(el('div', 'item-id', x.no));
+    c.appendChild(h);
+    const tg = el('div');
+    tg.appendChild(el('span', 'chip ' + (x.status === '受付' ? 'ng' : 'wait'), x.status));
+    tg.appendChild(el('span', 'chip', x.member ? 'メンバー ' + x.member.split(' ')[0] : x.partner ? 'パートナー ' + x.partner.split(' ')[0] : '登録なし'));
+    c.appendChild(tg);
+    const meta = el('div', 'meta', '受付日時:' + x.at + '\nメールアドレス:' + x.email + (x.status === '対応中' && x.doneAt ? '\n対応中にした日時:' + x.doneAt : ''));
+    meta.style.whiteSpace = 'pre-wrap'; meta.style.wordBreak = 'break-all';
+    c.appendChild(meta);
+    const body = el('div', '', x.body);
+    body.style.cssText = 'white-space:pre-wrap;word-break:break-all;background:#f6f8f8;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.6';
+    c.appendChild(body);
+    const acts = el('div', 'acts');
+    ['受付', '対応中', '対応済み'].forEach(st => {
+      const b = el('button', st === x.status ? 'sub' : '', st);
+      if (st === x.status) b.disabled = true;
+      b.onclick = () => contactSet(x, st, b);
+      acts.appendChild(b);
+    });
+    c.appendChild(acts);
+    return c;
+  }
+  async function contactSet(x, st, btn) {
+    if (st === '対応済み' && !await uiConfirm(x.no + ' を\n対応済みにしますか?\n一覧から消えます(シートには残ります)。')) return;
+    btn.disabled = true;
+    try { await api({ action: 'contactSet', no: x.no, status: st }); render(); }
+    catch (e) { btn.disabled = false; if (!handleErr(e)) uiAlert(e.message, 'caution'); }
+  }
   function drawList() {
     const box = $('list');
     box.innerHTML = '';
     if (!current.length) {
-      box.appendChild(el('p', 'empty', page === 'pending' ? '承認待ちはありません。' : 'まだありません。'));
+      box.appendChild(el('p', 'empty', kind === 'contact' ? (page === 'pending' ? '受付中・対応中のお問い合わせはありません。' : '対応済みのお問い合わせは、シートの「お問い合わせ」で見られます。') : page === 'pending' ? '承認待ちはありません。' : 'まだありません。'));
       return;
     }
     if (kind === 'reports' && page === 'pending' && current.length > 1) $('bulk').classList.remove('hidden');
-    current.forEach(x => box.appendChild(kind === 'reports' ? reportItem(x) : kind === 'mail' ? mailItem(x) : eventItem(x)));
+    current.forEach(x => box.appendChild(kind === 'reports' ? reportItem(x) : kind === 'mail' ? mailItem(x) : kind === 'contact' ? contactItem(x) : eventItem(x)));
   }
 
   // 評価のカード:上にイベント(画像・名前・場所・日付・実施パートナー・提出日・承認日)、下にメンバー

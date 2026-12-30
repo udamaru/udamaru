@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/partner.html(2026-12-29 22:55) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/partner.html(2026-12-30 23:31) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -553,7 +553,7 @@
     <!-- Yui+(全権限ユーザー)でログインしているときだけ出す -->
     <div id="admCard" class="admcard hidden">
       <div class="adm-t">承認待ち</div>
-      <div class="adm-n">評価 <b id="admR">-</b> 件 ・ イベント <b id="admE">-</b> 件<span id="admMw" class="hidden"> ・ メール変更 <b id="admM">0</b> 件</span></div>
+      <div class="adm-n">評価 <b id="admR">-</b> 件 ・ イベント <b id="admE">-</b> 件<span id="admMw" class="hidden"> ・ メール変更 <b id="admM">0</b> 件</span> ・ 問い合わせ <b id="admC">0</b> 件</div>
       <div class="adm-q hidden" id="admQ"></div>
       <button id="btnAdm" onclick="openAdmin()">▶︎ 管理ページ</button>
     </div>
@@ -1347,7 +1347,7 @@
   async function loadAdminCounts() {
     try {
       const c = await api({ action: 'adminCounts' }, true); $('admR').textContent = c.reports; $('admE').textContent = c.events;
-      $('admM').textContent = c.mail || 0; $('admMw').classList.toggle('hidden', !c.mail);
+      $('admM').textContent = c.mail || 0; $('admC').textContent = c.contact || 0; $('admMw').classList.toggle('hidden', !c.mail);
       // LINE通知の今月の残り(上限がないとき・止めているときは、そう出す)
       const q = $('admQ'), l = c.line || {};
       q.classList.toggle('hidden', !l.mode);
