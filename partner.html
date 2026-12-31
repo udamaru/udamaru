@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/partner.html(2026-12-31 15:25) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/partner.html(2027-01-01 01:14) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -62,6 +62,11 @@
   .evbtn { display: flex; align-items: center; width: 100%; margin: 6px 0 0; padding: 11px 36px 11px 12px; background: #fff; color: #222; border: 1px solid #b8d1db; border-radius: 10px; font-size: 14px; font-weight: normal; text-align: left; position: relative; }
   .evbtn span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
   .evbtn::after { content: ''; position: absolute; right: 14px; top: 50%; width: 8px; height: 8px; border-right: 2px solid #17607a; border-bottom: 2px solid #17607a; transform: translateY(-70%) rotate(45deg); }
+  .evpick-s { padding: 8px 14px 10px; border-bottom: 1px solid #eef2f4; }
+  .evpick-s input { width: 100%; box-sizing: border-box; margin: 0; padding: 10px 12px; font-size: 15px; border: 1.5px solid #c9dbe2; border-radius: 10px; }
+  .evpick .evpick-fold { display: block; width: calc(100% - 28px); margin: 12px 14px 6px; padding: 10px 12px; text-align: left; font-size: 14px; font-weight: bold; color: #5f6b70; background: #f2f5f6; border: 0; border-radius: 10px; }
+  .evpick .evpick-more { display: block; width: calc(100% - 28px); margin: 8px 14px 14px; padding: 10px; text-align: center; font-size: 14px; font-weight: bold; color: #0f6787; background: #fff; border: 1.5px solid #a7c5d1; border-radius: 20px; }
+  .evpick-none { text-align: center; color: #888; font-size: 14px; padding: 20px 0; }
   .evpick { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }   /* 画面のまん中に出す(下だと選びにくい) */
   .evpick-box { background: #fff; width: 100%; max-width: 520px; max-height: min(72vh, calc(100dvh - 48px)); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 8px 28px rgba(0,0,0,.2); }
   .evpick-list { padding-bottom: 8px; }
@@ -1582,37 +1587,78 @@
     const close = () => bg.remove();
     x.onclick = close; bg.onclick = (e) => { if (e.target === bg) close(); };
     h.appendChild(t); h.appendChild(x); box.appendChild(h);
+    // 検索の欄(イベント名・団体名・日付・グループ名で絞り込み)
+    const sw = document.createElement('div'); sw.className = 'evpick-s';
+    const q = document.createElement('input'); q.type = 'search'; q.placeholder = '🔍 イベント名・団体名・日付でさがす'; q.autocomplete = 'off';
+    sw.appendChild(q); box.appendChild(sw);
     const list = document.createElement('div'); list.className = 'evpick-list';
-    let cur = null;
-    // 同じグループの活動は、見出しの下にまとめる(最初に出てくる場所に)
     const evOf = {}; events.forEach(e => { evOf[e.id] = e; });
-    const opts = [...sel.options], order = [], placedG = {};
-    opts.forEach(o => {
-      const g = (evOf[o.value] || {}).group;
-      if (!g) { order.push(o); return; }
-      if (placedG[g]) return;
-      placedG[g] = true;
-      order.push({ header: g });
-      opts.filter(x => (evOf[x.value] || {}).group === g).forEach(x => order.push(x));
-    });
-    let gBox = null;   // グループは枠でかこんで、見出しと中の活動がひと目でわかるように
-    order.forEach(o => {
-      if (o.header) {
-        gBox = document.createElement('div'); gBox.className = 'evpick-gb';
-        const gh = document.createElement('div'); gh.className = 'evpick-g'; gh.textContent = '📁 ' + o.header; gBox.appendChild(gh);
-        list.appendChild(gBox); return;
-      }
+    const opts = [...sel.options];
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    // 終わったイベント:最後の日が今日より前(承認待ちは「これから」に入れる)
+    const isPast = (o) => { const e = evOf[o.value]; return !!e && e.status !== '承認待ち' && e.endTs > 0 && e.endTs < today.getTime(); };
+    const textOf = (o) => { const e = evOf[o.value] || {}; return (o.textContent + ' ' + (e.host || '') + ' ' + (e.group || '') + ' ' + (e.date || '')).toLowerCase(); };
+    const PAST_STEP = 10;
+    let pastOpen = isPast(opts.filter(o => o.value === sel.value)[0] || { value: '' }), pastLimit = PAST_STEP, cur = null;
+    // 1つずつ(グループは見出しつきの箱で1つ)に分ける
+    const unitsOf = (arr) => {
+      const units = [], placedG = {};
+      arr.forEach(o => {
+        const g = (evOf[o.value] || {}).group;
+        if (!g) { units.push({ items: [o] }); return; }
+        if (placedG[g]) return;
+        placedG[g] = true;
+        units.push({ header: g, items: arr.filter(x => (evOf[x.value] || {}).group === g) });
+      });
+      return units;
+    };
+    const btnOf = (o, inG) => {
       const b = document.createElement('button'); b.type = 'button';
       const m = o.textContent.match(/^(.*?)\s*\(主催:(.*)\)$/);   // 「(主催:〇〇)」は2行目に小さく
       b.appendChild(document.createTextNode(m ? m[1] : o.textContent));
       if (m) { const sm = document.createElement('small'); sm.textContent = '主催 : ' + m[2]; b.appendChild(sm); }
-      const inG = !!(evOf[o.value] || {}).group;
       if (inG) b.classList.add('in-g');
       if (o.value === sel.value) { b.classList.add('on'); cur = b; }
       b.onclick = () => { close(); if (sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change')); } };
-      (inG && gBox ? gBox : list).appendChild(b);
-      if (!inG) gBox = null;
+      return b;
+    };
+    const putUnits = (units) => units.forEach(u => {
+      if (!u.header) { list.appendChild(btnOf(u.items[0], false)); return; }
+      const gBox = document.createElement('div'); gBox.className = 'evpick-gb';   // グループは枠でかこむ
+      const gh = document.createElement('div'); gh.className = 'evpick-g'; gh.textContent = '📁 ' + u.header; gBox.appendChild(gh);
+      u.items.forEach(o => gBox.appendChild(btnOf(o, true)));
+      list.appendChild(gBox);
     });
+    const draw = () => {
+      list.innerHTML = ''; cur = null;
+      const word = q.value.trim().toLowerCase();
+      const hit = word ? opts.filter(o => o.value !== ALL && textOf(o).indexOf(word) >= 0) : opts;
+      if (word) {   // さがしているときは、終わったものもまとめて全部出す
+        if (!hit.length) { const p = document.createElement('p'); p.className = 'evpick-none'; p.textContent = '見つかりませんでした。'; list.appendChild(p); return; }
+        putUnits(unitsOf(hit)); return;
+      }
+      const up = hit.filter(o => !isPast(o)), past = hit.filter(isPast);
+      putUnits(unitsOf(up));
+      if (!past.length) return;
+      const pu = unitsOf(past);
+      // 選んでいるイベントが終わったものの中にあるときは、そこまで見えるように
+      const curIdx = pu.findIndex(u => u.items.some(o => o.value === sel.value));
+      if (curIdx >= pastLimit) pastLimit = Math.ceil((curIdx + 1) / PAST_STEP) * PAST_STEP;
+      const fold = document.createElement('button'); fold.type = 'button'; fold.className = 'evpick-fold';
+      fold.textContent = (pastOpen ? '▼' : '▶') + ' 終わったイベント(' + past.length + '件)';
+      fold.onclick = () => { pastOpen = !pastOpen; draw(); };
+      list.appendChild(fold);
+      if (!pastOpen) return;
+      putUnits(pu.slice(0, pastLimit));
+      if (pu.length > pastLimit) {
+        const more = document.createElement('button'); more.type = 'button'; more.className = 'evpick-more';
+        more.textContent = 'もっと見る(あと' + (pu.length - pastLimit) + '件)';
+        more.onclick = () => { pastLimit += PAST_STEP; draw(); };
+        list.appendChild(more);
+      }
+    };
+    q.oninput = draw;
+    draw();
     box.appendChild(list); bg.appendChild(box); document.body.appendChild(bg);
     if (cur) cur.scrollIntoView({ block: 'center' });
   }

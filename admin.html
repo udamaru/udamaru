@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/admin.html(2026-12-31 15:25) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/admin.html(2027-01-01 01:05) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -501,6 +501,7 @@
   // ===== ログイン =====
   async function start() {
     const q = new URLSearchParams(location.search);
+    autoTab = !q.get('tab') && !q.get('edit');   // タブの指定がないときは、🔴のついた一番左のタブから開く
     if (q.get('tab') === 'events') kind = 'events';
     if (q.get('tab') === 'mail') kind = 'mail';
     if (q.get('tab') === 'contact') kind = 'contact';
@@ -541,7 +542,8 @@
 
   // ===== 一覧 =====
   function setPage(p) { page = p; render(); }
-  function setKind(k) { kind = k; render(); }
+  var autoTab = false;
+  function setKind(k) { kind = k; autoTab = false; render(); }
   function reload() { render(); }
 
   async function render() {
@@ -580,6 +582,14 @@
     else q.textContent = l.mode === 'off' ? 'LINE通知 : 停止中' : l.mode === 'paid' ? 'LINE通知 : 有料プラン(上限なし)' : l.mode === 'unlimited' ? 'LINE通知 : 上限なし' : '';
     const bdg = (id, n) => { const b = $(id).querySelector('.bdg'); if (!b) return; n = Number(n) || 0; b.textContent = n > 99 ? '99+' : String(n); b.classList.toggle('hidden', !(page === 'pending' && n > 0)); };
     bdg('tReports', c.reports); bdg('tEvents', c.events); bdg('tPartners', c.partners); bdg('tMail', c.mail); bdg('tContact', c.contact);
+    // 開いたとき:今のタブが0件で、ほかに🔴があれば、一番左の🔴のタブに切り替える(最初の1回だけ)
+    if (autoTab && page === 'pending') {
+      autoTab = false;
+      const order = [['reports', c.reports], ['events', c.events], ['partners', c.partners], ['mail', c.mail], ['contact', c.contact]];
+      const cur = order.filter(o => o[0] === kind)[0];
+      const pick = order.filter(o => Number(o[1]) > 0)[0];
+      if (pick && !(cur && Number(cur[1]) > 0) && pick[0] !== kind) { setTimeout(() => setKind(pick[0]), 0); }
+    }
     set('tPending', '承認待ち', (c.reports || 0) + (c.events || 0) + (c.mail || 0) + (c.partners || 0));
   }
 

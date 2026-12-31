@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/index.html(2026-12-31 15:25) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/index.html(2027-01-01 01:08) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -1334,6 +1334,7 @@
     return el('span', 'chip rep', t);
   }
   // グループ:いくつかの活動をまとめたカード(タップで中の活動を開く)
+  var grpShut = {};
   function groupCard(name, items) {
     const box = el('div', 'grp');
     const head = el('button', 'grp-h');
@@ -1346,11 +1347,13 @@
     const open = items.filter(x => x.isOpen).length, mine = items.filter(x => x.mine || x.attended).length;
     const sub = el('div', 'grp-s', items.length + '件の活動' + (open ? ' ・ 受付中 ' + open + '件' : '') + (mine ? ' ・ 応募/参加 ' + mine + '件' : ''));
     head.appendChild(sub);
-    const arrow = el('span', 'grp-a', '▼');
+    // 最初から開いておく(閉じたグループは、画面を描き直しても閉じたまま)
+    const shut = !!grpShut[name];
+    const arrow = el('span', 'grp-a', shut ? '▼' : '▲');
     head.appendChild(arrow);
-    const body = el('div', 'grp-b hidden');
+    const body = el('div', 'grp-b' + (shut ? ' hidden' : ''));
     items.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach(e => body.appendChild(eventCard(e)));
-    head.onclick = () => { const h = body.classList.toggle('hidden'); arrow.textContent = h ? '▼' : '▲'; };
+    head.onclick = () => { const h = body.classList.toggle('hidden'); grpShut[name] = h; arrow.textContent = h ? '▼' : '▲'; };
     box.append(head, body);
     return box;
   }
@@ -1793,7 +1796,8 @@
     }
     rows.appendChild(infoLine(ICON_CAL, d.days || d.period));
     rows.appendChild(el('div', 'hc-sep'));
-    rows.appendChild(infoLine(ICON_GROUP, '募集人数 : ' + (d.capacity === null ? '制限なし' : d.capacity + '人(応募 ' + d.applied + '人)')));
+    // 終わった(受付が終わった)イベントは「5人(応募締切)」
+    rows.appendChild(infoLine(ICON_GROUP, '募集人数 : ' + (d.capacity === null ? '制限なし' + (d.open === false ? '(応募締切)' : '') : d.capacity + '人' + (d.open === false ? '(応募締切)' : '(応募 ' + d.applied + '人)'))));
     rows.appendChild(infoLine(ICON_BAG, '費用 : ' + (d.fee || '無料')));
     if (d.url) {
       const u = infoLine(ICON_GLOBE, '詳細 : ');
