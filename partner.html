@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/partner.html(2026-12-31 15:16) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/partner.html(2026-12-31 15:25) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -175,6 +175,11 @@
   .cfm-copy + .cfm-btn { margin-top: 10px; }
   .dcard.focus { box-shadow: 0 0 0 3px #f4a300; transition: box-shadow .4s; }
   .cfm-btn { width: 100%; margin: 0; border: none; border-radius: 22px; background: #e4e4e4; color: #145a70; font-size: 16px; font-weight: bold; padding: 13px 0; }
+  .pgnav { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0 16px; padding-right: 56px; padding-left: 56px; }
+  .pgnav:empty { display: none; }
+  .pgnav button { width: auto; margin: 0; padding: 8px 14px; font-size: 13px; font-weight: bold; border-radius: 18px; background: #fff; color: #0f6787; border: 1.5px solid #a7c5d1; }
+  .pgnav button:disabled { opacity: .35; }
+  .pgnav span { font-size: 12px; color: #666; white-space: nowrap; }
   .admcard { background: #fff; border: 2px solid #17607a; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
   .adm-t { font-weight: bold; color: #0f4c62; font-size: 14px; flex: 1 1 100%; }
   .adm-n { flex: 1 1 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 6px 0 4px; }
@@ -1998,7 +2003,8 @@
     {
       box.innerHTML = '';
       // イベントごとに1枚のカード(見出し+日記)
-      const list = eventId === ALL ? events : events.filter(e => e.id === eventId);
+      const list0 = eventId === ALL ? events.filter(ev => res.diaries.some(d => (d.eventId || eventId) === ev.id)) : events.filter(e => e.id === eventId);
+      const PER = 10, list = diaryFocus ? list0 : pgSlice('dy', list0, PER, String(eventId));
       list.forEach(ev => {
         const ds = res.diaries.filter(d => (d.eventId || eventId) === ev.id);
         if (!ds.length && eventId === ALL) return;
@@ -2009,6 +2015,7 @@
         box.appendChild(g);
       });
       if (!box.children.length) box.appendChild(msg('まだ日記はありません。'));
+      else if (!diaryFocus) box.appendChild(pgNav('dy', list0.length, PER, () => drawDiaries(res, eventId), box));
       // お知らせの「日記の続きを読む」から来たときは、そのメンバーの日記まで動かして目立たせる
       if (diaryFocus) {
         const el = box.querySelector('.dcard[data-child="' + diaryFocus + '"]');
@@ -2016,6 +2023,29 @@
         if (el) { el.classList.add('focus'); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100); setTimeout(() => el.classList.remove('focus'), 4000); }
       }
     }
+  }
+
+  // ===== 件数が多いときのページ送り(◀ 前へ 1 / 3 次へ ▶) =====
+  // key ごとに今のページをおぼえる。sig(一覧の種類)が変わったら1ページ目に戻す
+  var PG = {};
+  function pgSlice(key, arr, per, sig) {
+    const st = PG[key] = PG[key] || { n: 0, sig: '' };
+    if (st.sig !== sig) { st.n = 0; st.sig = sig; }
+    const pages = Math.max(1, Math.ceil(arr.length / per));
+    if (st.n >= pages) st.n = pages - 1;
+    return arr.slice(st.n * per, st.n * per + per);
+  }
+  function pgNav(key, total, per, redraw, topEl) {
+    const pages = Math.ceil(total / per);
+    const wrap = document.createElement('div'); wrap.className = 'pgnav';
+    if (pages <= 1) return wrap;
+    const st = PG[key];
+    const go = (d) => { st.n = Math.min(pages - 1, Math.max(0, st.n + d)); redraw(); try { (topEl || wrap).scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} };
+    const prev = document.createElement('button'); prev.type = 'button'; prev.textContent = '◀ 前へ'; prev.disabled = st.n === 0; prev.onclick = () => go(-1);
+    const info = document.createElement('span'); info.textContent = (st.n + 1) + ' / ' + pages + ' ページ(全' + total + '件)';
+    const next = document.createElement('button'); next.type = 'button'; next.textContent = '次へ ▶'; next.disabled = st.n >= pages - 1; next.onclick = () => go(1);
+    wrap.append(prev, info, next);
+    return wrap;
   }
 
   // ===== 出欠 =====

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/admin.html(2026-12-31 15:07) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/admin.html(2026-12-31 15:25) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -46,6 +46,12 @@
   .itab.on .ic { background: #cfe8f1; border-color: #0f6787; }
   .itab.on .lb { color: #0f4c62; text-decoration: underline; text-underline-offset: 3px; }
   .itab .bdg { position: absolute; top: -7px; right: -9px; min-width: 22px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e05a6d; color: #fff; font-size: 12px; font-weight: bold; line-height: 20px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+  .lineq { display: block; font-size: 11px; color: #666; margin-top: 2px; } .lineq b { color: #0f4c62; font-size: 13px; margin: 0 1px; } .lineq.low b { color: #c0392b; }
+  .pgnav { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0 16px; padding-right: 56px; padding-left: 56px; }
+  .pgnav:empty { display: none; }
+  .pgnav button { width: auto; margin: 0; padding: 8px 14px; font-size: 13px; font-weight: bold; border-radius: 18px; background: #fff; color: #0f6787; border: 1.5px solid #a7c5d1; }
+  .pgnav button:disabled { opacity: .35; }
+  .pgnav span { font-size: 12px; color: #666; white-space: nowrap; }
   .tabs.sm { display: grid; grid-template-columns: repeat(3, 1fr); }
   .tabs.sm button { font-size: 13px; padding: 7px 6px; border-radius: 20px; }
   .bar { display: flex; justify-content: space-between; align-items: center; margin: 4px 2px 8px; font-size: 12px; color: #666; }
@@ -246,7 +252,7 @@
       <button id="tContact" class="itab" onclick="setKind('contact')"><span class="ic"><img src="img/adm_contact.png" alt=""><span class="bdg hidden"></span></span><span class="lb">問い合わせ</span></button>
     </div>
     <div class="bar">
-      <span id="updated"></span>
+      <span><span id="updated"></span><span id="lineQ" class="lineq"></span></span>
       <button class="sub" onclick="reload()">最新の情報に更新</button>
     </div>
     <div id="bulk" class="hidden" style="margin-bottom:10px">
@@ -567,6 +573,11 @@
   function badges(c) {
     const set = (id, label, n) => { $(id).innerHTML = ''; $(id).appendChild(document.createTextNode(label)); if (n) $(id).appendChild(el('span', 'badge', n)); };
     // 種類のタブ:右上の赤い数字(0件や承認済みでは出さない。100件以上は 99+)
+    // LINE通知の今月の残り(パートナーページと同じ出し方)
+    const q = $('lineQ'), l = c.line || {};
+    q.classList.toggle('low', l.mode === 'free' && l.left <= 20);
+    if (l.mode === 'free') { q.innerHTML = 'LINE通知上限まで あと<b></b>通'; q.querySelector('b').textContent = l.left; }
+    else q.textContent = l.mode === 'off' ? 'LINE通知 : 停止中' : l.mode === 'paid' ? 'LINE通知 : 有料プラン(上限なし)' : l.mode === 'unlimited' ? 'LINE通知 : 上限なし' : '';
     const bdg = (id, n) => { const b = $(id).querySelector('.bdg'); if (!b) return; n = Number(n) || 0; b.textContent = n > 99 ? '99+' : String(n); b.classList.toggle('hidden', !(page === 'pending' && n > 0)); };
     bdg('tReports', c.reports); bdg('tEvents', c.events); bdg('tPartners', c.partners); bdg('tMail', c.mail); bdg('tContact', c.contact);
     set('tPending', '承認待ち', (c.reports || 0) + (c.events || 0) + (c.mail || 0) + (c.partners || 0));
@@ -674,8 +685,33 @@
       return;
     }
     if (kind === 'reports' && page === 'pending' && current.length > 1) $('bulk').classList.remove('hidden');
-    current.forEach(x => box.appendChild(kind === 'reports' ? reportItem(x) : kind === 'mail' ? mailItem(x) : kind === 'contact' ? contactItem(x) : kind === 'partners' ? partnerItem(x) : eventItem(x)));
+    const PER = 20;
+    pgSlice('adm', current, PER, kind + '/' + page).forEach(x => box.appendChild(kind === 'reports' ? reportItem(x) : kind === 'mail' ? mailItem(x) : kind === 'contact' ? contactItem(x) : kind === 'partners' ? partnerItem(x) : eventItem(x)));
+    box.appendChild(pgNav('adm', current.length, PER, drawList, $('list')));
   }
+  // ===== 件数が多いときのページ送り(◀ 前へ 1 / 3 次へ ▶) =====
+  // key ごとに今のページをおぼえる。sig(一覧の種類)が変わったら1ページ目に戻す
+  var PG = {};
+  function pgSlice(key, arr, per, sig) {
+    const st = PG[key] = PG[key] || { n: 0, sig: '' };
+    if (st.sig !== sig) { st.n = 0; st.sig = sig; }
+    const pages = Math.max(1, Math.ceil(arr.length / per));
+    if (st.n >= pages) st.n = pages - 1;
+    return arr.slice(st.n * per, st.n * per + per);
+  }
+  function pgNav(key, total, per, redraw, topEl) {
+    const pages = Math.ceil(total / per);
+    const wrap = document.createElement('div'); wrap.className = 'pgnav';
+    if (pages <= 1) return wrap;
+    const st = PG[key];
+    const go = (d) => { st.n = Math.min(pages - 1, Math.max(0, st.n + d)); redraw(); try { (topEl || wrap).scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} };
+    const prev = document.createElement('button'); prev.type = 'button'; prev.textContent = '◀ 前へ'; prev.disabled = st.n === 0; prev.onclick = () => go(-1);
+    const info = document.createElement('span'); info.textContent = (st.n + 1) + ' / ' + pages + ' ページ(全' + total + '件)';
+    const next = document.createElement('button'); next.type = 'button'; next.textContent = '次へ ▶'; next.disabled = st.n >= pages - 1; next.onclick = () => go(1);
+    wrap.append(prev, info, next);
+    return wrap;
+  }
+
 
   // 評価のカード:上にイベント(画像・名前・場所・日付・実施パートナー・提出日・承認日)、下にメンバー
   const IC_PIN = '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';

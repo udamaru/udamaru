@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/index.html(2026-12-31 12:30) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/index.html(2026-12-31 15:25) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -426,6 +426,11 @@
   .cfm-name span { font-size: 13px; font-weight: normal; color: #555; }
   .dlg-name { text-align: center; font-size: 17px; font-weight: bold; color: #222; margin: 0 0 4px; line-height: 1.5; }
   .dlg-name span { font-size: 13px; font-weight: bold; color: #666; margin-left: 2px; }
+  .pgnav { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0 16px; padding-right: 56px; padding-left: 56px; }
+  .pgnav:empty { display: none; }
+  .pgnav button { width: auto; margin: 0; padding: 8px 14px; font-size: 13px; font-weight: bold; border-radius: 18px; background: #fff; color: #0f6787; border: 1.5px solid #a7c5d1; }
+  .pgnav button:disabled { opacity: .35; }
+  .pgnav span { font-size: 12px; color: #666; white-space: nowrap; }
   .ntf-pill { display: inline-flex; align-items: center; gap: 6px; background: #dfe8ee; color: #333; border: 0; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: bold; font-family: inherit; cursor: pointer; margin: 0 auto 10px; }
   .ntf-opt { display: flex; align-items: center; gap: 10px; border: 1.5px solid #c9dcd9; border-radius: 12px; padding: 11px 14px; margin: 0 4px 8px; font-size: 15px; font-weight: bold; color: #333; background: #fff; cursor: pointer; text-align: left; }
   .ntf-opt:has(input:checked) { border-color: #0e8c87; background: #eef8f6; color: #0e6e6a; }
@@ -1199,7 +1204,13 @@
       p.textContent = 'まだ記録がありません。地域の活動に参加して、うだまるを集めよう!';
       h.appendChild(p);
     }
-    d.history.forEach(x => h.appendChild(historyCard(x)));
+    const drawHist = () => {
+      h.innerHTML = '';
+      if (d.history.length === 0) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'まだ記録がありません。地域の活動に参加して、うだまるを集めよう!'; h.appendChild(p); return; }
+      pgSlice('hist', d.history, 10, String(currentId)).forEach(x => h.appendChild(historyCard(x)));
+      h.appendChild(pgNav('hist', d.history.length, 10, drawHist, $('histTitle')));
+    };
+    drawHist();
 
     renderApps(d.applications || []);
     if ($('page').classList.contains('hidden') && $('events').classList.contains('hidden') && $('evDetail').classList.contains('hidden') && $('link').classList.contains('hidden')) view('page');
@@ -1611,14 +1622,16 @@
       return;
     }
     // 同じグループの活動は、1枚のカードにまとめる(最初に出てくる場所に置く)
-    const groups = {}, placed = {};
+    const groups = {}, placed = {}, units = [];
     evs.forEach(e => { if (e.group) (groups[e.group] = groups[e.group] || []).push(e); });
     evs.forEach(e => {
-      if (!e.group) { list.appendChild(eventCard(e)); return; }
+      if (!e.group) { units.push(() => eventCard(e)); return; }
       if (placed[e.group]) return;
       placed[e.group] = true;
-      list.appendChild(groupCard(e.group, groups[e.group]));
+      units.push(() => groupCard(e.group, groups[e.group]));
     });
+    pgSlice('ev', units, 10, JSON.stringify(filt)).forEach(f => list.appendChild(f()));
+    list.appendChild(pgNav('ev', units.length, 10, drawEvents, list));
   }
   function updateFiltUi() {
     const n = filtCount(filt);
@@ -2681,6 +2694,29 @@
       $('linkErr').textContent = e.message;
     }
     $('btnLink').disabled = false;
+  }
+
+  // ===== 件数が多いときのページ送り(◀ 前へ 1 / 3 次へ ▶) =====
+  // key ごとに今のページをおぼえる。sig(一覧の種類)が変わったら1ページ目に戻す
+  var PG = {};
+  function pgSlice(key, arr, per, sig) {
+    const st = PG[key] = PG[key] || { n: 0, sig: '' };
+    if (st.sig !== sig) { st.n = 0; st.sig = sig; }
+    const pages = Math.max(1, Math.ceil(arr.length / per));
+    if (st.n >= pages) st.n = pages - 1;
+    return arr.slice(st.n * per, st.n * per + per);
+  }
+  function pgNav(key, total, per, redraw, topEl) {
+    const pages = Math.ceil(total / per);
+    const wrap = document.createElement('div'); wrap.className = 'pgnav';
+    if (pages <= 1) return wrap;
+    const st = PG[key];
+    const go = (d) => { st.n = Math.min(pages - 1, Math.max(0, st.n + d)); redraw(); try { (topEl || wrap).scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} };
+    const prev = document.createElement('button'); prev.type = 'button'; prev.textContent = '◀ 前へ'; prev.disabled = st.n === 0; prev.onclick = () => go(-1);
+    const info = document.createElement('span'); info.textContent = (st.n + 1) + ' / ' + pages + ' ページ(全' + total + '件)';
+    const next = document.createElement('button'); next.type = 'button'; next.textContent = '次へ ▶'; next.disabled = st.n >= pages - 1; next.onclick = () => go(1);
+    wrap.append(prev, info, next);
+    return wrap;
   }
 
   // ===== 🔔 お知らせ方法(LINE/メール) =====
