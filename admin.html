@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/admin.html(2026-12-30 23:31) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/admin.html(2026-12-31 14:52) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -37,6 +37,7 @@
   .tabs { display: flex; gap: 8px; margin-bottom: 8px; }
   .tabs button { margin: 0; padding: 10px 6px; background: #fff; color: #0f4c62; border: 1px solid #a7c5d1; font-weight: bold; }
   .tabs button.on { background: #0f4c62; color: #fff; border-color: #0f4c62; }
+  .tabs.sm { display: grid; grid-template-columns: repeat(3, 1fr); }
   .tabs.sm button { font-size: 13px; padding: 7px 6px; border-radius: 20px; }
   .bar { display: flex; justify-content: space-between; align-items: center; margin: 4px 2px 8px; font-size: 12px; color: #666; }
   .bar button { width: auto; margin: 0; padding: 6px 12px; font-size: 13px; }
@@ -170,8 +171,8 @@
   .r-evm .l.wait svg { fill: #e69500; }
   .r-evm .l.end svg { fill: #999; }
   .back { display: inline-block; margin: 2px 0 10px; color: #145a70; font-size: 14px; text-decoration: underline; }
-  #tReports .cnt, #tEvents .cnt { font-size: 18px; font-weight: bold; color: #e53935; }
-  #tReports.on .cnt, #tEvents.on .cnt { color: #ffd54f; }
+  .tabs.sm .cnt { font-size: 18px; font-weight: bold; color: #e53935; }
+  .tabs.sm button.on .cnt { color: #ffd54f; }
 
   /* Androidの文字サイズを大きくしているときも崩れにくくする */
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -231,6 +232,7 @@
     <div class="tabs sm">
       <button id="tReports" onclick="setKind('reports')">評価</button>
       <button id="tEvents" onclick="setKind('events')">イベント</button>
+      <button id="tPartners" onclick="setKind('partners')">パートナー</button>
       <button id="tMail" onclick="setKind('mail')">メール変更</button>
       <button id="tContact" onclick="setKind('contact')">問い合わせ</button>
     </div>
@@ -487,6 +489,7 @@
     if (q.get('tab') === 'events') kind = 'events';
     if (q.get('tab') === 'mail') kind = 'mail';
     if (q.get('tab') === 'contact') kind = 'contact';
+    if (q.get('tab') === 'partners') kind = 'partners';
     const editId = q.get('edit');   // パートナーページの「この評価を修正」から開いたとき
     const key = q.get('k');
     if (key) {
@@ -533,13 +536,14 @@
     $('tEvents').classList.toggle('on', kind === 'events');
     $('tMail').classList.toggle('on', kind === 'mail');
     $('tContact').classList.toggle('on', kind === 'contact');
+    $('tPartners').classList.toggle('on', kind === 'partners');
     $('bulk').classList.add('hidden');
     $('listErr').textContent = '';
     $('list').innerHTML = '<p class="empty">読み込み中…</p>';
     try {
       const status = page === 'done' ? 'done' : 'pending';
-      const d = await api({ action: kind === 'contact' ? 'contacts' : kind, status: status });
-      current = kind === 'reports' ? d.reports : kind === 'mail' ? d.mail : kind === 'contact' ? (page === 'done' ? [] : d.contacts) : d.events;
+      const d = await api({ action: kind === 'contact' ? 'contacts' : kind === 'partners' ? 'partnersPending' : kind, status: status });
+      current = kind === 'reports' ? d.reports : kind === 'mail' ? d.mail : kind === 'contact' ? (page === 'done' ? [] : d.contacts) : kind === 'partners' ? (page === 'done' ? [] : d.partners) : d.events;
       const now = new Date();
       $('updated').textContent = '最終更新 ' + now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
       drawList();
@@ -556,9 +560,9 @@
     // 承認待ちのときは、0件でも「評価 0 件」「イベント 0 件」と出す(パートナーページの表示とそろえる)
     const cnt = (id, label, n) => { $(id).innerHTML = ''; $(id).appendChild(document.createTextNode(label + ' '));
       $(id).appendChild(el('span', 'cnt', String(n || 0))); $(id).appendChild(document.createTextNode(' 件')); };
-    if (page === 'pending') { cnt('tReports', '評価', c.reports); cnt('tEvents', 'イベント', c.events); cnt('tMail', 'メール変更', c.mail); cnt('tContact', '問い合わせ', c.contact); }
-    else { set('tReports', '評価', 0); set('tEvents', 'イベント', 0); set('tMail', 'メール変更', 0); set('tContact', '問い合わせ', 0); }
-    set('tPending', '承認待ち', (c.reports || 0) + (c.events || 0) + (c.mail || 0));
+    if (page === 'pending') { cnt('tReports', '評価', c.reports); cnt('tEvents', 'イベント', c.events); cnt('tMail', 'メール変更', c.mail); cnt('tContact', '問い合わせ', c.contact); cnt('tPartners', 'パートナー', c.partners); }
+    else { set('tReports', '評価', 0); set('tEvents', 'イベント', 0); set('tMail', 'メール変更', 0); set('tContact', '問い合わせ', 0); set('tPartners', 'パートナー', 0); }
+    set('tPending', '承認待ち', (c.reports || 0) + (c.events || 0) + (c.mail || 0) + (c.partners || 0));
   }
 
   // メールアドレスの変更依頼
@@ -590,6 +594,36 @@
     btn.disabled = true;
     try { await api({ action: 'mailDo', no: x.no, ok: ok }); render(); }
     catch (e) { btn.disabled = false; if (!handleErr(e)) uiAlert(e.message, 'caution'); }
+  }
+  // パートナーの承認待ち:承認すると、ログインIDとパスワードが登録のメールアドレスに届く
+  function partnerItem(x) {
+    const c = el('div', 'item');
+    const h = el('div', 'item-head');
+    h.appendChild(el('div', 'item-title', x.org + ' 様'));
+    h.appendChild(el('div', 'item-id', x.id));
+    c.appendChild(h);
+    const tg = el('div'); tg.appendChild(el('span', 'chip wait', '承認待ち')); c.appendChild(tg);
+    const meta = el('div', 'meta', '担当:' + (x.person || '-') + '\n連絡先:' + (x.tel || '-') + '\nメールアドレス:' + (x.email || '(なし)') + '\nログインID:' + (x.loginId || '-') + (x.at ? '\n登録日:' + x.at : ''));
+    meta.style.whiteSpace = 'pre-wrap'; meta.style.wordBreak = 'break-all';
+    c.appendChild(meta);
+    c.appendChild(el('div', 'note', x.email ? '承認すると、ログインIDとパスワードが登録のメールアドレスに届きます。' : 'メールアドレスがないため、承認後の画面に出るログインIDとパスワードを直接伝えてください。'));
+    const acts = el('div', 'acts');
+    const ok = el('button', '', '承認する'); ok.onclick = () => partnerApprove(x, ok);
+    acts.appendChild(ok); c.appendChild(acts);
+    return c;
+  }
+  async function partnerApprove(x, btn) {
+    if (!await uiConfirm(x.org + ' 様を\n承認しますか?\n承認すると、パートナーページが使えるようになります。')) return;
+    btn.disabled = true;
+    try {
+      const r = await api({ action: 'partnerApprove', id: x.id });
+      if (r.creds && r.creds[1] && r.creds[1][1] !== '********') {
+        await uiAlert(r.msg + '\nログインID:' + r.creds[0][1] + '\nパスワード:' + r.creds[1][1] + '\n\n' + (r.warn || ''), 'ok');
+      } else {
+        await uiAlert(r.msg + '\n' + (r.sub || ''), 'ok');
+      }
+      render();
+    } catch (e) { btn.disabled = false; if (!handleErr(e)) uiAlert(e.message, 'caution'); }
   }
   // お問い合わせ(受付・対応中だけ出す。対応済みにすると一覧から消える)
   function contactItem(x) {
@@ -629,11 +663,11 @@
     const box = $('list');
     box.innerHTML = '';
     if (!current.length) {
-      box.appendChild(el('p', 'empty', kind === 'contact' ? (page === 'pending' ? '受付中・対応中のお問い合わせはありません。' : '対応済みのお問い合わせは、シートの「お問い合わせ」で見られます。') : page === 'pending' ? '承認待ちはありません。' : 'まだありません。'));
+      box.appendChild(el('p', 'empty', kind === 'partners' ? (page === 'pending' ? '承認待ちのパートナーはいません。' : '承認したパートナーは、シートの「パートナー」で見られます。') : kind === 'contact' ? (page === 'pending' ? '受付中・対応中のお問い合わせはありません。' : '対応済みのお問い合わせは、シートの「お問い合わせ」で見られます。') : page === 'pending' ? '承認待ちはありません。' : 'まだありません。'));
       return;
     }
     if (kind === 'reports' && page === 'pending' && current.length > 1) $('bulk').classList.remove('hidden');
-    current.forEach(x => box.appendChild(kind === 'reports' ? reportItem(x) : kind === 'mail' ? mailItem(x) : kind === 'contact' ? contactItem(x) : eventItem(x)));
+    current.forEach(x => box.appendChild(kind === 'reports' ? reportItem(x) : kind === 'mail' ? mailItem(x) : kind === 'contact' ? contactItem(x) : kind === 'partners' ? partnerItem(x) : eventItem(x)));
   }
 
   // 評価のカード:上にイベント(画像・名前・場所・日付・実施パートナー・提出日・承認日)、下にメンバー
