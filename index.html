@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/index.html(2026-12-30 23:45) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/index.html(2026-12-31 12:30) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -426,6 +426,12 @@
   .cfm-name span { font-size: 13px; font-weight: normal; color: #555; }
   .dlg-name { text-align: center; font-size: 17px; font-weight: bold; color: #222; margin: 0 0 4px; line-height: 1.5; }
   .dlg-name span { font-size: 13px; font-weight: bold; color: #666; margin-left: 2px; }
+  .ntf-pill { display: inline-flex; align-items: center; gap: 6px; background: #dfe8ee; color: #333; border: 0; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: bold; font-family: inherit; cursor: pointer; margin: 0 auto 10px; }
+  .ntf-opt { display: flex; align-items: center; gap: 10px; border: 1.5px solid #c9dcd9; border-radius: 12px; padding: 11px 14px; margin: 0 4px 8px; font-size: 15px; font-weight: bold; color: #333; background: #fff; cursor: pointer; text-align: left; }
+  .ntf-opt:has(input:checked) { border-color: #0e8c87; background: #eef8f6; color: #0e6e6a; }
+  .ntf-opt.off { opacity: .5; cursor: default; }
+  .ntf-opt input { width: 20px; height: 20px; margin: 0; accent-color: #0e8c87; flex: none; }
+  .ntf-opt small { display: block; font-weight: normal; color: #777; font-size: 12px; margin-top: 2px; }
   .ct-type { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 10px; text-align: left; }
   .ct-type label { display: flex; align-items: center; gap: 10px; border: 1.5px solid #c9dcd9; border-radius: 12px; padding: 11px 14px; font-size: 15px; font-weight: bold; color: #333; background: #fff; cursor: pointer; }
   .ct-type label:has(input:checked) { border-color: #0e8c87; background: #eef8f6; color: #0e6e6a; }
@@ -478,6 +484,7 @@
     <div id="tabs" class="tabs"></div>
 
     <div class="card center">
+      <button class="ntf-pill" id="btnNtf" onclick="openNtf()">🔔 お知らせ方法 : LINE</button><br>
       <div class="bubble" id="line"></div><br>
       <img id="chara" class="chara" src="img/udamaru.png" alt="うだまる">
       <div><span class="rank" id="rank"></span></div>
@@ -519,6 +526,7 @@
     <button class="sub hidden" id="btnMailChange" onclick="openMailCard()">登録メールアドレスを変える</button>
     <button class="sub unlink" id="btnPersonal" onclick="makePersonal()">個人の利用に切り替える</button>
     <p class="note hidden" id="personalNote" style="text-align:center;margin:4px 0 20px">このメンバーは、このLINEだけで使っています(個人)</p>
+    <button class="sub" id="btnContact" onclick="openContactMine()">✉️ お問い合わせ</button>
     <button class="sub unlink" id="btnLeave" onclick="openLeave()">休会・退会の手続き</button>
   </section>
 
@@ -575,7 +583,7 @@
     <div class="lgcard">
       <h2 class="lg-title" style="text-align:center">お問い合わせ</h2>
       <p class="note">うだまる事務局(Yui+)へのお問い合わせはこちらから送ってください。内容を確認して、<b>メールでお返事</b>します。</p>
-      <label class="f">どなたからのお問い合わせですか? <span class="req">必須</span></label>
+      <label class="f" id="ctTypeLbl">どなたからのお問い合わせですか? <span class="req">必須</span></label>
       <div id="ctType" class="ct-type">
         <label><input type="radio" name="ctType" value="member" onchange="ctSetType(this.value)"><span>ユーザーの方</span></label>
         <label><input type="radio" name="ctType" value="partner" onchange="ctSetType(this.value)"><span>パートナーの方</span></label>
@@ -1139,6 +1147,7 @@
   async function openChild(id) {
     if (ctReturn) { ctReturn = false; await contactPage(); return; }   // お問い合わせの「かんたんログイン」から来たときは、お問い合わせに戻る
     currentId = id;
+    $('btnNtf').textContent = '🔔 お知らせ方法 : ' + (ntfMem[id] || 'LINE'); loadNtf();
     renderTabs();
     const mem = detailMem[id];
     if (mem) renderDetail(mem);   // おぼえている内容をすぐ出す(待たない)
@@ -2674,13 +2683,57 @@
     $('btnLink').disabled = false;
   }
 
+  // ===== 🔔 お知らせ方法(LINE/メール) =====
+  var ntfState = null, ntfMem = {};
+  async function loadNtf() {
+    const id = currentId;
+    try { const st = await api({ action: 'notifyGet', childId: id }, true); ntfMem[id] = st.mode; if (id === currentId) { ntfState = st; $('btnNtf').textContent = '🔔 お知らせ方法 : ' + st.mode; } } catch (e) {}
+  }
+  async function openNtf() {
+    const id = currentId, name = childName();
+    let st = ntfState;
+    try { st = await api({ action: 'notifyGet', childId: id }); } catch (e) { if (!st) { askConfirm(e.message, null, false, '', null, null, 'caution'); return; } }
+    const bg = el('div', 'cfm-bg'), box = el('div', 'cfm');
+    const nh = nameHead(name + ' さんの\nお知らせの受け取り方'); if (nh) box.appendChild(nh.el);
+    const tt = el('p', 'cfm-msg', 'お知らせの受け取り方'); tt.style.textAlign = 'center'; tt.style.fontWeight = 'bold'; box.appendChild(tt);
+    box.appendChild(el('p', 'cfm-sub', 'ポイントがもらえたときなどのお知らせを、どちらで受け取るか選んでください。'));
+    const opt = (val, label, note, off) => {
+      const l = el('label', 'ntf-opt' + (off ? ' off' : ''));
+      const r = el('input'); r.type = 'radio'; r.name = 'ntfm'; r.value = val; r.checked = st.mode === val; r.disabled = !!off;
+      const sp = el('span', '', label); if (note) sp.appendChild(el('small', '', note));
+      l.append(r, sp); box.appendChild(l); return r;
+    };
+    opt('LINE', 'LINEで受け取る', '');
+    opt('メール', 'メールで受け取る', st.mailOk ? st.email : st.mailState === 'wait' ? 'メールアドレスの確認が済むと選べます' : 'メールアドレスを登録すると選べます', !st.mailOk);
+    const er = el('p', 'cfm-sub'); er.style.color = '#d32f2f'; box.appendChild(er);
+    const row = el('div', 'cfm-btns'); const no = el('button', 'cfm-btn', 'キャンセル'); const ok = el('button', 'cfm-btn go', '保存する');
+    no.onclick = () => bg.remove();
+    ok.onclick = async () => {
+      const r = box.querySelector('input[name=ntfm]:checked');
+      if (!r) { er.textContent = '受け取り方を選んでください。'; return; }
+      ok.disabled = true;
+      try {
+        ntfState = await api({ action: 'notifySet', childId: id, mode: r.value });
+        ntfMem[id] = ntfState.mode; $('btnNtf').textContent = '🔔 お知らせ方法 : ' + ntfState.mode;
+        bg.remove();
+      } catch (e) { er.textContent = e.message; ok.disabled = false; }
+    };
+    row.append(no, ok); box.appendChild(row);
+    bg.appendChild(box); document.body.appendChild(bg);
+  }
+
   // ===== お問い合わせ =====
   // ① ユーザーの方/パートナーの方/それ以外の方 を選ぶ → ② ユーザー・パートナーは、つながっている人を選ぶ(いなければ🔘かんたんログイン)
   let ctWho = { members: [], partners: [] }, ctSel = null, ctReturn = false, ctType = '';
+  let ctFromPage = false;
+  // マイページの「✉️ お問い合わせ」から:このメンバーで、名前とメールを自動で入れる
+  function openContactMine() { ctFromPage = true; ctType = 'member'; ctSel = null; contactPage(); }
   async function contactPage() {
     view('contact');
+    $('ctTypeLbl').classList.toggle('hidden', ctFromPage); $('ctType').classList.toggle('hidden', ctFromPage);
     try { ctWho = await api({ action: 'contactInit' }); } catch (e) { ctWho = { members: [], partners: [] }; }
     if (!ctType) ctType = ctWho.members.length ? 'member' : ctWho.partners.length ? 'partner' : '';
+    if (ctFromPage) { const m = ctWho.members.filter(x => x.id === currentId)[0]; if (m) ctSel = ctMemberSel(m); }
     ctSetType(ctType, true);
   }
   function ctSetType(t, keep) {
@@ -2788,7 +2841,8 @@
       const r = await api(req);
       $('ctBody').value = ''; $('ctCnt').textContent = '0';
       await askConfirm('お問い合わせを受け付けました', null, false, '受付番号 : ' + r.no + '\n内容を確認して、うだまる事務局からメールでお返事します。お返事まで数日かかることがあります。', null, null, 'ok');
-      try { if (liff.isInClient()) { liff.closeWindow(); } } catch (e) {}
+      if (ctFromPage) { ctFromPage = false; goBack(); }
+      else { try { if (liff.isInClient()) { liff.closeWindow(); } } catch (e) {} }
     } catch (e) { $('ctErr').textContent = e.message; }
     $('btnCt').disabled = false;
   }
