@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/partner.html(2026-12-31 13:26) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/partner.html(2026-12-31 15:16) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -177,7 +177,13 @@
   .cfm-btn { width: 100%; margin: 0; border: none; border-radius: 22px; background: #e4e4e4; color: #145a70; font-size: 16px; font-weight: bold; padding: 13px 0; }
   .admcard { background: #fff; border: 2px solid #17607a; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
   .adm-t { font-weight: bold; color: #0f4c62; font-size: 14px; flex: 1 1 100%; }
-  .adm-n { font-size: 14px; flex: 1; } .adm-n b { color: #c0392b; font-size: 18px; }
+  .adm-n { flex: 1 1 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 6px 0 4px; }
+  .admcard #btnAdm { margin-left: auto; }
+  .admcard .aic { margin: 0; padding: 0; background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; width: auto; font-family: inherit; }
+  .aic .ic { position: relative; width: 40px; height: 40px; border-radius: 12px; background: #fff; border: 1.5px solid #d6e7ee; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+  .aic .ic img { width: 26px; height: 26px; }
+  .aic .lb { font-size: 9px; font-weight: bold; color: #0f6787; white-space: nowrap; }
+  .aic .bdg { position: absolute; top: -6px; right: -8px; min-width: 18px; height: 17px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #e05a6d; color: #fff; font-size: 10.5px; font-weight: bold; line-height: 17px; text-align: center; box-shadow: 0 0 0 1.5px #fff; }
   .admcard button { width: auto; margin: 0; padding: 9px 14px; font-size: 14px; font-weight: bold; }
   /* LINE通知の残り:枠の右上、「承認待ち」と同じ高さ */
   .admcard { position: relative; }
@@ -553,7 +559,7 @@
     <!-- Yui+(全権限ユーザー)でログインしているときだけ出す -->
     <div id="admCard" class="admcard hidden">
       <div class="adm-t">承認待ち</div>
-      <div class="adm-n">評価 <b id="admR">-</b> 件 ・ イベント <b id="admE">-</b> 件 ・ パートナー <b id="admP">0</b> 件<span id="admMw" class="hidden"> ・ メール変更 <b id="admM">0</b> 件</span> ・ 問い合わせ <b id="admC">0</b> 件</div>
+      <div class="adm-n"><button type="button" class="aic" onclick="openAdmin(null, 'reports')"><span class="ic"><img src="img/adm_report.png" alt=""><b id="admR" class="bdg hidden">0</b></span><span class="lb">評価</span></button><button type="button" class="aic" onclick="openAdmin(null, 'events')"><span class="ic"><img src="img/adm_event.png" alt=""><b id="admE" class="bdg hidden">0</b></span><span class="lb">イベント</span></button><button type="button" class="aic" onclick="openAdmin(null, 'partners')"><span class="ic"><img src="img/adm_partner.png" alt=""><b id="admP" class="bdg hidden">0</b></span><span class="lb">パートナー</span></button><button type="button" class="aic" onclick="openAdmin(null, 'mail')"><span class="ic"><img src="img/adm_mail.png" alt=""><b id="admM" class="bdg hidden">0</b></span><span class="lb">メール変更</span></button><button type="button" class="aic" onclick="openAdmin(null, 'contact')"><span class="ic"><img src="img/adm_contact.png" alt=""><b id="admC" class="bdg hidden">0</b></span><span class="lb">問い合わせ</span></button></div>
       <div class="adm-q hidden" id="admQ"></div>
       <button id="btnAdm" onclick="openAdmin()">▶︎ 管理ページ</button>
     </div>
@@ -1381,8 +1387,11 @@
   // ===== Yui+:承認待ちの確認 =====
   async function loadAdminCounts() {
     try {
-      const c = await api({ action: 'adminCounts' }, true); $('admR').textContent = c.reports; $('admE').textContent = c.events;
-      $('admM').textContent = c.mail || 0; $('admC').textContent = c.contact || 0; $('admP').textContent = c.partners || 0; $('admMw').classList.toggle('hidden', !c.mail);
+      const c = await api({ action: 'adminCounts' }, true);
+      // アイコンの右上の赤い数字(0件は出さない・100件以上は 99+)
+      [['admR', c.reports], ['admE', c.events], ['admP', c.partners], ['admM', c.mail], ['admC', c.contact]].forEach(([id, n]) => {
+        n = Number(n) || 0; $(id).textContent = n > 99 ? '99+' : String(n); $(id).classList.toggle('hidden', n <= 0);
+      });
       // LINE通知の今月の残り(上限がないとき・止めているときは、そう出す)
       const q = $('admQ'), l = c.line || {};
       q.classList.toggle('hidden', !l.mode);
@@ -1391,10 +1400,10 @@
       else q.textContent = l.mode === 'off' ? 'LINE通知 : 停止中' : l.mode === 'paid' ? 'LINE通知 : 有料プラン(上限なし)' : l.mode === 'unlimited' ? 'LINE通知 : 上限なし' : '';
     } catch (e) {}
   }
-  async function openAdmin(editId) {
+  async function openAdmin(editId, tab) {
     // LINEの中のブラウザは新しい画面を開けないことがあるので、この画面のまま開く(左上の「<」で戻れる)
     $('btnAdm').disabled = true;
-    try { const r = await api({ action: 'adminLink' }); location.href = r.url + (typeof editId === 'string' ? '&edit=' + encodeURIComponent(editId) : ''); }
+    try { const r = await api({ action: 'adminLink' }); location.href = r.url + (typeof editId === 'string' ? '&edit=' + encodeURIComponent(editId) : '') + (tab ? '&tab=' + encodeURIComponent(tab) : ''); }
     catch (e) { uiAlert(e.message, 'caution'); }
     $('btnAdm').disabled = false;
   }

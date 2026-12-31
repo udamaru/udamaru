@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/admin.html(2026-12-31 14:52) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/admin.html(2026-12-31 15:07) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -37,6 +37,15 @@
   .tabs { display: flex; gap: 8px; margin-bottom: 8px; }
   .tabs button { margin: 0; padding: 10px 6px; background: #fff; color: #0f4c62; border: 1px solid #a7c5d1; font-weight: bold; }
   .tabs button.on { background: #0f4c62; color: #fff; border-color: #0f4c62; }
+  /* 種類のタブ:アイコン+右上に赤い数字 */
+  .itabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 4px 0 10px; }
+  .itab { margin: 0; padding: 0; background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; font-family: inherit; }
+  .itab .ic { position: relative; width: 58px; height: 58px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; border: 2px solid #d6e7ee; box-sizing: border-box; }
+  .itab .ic img { width: 38px; height: 38px; }
+  .itab .lb { font-size: 11.5px; font-weight: bold; color: #0f6787; white-space: nowrap; }
+  .itab.on .ic { background: #cfe8f1; border-color: #0f6787; }
+  .itab.on .lb { color: #0f4c62; text-decoration: underline; text-underline-offset: 3px; }
+  .itab .bdg { position: absolute; top: -7px; right: -9px; min-width: 22px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e05a6d; color: #fff; font-size: 12px; font-weight: bold; line-height: 20px; text-align: center; box-shadow: 0 0 0 2px #fff; }
   .tabs.sm { display: grid; grid-template-columns: repeat(3, 1fr); }
   .tabs.sm button { font-size: 13px; padding: 7px 6px; border-radius: 20px; }
   .bar { display: flex; justify-content: space-between; align-items: center; margin: 4px 2px 8px; font-size: 12px; color: #666; }
@@ -229,12 +238,12 @@
       <button id="tPending" onclick="setPage('pending')">承認待ち</button>
       <button id="tDone" onclick="setPage('done')">承認済み</button>
     </div>
-    <div class="tabs sm">
-      <button id="tReports" onclick="setKind('reports')">評価</button>
-      <button id="tEvents" onclick="setKind('events')">イベント</button>
-      <button id="tPartners" onclick="setKind('partners')">パートナー</button>
-      <button id="tMail" onclick="setKind('mail')">メール変更</button>
-      <button id="tContact" onclick="setKind('contact')">問い合わせ</button>
+    <div class="itabs">
+      <button id="tReports" class="itab" onclick="setKind('reports')"><span class="ic"><img src="img/adm_report.png" alt=""><span class="bdg hidden"></span></span><span class="lb">評価</span></button>
+      <button id="tEvents" class="itab" onclick="setKind('events')"><span class="ic"><img src="img/adm_event.png" alt=""><span class="bdg hidden"></span></span><span class="lb">イベント</span></button>
+      <button id="tPartners" class="itab" onclick="setKind('partners')"><span class="ic"><img src="img/adm_partner.png" alt=""><span class="bdg hidden"></span></span><span class="lb">パートナー</span></button>
+      <button id="tMail" class="itab" onclick="setKind('mail')"><span class="ic"><img src="img/adm_mail.png" alt=""><span class="bdg hidden"></span></span><span class="lb">メール変更</span></button>
+      <button id="tContact" class="itab" onclick="setKind('contact')"><span class="ic"><img src="img/adm_contact.png" alt=""><span class="bdg hidden"></span></span><span class="lb">問い合わせ</span></button>
     </div>
     <div class="bar">
       <span id="updated"></span>
@@ -557,11 +566,9 @@
   // 承認待ちの件数をタブに出す
   function badges(c) {
     const set = (id, label, n) => { $(id).innerHTML = ''; $(id).appendChild(document.createTextNode(label)); if (n) $(id).appendChild(el('span', 'badge', n)); };
-    // 承認待ちのときは、0件でも「評価 0 件」「イベント 0 件」と出す(パートナーページの表示とそろえる)
-    const cnt = (id, label, n) => { $(id).innerHTML = ''; $(id).appendChild(document.createTextNode(label + ' '));
-      $(id).appendChild(el('span', 'cnt', String(n || 0))); $(id).appendChild(document.createTextNode(' 件')); };
-    if (page === 'pending') { cnt('tReports', '評価', c.reports); cnt('tEvents', 'イベント', c.events); cnt('tMail', 'メール変更', c.mail); cnt('tContact', '問い合わせ', c.contact); cnt('tPartners', 'パートナー', c.partners); }
-    else { set('tReports', '評価', 0); set('tEvents', 'イベント', 0); set('tMail', 'メール変更', 0); set('tContact', '問い合わせ', 0); set('tPartners', 'パートナー', 0); }
+    // 種類のタブ:右上の赤い数字(0件や承認済みでは出さない。100件以上は 99+)
+    const bdg = (id, n) => { const b = $(id).querySelector('.bdg'); if (!b) return; n = Number(n) || 0; b.textContent = n > 99 ? '99+' : String(n); b.classList.toggle('hidden', !(page === 'pending' && n > 0)); };
+    bdg('tReports', c.reports); bdg('tEvents', c.events); bdg('tPartners', c.partners); bdg('tMail', c.mail); bdg('tContact', c.contact);
     set('tPending', '承認待ち', (c.reports || 0) + (c.events || 0) + (c.mail || 0) + (c.partners || 0));
   }
 
