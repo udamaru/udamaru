@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- うだまるシステム ver2.0.0(開発中) GitHub/partner.html(2027-01-01 01:14) -->
+<!-- うだまるシステム ver2.0.0(開発中) GitHub/partner.html(2027-01-01 12:25) -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -12,7 +12,7 @@
   header { background: #17607a; color: #fff; padding: 12px 16px; font-weight: bold; font-size: 17px; display: flex; align-items: center; gap: 12px; }
   /* 帯の右上の小さなバージョン表示 */
   header { position: relative; padding-top: 16px; }
-  header::after { content: 'うだまるシステム ver2.0.0'; position: absolute; top: 3px; right: 8px; font-size: 9px; font-weight: normal; letter-spacing: 0; opacity: .75; pointer-events: none; }
+  header::after { content: 'うだまるシステム(開発中) ver2.0.0'; position: absolute; top: 3px; right: 8px; font-size: 9px; font-weight: normal; letter-spacing: 0; opacity: .75; pointer-events: none; }
   header img { width: 46px; height: 46px; flex: none; }
   header small { display: block; font-weight: bold; font-size: 19px; margin-top: 1px; color: #fff; line-height: 1.3; }   /* 団体名(〇〇 様)を大きく */
   header small:empty { display: none; }
@@ -319,6 +319,16 @@
   body.fac #ptNew, body.fac #ptDiary, body.fac #admCard, body.fac #facCard, body.fac .ev-edit { display: none !important; }
   body.fac .ptabs { display: none !important; }
   body.fac #btnNotify, body.fac #btnPContact { display: none !important; }
+  /* スタッフ:管理ページ・Yui+自身の設定・お問い合わせは出さない */
+  body.staff #admCard, body.staff #btnNotify, body.staff #btnPContact { display: none !important; }
+  #staffBanner { display: none; background: #eef5fb; border: 1px solid #b9d3ea; border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; line-height: 1.6; }
+  body.staff #staffBanner { display: block; }
+  /* 編集スタッフ・閲覧スタッフ:活動の追加/修正・一時IDの発行は出さない。閲覧スタッフ:出欠・評価の入力も出さない */
+  body.st-edit #ptNew, body.st-edit .ev-edit, body.st-edit #facCard,
+  body.st-view #ptNew, body.st-view .ev-edit, body.st-view #facCard,
+  body.st-view #qrNote, body.st-view #btnScan, body.st-view #btnStop, body.st-view #btnPhoto, body.st-view #qNote, body.st-view #qRow, body.st-view #hits,
+  body.st-view #evalCard, body.st-view #btnSend, body.st-view #sendNote { display: none !important; }
+  #staffBanner b { color: #164a86; }
   .orgrow { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
   .orgrow h2 { margin: 0; align-self: stretch; }
   .orgrow .sama { font-size: 14px; font-weight: normal; color: #666; }
@@ -541,6 +551,7 @@
     <div id="forgotForm">
     <h2 id="fgTitle" class="fg-title">パスワードの再設定</h2>
     <p class="note fg-lead" id="fgLead"><b>登録メールアドレス</b> または <b>ログインID</b> を入力してください。登録メールアドレス宛に本人確認用のメールをお送りします。</p>
+    <p class="note hidden" id="fgStaff" style="margin-top:-4px">Yui+のスタッフの方も、スタッフの登録メールアドレス(またはログインID)で、かんたんログインできます。</p>
     <input type="text" id="fid" autocomplete="username" autocapitalize="off" placeholder="登録メールアドレス または ログインID" aria-label="登録メールアドレス または ログインID">
     <div id="forgotErr" class="err"></div>
     <button id="btnForgot" onclick="sendForgot()">確認メールを送る</button>
@@ -579,6 +590,7 @@
       <button id="ptDiary" onclick="setTab('diary')">振り返り日記</button>
     </div>
     <div class="card" id="evCard">
+      <div id="staffBanner"><b>スタッフのアカウントでログイン中</b><br><span id="staffName"></span><br><span id="staffRoleNote">入れた出欠・評価・一時IDには、あなたの名前(スタッフID)が残ります。</span></div>
       <div id="facBanner"><b>ファシリテーター(一時ID)でログイン中</b><br>進行役 : <span id="facName"></span> さん<br>使える期間 : <span id="facExp"></span><br>このイベントの「出欠をとる」と「評価してYui+に申請する」ができます。</div>
       <div class="orgrow"><button id="btnNotify" class="mini sub" onclick="openNotify()">🔔 お知らせ方法</button><h2 id="org"></h2></div>
       <label class="f" for="ev">実施イベント</label>
@@ -597,7 +609,7 @@
 
     <div class="card">
       <div class="h2row"><h2>① 出欠をとる</h2><span class="cnt" id="attCount"></span></div>
-      <p class="note">メンバーのLINEのマイページにある「会員証」のQRを、1人ずつ読み取ってください。</p>
+      <p class="note" id="qrNote">メンバーのLINEのマイページにある「会員証」のQRを、1人ずつ読み取ってください。</p>
       <button id="btnScan" onclick="startScan()">カメラで会員証を読む</button>
       <button id="btnStop" class="sub hidden" onclick="stopScan()">読み取りを終わる</button>
       <button id="btnPhoto" class="sub hidden" onclick="$('qrPhoto').click()">📷 写真を撮って読み取る</button>
@@ -605,8 +617,8 @@
       <div id="reader" class="hidden"></div>
       <div id="qrFile" class="hidden"></div>
       <div id="toast" class="toast hidden"></div>
-      <p class="note">受付完了した子が自動で並んで表示されます。当日、会員証を忘れた子はこちらよりID・名前で検索して追加してください。</p>
-      <div class="row">
+      <p class="note" id="qNote">受付完了した子が自動で並んで表示されます。当日、会員証を忘れた子はこちらよりID・名前で検索して追加してください。</p>
+      <div class="row" id="qRow">
         <input type="text" id="q" placeholder="U00001 / うだ">
         <button onclick="search()">探す</button>
       </div>
@@ -616,7 +628,7 @@
       <div class="plink"><a href="#" onclick="openPlist(); return false;">▶ 参加者リスト</a></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="evalCard">
       <h2>② 評価する</h2>
       <p class="note" id="childNote">上のメンバーを押すと、その人の評価の入力に移動します。</p>
       <div id="children"></div>
@@ -624,7 +636,7 @@
 
     <button id="btnSend" onclick="send()">Yui+に申請する</button>
     <div id="formErr" class="err"></div>
-    <p class="note">ポイントは<span style="color:#c0392b;font-weight:bold">すぐに加算・反映されません</span>。Yui+が申請内容を確認・承認してからポイントになります。</p>
+    <p class="note" id="sendNote">ポイントは<span style="color:#c0392b;font-weight:bold">すぐに加算・反映されません</span>。Yui+が申請内容を確認・承認してからポイントになります。</p>
 
     <!-- ファシリテーター(進行役)の一時ID:パートナーだけに出す -->
     <div class="card" id="facCard">
@@ -840,7 +852,7 @@
     setTimeout(() => ta.focus(), 50);
   }
   // ===== 設定 =====
-  const API_URL = 'https://script.google.com/macros/s/AKfycbyNZcHaWoFtZwqm-t-V7_mtML_leqfJB_VBHDaEg4cyrpheguGOBqXEFDhuPmXS4cEO7A/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxt7Q3GeDspqzPdmMYlcOB66nGV_2B4bxgSKay86gZZ1U985XAVaQ4Xje4OrwGmMPXYNw/exec';
 
   let token = '';
   let events = [];
@@ -1168,6 +1180,7 @@
   let fgMode = 'reset';   // reset:パスワードの再設定 / login:かんたんログイン
   function setFgMode(m) {
     fgMode = m;
+    $('fgStaff').classList.toggle('hidden', m !== 'login');
     $('fgTitle').innerHTML = m === 'login' ? '<img class="lg-ic" src="img/icon_mail.png" alt="">かんたんログイン' : 'パスワードの再設定';
   }
   // ===== ログインID・パスワード・メールが全部わからないとき =====
@@ -1446,17 +1459,27 @@
     myPid = res.partnerId || ''; allEvents = !!res.allEvents;
     facMode = !!res.facilitator;
     document.body.classList.toggle('fac', facMode);
+    const staff = res.staff || null;
+    document.body.classList.toggle('staff', !!staff);
+    document.body.classList.toggle('st-edit', !!staff && staff.roleKey === 'edit');
+    document.body.classList.toggle('st-view', !!staff && staff.roleKey !== 'admin' && staff.roleKey !== 'edit');
+    if (staff) {
+      $('staffName').textContent = staff.name + 'さん (' + staff.id + (staff.role ? '・' + staff.role : '') + ')';
+      $('staffRoleNote').textContent = staff.roleKey === 'admin' ? '入れた出欠・評価・一時IDには、あなたの名前(スタッフID)が残ります。'
+        : staff.roleKey === 'edit' ? '出欠・評価・振り返り日記ができます(活動の追加・修正と一時IDの発行はできません)。入れた出欠・評価には、あなたの名前が残ります。'
+        : '見るだけのアカウントです(出欠・評価の入力、活動の追加・修正、一時IDの発行はできません)。';
+    }
     $('org').textContent = res.orgName;
     ORG_NAME = res.orgName;
     const sama = document.createElement('small'); sama.className = 'sama'; sama.textContent = ' 様'; $('org').appendChild(sama);
-    setHeader(facMode ? res.facilitator.name : res.orgName, facMode ? 'さん' : '様', facMode ? 'ファシリテーター(一時ID)' : 'パートナーID : ' + (res.partnerId || ''));
+    setHeader(facMode ? res.facilitator.name : res.orgName, facMode ? 'さん' : '様', facMode ? 'ファシリテーター(一時ID)' : staff ? staff.name + ' (' + staff.id + (staff.role ? '・' + staff.role : '') + ')' : 'パートナーID : ' + (res.partnerId || ''));
     if (facMode) { $('facName').textContent = res.facilitator.name; $('facExp').textContent = res.facilitator.expires; }
     $('btnLogout').classList.remove('hidden');
     $('lpw').value = '';
     fillEvents();
     updateEditBtn();
-    $('admCard').classList.toggle('hidden', !allEvents);
-    if (allEvents) loadAdminCounts();
+    $('admCard').classList.toggle('hidden', !allEvents || !!staff);
+    if (allEvents && !staff) loadAdminCounts();
     if (res.notify) renderNotify(res.notify);
     const dl = deepLink; deepLink = null;
     if (dl && !facMode && dl.child) diaryFocus = dl.child;
@@ -1533,15 +1556,18 @@
   // メールアドレス確認用URL(?pv=...)から開いたとき:確認して、ログイン画面にお知らせを出す
   const pvToken = new URLSearchParams(location.search).get('pv') || '';
   async function doPartnerVerify() {
+    // マイページ(M-13)と同じ:何もない画面で確認して、結果をポップアップで出す(パソコンで開いても同じ)
     history.replaceState(null, '', location.pathname);
+    show('');
     document.documentElement.classList.remove('resuming');
-    show('login');
-    $('loginMsg').textContent = 'メールアドレスを確認しています…'; $('loginMsg').classList.remove('hidden');
+    let lid = '';
     try {
       const r = await api({ action: 'mailVerify', pvToken: pvToken });
-      $('loginMsg').textContent = r.msg;
-      if (r.loginId && !$('lid').value) $('lid').value = r.loginId;
-    } catch (e) { $('loginMsg').classList.add('hidden'); $('loginErr').textContent = e.message; }
+      lid = r.loginId || '';
+      await uiAlert('メールアドレスの確認ができました\n' + r.msg, 'ok');
+    } catch (e) { await uiAlert(e.message, 'caution'); }
+    show('login');
+    if (lid && !$('lid').value) $('lid').value = lid;
   }
   // かんたんログインのURL(?ml=...)から開いたとき:IDとパスワードなしでログインする
   const mlToken = new URLSearchParams(location.search).get('ml') || '';
